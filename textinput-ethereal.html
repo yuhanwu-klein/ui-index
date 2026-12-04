@@ -19,50 +19,8 @@ body{
 
 .frame{width:375px;display:flex;flex-direction:column;gap:14px}
 
-/* ——— Void orb ——— */
-.orb-wrap{
-  align-self:center;
-  width:64px;height:64px;
-  position:relative;
-  display:flex;align-items:center;justify-content:center;
-}
-.orb-wrap svg{width:64px;height:64px}
-.orb-glow{animation:glowPulse 6s ease-in-out infinite}
-.orb-core{animation:corePulse 6s ease-in-out infinite}
-.ring-1{animation:ring1 12s ease-in-out infinite}
-.ring-2{animation:ring2 12s ease-in-out infinite}
-.ring-3{animation:ring3 12s ease-in-out infinite}
-.dots{animation:dotsPhase 12s ease-in-out infinite}
-
-@keyframes glowPulse{
-  0%,100%{opacity:.3;r:18}
-  50%{opacity:.45;r:20}
-}
-@keyframes corePulse{
-  0%,100%{r:5}
-  50%{r:6}
-}
-@keyframes ring1{
-  0%,100%{opacity:.2;r:10;stroke-width:.6}
-  25%{opacity:.35;r:12;stroke-width:.8}
-  50%{opacity:.08;r:14;stroke-width:.3}
-  75%{opacity:.25;r:11;stroke-width:.6}
-}
-@keyframes ring2{
-  0%,100%{opacity:.1;r:16;stroke-width:.4}
-  33%{opacity:.25;r:14;stroke-width:.7}
-  66%{opacity:.05;r:19;stroke-width:.3}
-}
-@keyframes ring3{
-  0%,100%{opacity:.06;r:22;stroke-width:.3}
-  40%{opacity:.18;r:18;stroke-width:.5}
-  70%{opacity:.03;r:24;stroke-width:.2}
-}
-@keyframes dotsPhase{
-  0%,40%{opacity:0}
-  50%{opacity:.3}
-  60%,100%{opacity:0}
-}
+/* ——— Particle orb ——— */
+.orb{align-self:center;width:96px;height:96px}
 
 /* ——— Input container ——— */
 .input-box{
@@ -178,26 +136,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 </head>
 <body>
 <div class="frame">
-  <div class="orb-wrap">
-    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="og"><stop offset="0%" stop-color="rgba(220,230,225,.4)"/><stop offset="100%" stop-color="rgba(220,230,225,0)"/></radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="18" fill="url(#og)" class="orb-glow"/>
-      <circle cx="32" cy="32" r="10" fill="none" stroke="rgba(220,230,225,.2)" stroke-width=".6" class="ring-1"/>
-      <circle cx="32" cy="32" r="16" fill="none" stroke="rgba(220,230,225,.1)" stroke-width=".4" class="ring-2"/>
-      <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(220,230,225,.06)" stroke-width=".3" class="ring-3"/>
-      <g class="dots">
-        <circle cx="24" cy="26" r=".8" fill="rgba(220,230,225,.5)"/>
-        <circle cx="38" cy="23" r=".6" fill="rgba(220,230,225,.4)"/>
-        <circle cx="40" cy="36" r=".7" fill="rgba(220,230,225,.35)"/>
-        <circle cx="26" cy="40" r=".5" fill="rgba(220,230,225,.3)"/>
-        <circle cx="34" cy="42" r=".6" fill="rgba(220,230,225,.25)"/>
-        <circle cx="22" cy="34" r=".5" fill="rgba(220,230,225,.3)"/>
-      </g>
-      <circle cx="32" cy="32" r="5" fill="#08080c" class="orb-core"/>
-    </svg>
-  </div>
+  <canvas class="orb" id="orb"></canvas>
 
   <div class="input-box" id="box">
     <textarea class="txt" id="txt" placeholder="Describe a material..." rows="1"></textarea>
@@ -223,7 +162,47 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 (function(){
   var box=document.getElementById('box'),txt=document.getElementById('txt');
   var send=document.getElementById('send'),att=document.getElementById('att');
+  var cv=document.getElementById('orb'),ctx=cv.getContext('2d');
+  var S=96,dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=S*dpr;cv.height=S*dpr;ctx.scale(dpr,dpr);
+  var N=1600,P=[],energy=0,rot=0,t0=performance.now();
+  // ~55% of particles cluster along three tilted great circles; the rest scatter evenly
+  var bands=[[.5,.2],[-.7,1.9],[1.2,3.8]];
+  for(var i=0;i<N;i++){
+    var x,y,z;
+    if(i<N*.55){
+      var b=bands[i%3],a=Math.random()*Math.PI*2,w=(Math.random()-.5)*.5*Math.random();
+      x=Math.cos(a);y=w;z=Math.sin(a);
+      var y1=y*Math.cos(b[0])-z*Math.sin(b[0]),z1=y*Math.sin(b[0])+z*Math.cos(b[0]);
+      var x2=x*Math.cos(b[1])+z1*Math.sin(b[1]),z2=-x*Math.sin(b[1])+z1*Math.cos(b[1]);
+      x=x2;y=y1;z=z2;
+    }else{
+      y=Math.random()*2-1;var r=Math.sqrt(1-y*y),p=Math.random()*Math.PI*2;
+      x=r*Math.cos(p);z=r*Math.sin(p);
+    }
+    var l=Math.hypot(x,y,z);
+    P.push([x/l,y/l,z/l,Math.random()*6.28]);
+  }
+  ctx.fillStyle='#fff';
+  (function draw(now){
+    var t=(now-t0)/1000;
+    energy*=.96;
+    rot+=.004+energy*.03;
+    var R=26+3*Math.sin(t*.8)+energy*8,tw=1.2*Math.sin(t*.35)+energy*1.5,k=.35,ck=Math.cos(k),sk=Math.sin(k);
+    ctx.clearRect(0,0,S,S);
+    for(var i=0;i<N;i++){
+      var p=P[i],a=rot+tw*p[1],ca=Math.cos(a),sa=Math.sin(a);
+      var x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca;
+      var y=p[1]*ck-z*sk;z=p[1]*sk+z*ck;
+      var r=R*(1+(.015+energy*.08)*Math.sin(t*3+p[3]));
+      ctx.globalAlpha=.12+.78*(z+1)/2;
+      ctx.fillRect(S/2+x*r,S/2+y*r,.9,.9);
+    }
+    requestAnimationFrame(draw);
+  })(t0);
+
   txt.addEventListener('input',function(){
+    energy=Math.min(1,energy+.35);
     this.style.height='24px';
     this.style.height=Math.min(this.scrollHeight,140)+'px';
     send.classList.toggle('on',this.value.trim().length>0||att.children.length>0);
