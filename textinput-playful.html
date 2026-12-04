@@ -113,23 +113,22 @@ body{
 
 /* Sample references to drag in */
 .frame{position:relative}
-.tray{position:absolute;left:calc(100% + 40px);top:50%;transform:translateY(-50%);width:112px;display:flex;flex-direction:column;gap:12px}
-.tray p{margin:0;font:500 11px/1.4 var(--f);color:rgba(44,62,107,.45)}
+.tray{position:absolute;left:calc(100% + 36px);top:50%;transform:translateY(-50%);width:140px;display:grid;grid-template-columns:repeat(2,64px);gap:12px}
+.tray p{grid-column:1/-1;margin:0;font:500 11px/1.4 var(--f);color:rgba(44,62,107,.45)}
 .card{
-  height:72px;border-radius:12px;cursor:grab;
+  height:64px;border-radius:12px;cursor:grab;
   box-shadow:0 0 0 1px rgba(44,62,107,.08),0 4px 14px rgba(44,62,107,.08);
   transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s,box-shadow .2s;
 }
-.card:nth-of-type(1){transform:rotate(-3deg)}
-.card:nth-of-type(2){transform:rotate(2deg)}
-.card:nth-of-type(3){transform:rotate(-1.5deg)}
+.card:nth-of-type(3n+1){transform:rotate(-3deg)}
+.card:nth-of-type(3n+2){transform:rotate(2deg)}
+.card:nth-of-type(3n){transform:rotate(-1.5deg)}
 .card:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 1px rgba(44,62,107,.1),0 10px 24px rgba(44,62,107,.14)}
 .card:active{cursor:grabbing}
 .card.dragging{opacity:.3;transform:scale(.94)}
 @media (max-width:700px){
-  .tray{position:static;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
-  .tray p{width:100%}
-  .card{width:72px;height:54px}
+  .tray{position:static;transform:none;width:auto;grid-template-columns:repeat(6,1fr);gap:8px}
+  .card{height:auto;aspect-ratio:1}
 }
 html.is-preview .tray{display:none}
 
@@ -174,8 +173,37 @@ html.is-preview .tray{display:none}
 .txt::-webkit-scrollbar-thumb{background:rgba(44,62,107,.08);border-radius:2px}
 
 /* Attachments */
-.att{display:flex;gap:8px;padding:4px 14px;flex-wrap:wrap}
+.att{display:flex;align-items:center;gap:8px;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none}
+.att::-webkit-scrollbar{display:none}
 .att:empty{display:none;padding:0}
+.att>.chip{flex:none}
+
+/* Image tiles: side by side up to 3, then they stack into a deck; click to fan out */
+.imgs{display:flex;align-items:center;gap:10px;flex:none}
+.tiles{display:flex;gap:6px;transition:margin .35s cubic-bezier(.34,1.3,.64,1)}
+.chip.tile{position:relative;flex:none;padding:0;border:none;border-radius:12px;background:none;
+  transition:margin .35s cubic-bezier(.34,1.3,.64,1),transform .35s cubic-bezier(.34,1.3,.64,1),opacity .2s,box-shadow .2s}
+.chip.tile .ci{width:52px;height:52px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(44,62,107,.08)}
+.chip.tile .lb,.chip.tile .meta{display:none}
+.chip.tile .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;margin:0;background:#fff;
+  box-shadow:0 0 0 1px rgba(44,62,107,.15),0 2px 6px rgba(44,62,107,.12);opacity:0;transform:scale(.7)}
+.chip.tile:hover .x{opacity:1;transform:none}
+.chip.tile.loading .ci::after{inset:17px}
+.imgs.stacked .tiles{margin-left:-10px;cursor:pointer}
+.imgs.stacked .tile+.tile{margin-left:-42px}
+.imgs.stacked .tile{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(44,62,107,.14);border-radius:12px}
+.imgs.stacked .tile:nth-last-child(2){transform:rotate(-6deg)}
+.imgs.stacked .tile:nth-last-child(3){transform:rotate(5deg)}
+.imgs.stacked .tile:nth-last-child(n+4){opacity:0}
+.imgs.stacked .tile+.tile:nth-last-child(n+4){margin-left:-52px}
+.imgs.stacked .tiles:hover .tile:nth-last-child(2){transform:rotate(-10deg) translateX(-3px)}
+.imgs.stacked .tiles:hover .tile:nth-last-child(3){transform:rotate(9deg) translateX(3px)}
+.imgs.stacked .tile .x{display:none}
+.more{flex:none;height:28px;padding:0 11px;border:none;border-radius:999px;cursor:pointer;
+  background:rgba(44,62,107,.06);font:500 11.5px/1 var(--f);color:var(--ink);transition:background .2s}
+.more:hover{background:rgba(44,62,107,.12)}
+.more[hidden]{display:none}
+.imgs.open .more{position:sticky;right:0;background:#eceff5;box-shadow:-10px 0 10px #fff}
 .chip{
   display:inline-flex;align-items:center;gap:6px;
   padding:5px 8px 5px 5px;
@@ -379,12 +407,18 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     {c:['#3d405b','#e63946','#a8dadc','#457b9d','#f1faee'],pts:[[30,60],[200,55],[220,108],[270,30],[130,80]],
      svg:function(c){return '<rect width="300" height="120" fill="'+c[4]+'"/><polygon points="0,120 0,0 150,0 70,120" fill="'+c[0]+'"/><circle cx="200" cy="55" r="34" fill="'+c[1]+'"/><rect x="150" y="90" width="150" height="30" fill="'+c[2]+'"/><circle cx="270" cy="30" r="14" fill="'+c[3]+'"/>'}}
   ];
+  // Reference photos (Unsplash, free license), hotlinked at thumbnail size
+  var PHOTOS=[
+    {id:'photo-1631125915902-d8abe9225ff2',name:'clay_vessels.jpg'},
+    {id:'photo-1562151270-c7d22ceb586a',name:'yellow_dress.jpg'},
+    {id:'photo-1483366774565-c783b9f70e2c',name:'curved_facade.jpg'},
+    {id:'photo-1641083993161-4240941837e6',name:'green_pitcher.jpg'},
+    {id:'photo-1765371512707-9e0e96fd9e5b',name:'oak_interior.jpg'},
+    {id:'photo-1662532577856-e8ee8b138a8b',name:'red_suit.jpg'}
+  ];
+  function photo(p){return 'url("https://images.unsplash.com/'+p.id+'?w=240&h=240&fit=crop&q=80&auto=format") center/cover #e3e7ef'}
   var LINK_ICO='<svg viewBox="0 0 22 22"><circle cx="6" cy="11" r="4"/><circle cx="16" cy="11" r="4"/><rect x="6" y="10" width="10" height="2"/></svg>';
   function pick(){return REFS[Math.floor(Math.random()*REFS.length)]}
-  function thumb(r){
-    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice">'+r.svg(r.c)+'</svg>';
-    return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'") center/cover';
-  }
 
   var dragging=false,over=false,dragDepth=0;
   function faceState(){
@@ -401,7 +435,8 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 
   function sync(){
     var busy=extracting||!!att.querySelector('.loading');
-    var has=txt.value.trim().length>0||att.children.length>0;
+    layoutImgs();
+    var has=txt.value.trim().length>0||!!att.querySelector('.chip');
     send.classList.toggle('gen',gen);
     send.classList.toggle('on',!gen&&has&&!busy);
     send.setAttribute('aria-label',gen?'Stop':'Send');
@@ -428,8 +463,9 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 
   // o: {kind, label, meta, thumb, ico, palette, delay, loadingLabel, loadingMeta, onReady}
   function addChip(o){
-    var c=document.createElement('span');c.className='chip'+(o.delay?' loading':'');
+    var c=document.createElement('span');c.className='chip'+(o.kind==='image'?' tile':'')+(o.delay?' loading':'');
     c.dataset.kind=o.kind;
+    if(o.kind==='image')c.title=o.label+(o.meta?' · '+o.meta:'');
     if(o.palette)c.dataset.palette=o.palette.join(',');
     var lead=o.palette
       ?'<span class="sw">'+o.palette.map(function(h){return '<i style="background:'+h+'"></i>'}).join('')+'</span>'
@@ -450,7 +486,30 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
       c.style.transform='scale(.7) rotate(-5deg)';c.style.opacity='0';c.style.transition='all .2s';
       setTimeout(function(){c.remove();sync()},200);
     };
-    att.appendChild(c);sync();
+    (o.kind==='image'?tileRow():att).appendChild(c);sync();
+  }
+  function tileRow(){
+    var g=att.querySelector('.imgs');
+    if(!g){
+      g=document.createElement('div');g.className='imgs';
+      g.innerHTML='<div class="tiles"></div><button class="more" type="button" hidden></button>';
+      g.querySelector('.more').onclick=function(){g.classList.toggle('open');layoutImgs()};
+      g.querySelector('.tiles').onclick=function(){
+        if(g.classList.contains('stacked')){g.classList.add('open');layoutImgs()}
+      };
+      att.insertBefore(g,att.firstChild);
+    }
+    return g.querySelector('.tiles');
+  }
+  function layoutImgs(){
+    var g=att.querySelector('.imgs');if(!g)return;
+    var n=g.querySelectorAll('.tile').length;
+    if(!n){g.remove();return}
+    if(n<=3)g.classList.remove('open');
+    var open=g.classList.contains('open');
+    g.classList.toggle('stacked',n>3&&!open);
+    var m=g.querySelector('.more');
+    m.hidden=n<=3;m.textContent=open?'Collapse':n+' images';
   }
 
   function addImage(th,name,meta){
@@ -458,13 +517,18 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
       loadingMeta:'Uploading',delay:1300,
       onReady:function(){if(pendingCritique){pendingCritique=false;fill(CRITIQUE)}}});
   }
-  bi.onclick=function(){addImage(thumb(pick()),'ref_'+(100+Math.floor(Math.random()*900))+'.jpg')};
+  bi.onclick=function(){
+    var used=[].map.call(att.querySelectorAll('.tile'),function(t){return t.title});
+    var free=PHOTOS.filter(function(p){return used.indexOf(p.name)<0});
+    var pool=free.length?free:PHOTOS,p=pool[Math.floor(Math.random()*pool.length)];
+    addImage(photo(p),p.name);
+  };
 
   // Drag & drop: sample cards from the tray, or real image files from the desktop
-  var dzt=$('dzt'),tray=$('tray'),NAMES=['poster_bauhaus.jpg','print_terracotta.jpg','cover_signal.jpg'];
-  REFS.forEach(function(r,i){
-    var c=document.createElement('div');c.className='card';c.draggable=true;c.style.background=thumb(r);
-    c.title=NAMES[i];
+  var dzt=$('dzt'),tray=$('tray');
+  PHOTOS.forEach(function(p,i){
+    var c=document.createElement('div');c.className='card';c.draggable=true;c.style.background=photo(p);
+    c.title=p.name;
     c.addEventListener('dragstart',function(e){
       e.dataTransfer.setData('text/atelier-ref',String(i));e.dataTransfer.effectAllowed='copy';
       c.classList.add('dragging');
@@ -506,7 +570,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     var inside=box.contains(e.target);dragDepth=0;setDrag(false);
     if(!inside)return;
     var ref=e.dataTransfer.getData('text/atelier-ref');
-    if(ref!==''){addImage(thumb(REFS[+ref]),NAMES[+ref]);return}
+    if(ref!==''){addImage(photo(PHOTOS[+ref]),PHOTOS[+ref].name);return}
     var files=[].filter.call(e.dataTransfer.files,function(f){return /^image\//.test(f.type)});
     if(!files.length){reject();return}
     files.slice(0,4).forEach(function(f){addImage('url("'+URL.createObjectURL(f)+'") center/cover',f.name,kb(f.size))});
