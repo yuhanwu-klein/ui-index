@@ -232,7 +232,7 @@
         States: [['Hover', 'Border rgba(255,255,255,.2) · deeper shadow'], ['Focus', '3 px ring rgba(140,200,180,.06)'], ['Focus border', 'rgba(140,200,180,.2)'], ['Send disabled', 'Empty input, or any upload / scan in progress'], ['Send hover', '#e4e4e8'], ['Generating', 'Send becomes stop · status: Reading → Analyzing → Composing'], ['Upload', 'Spinner on thumbnail · Uploading / Fetching label'], ['Scan', 'Hold steady → Scanning % → match result → swatch chip'], ['Press', 'scale(.92) send · scale(.9) tool']],
         'Quick actions': [['Identify', 'Starts a scan · fills an identify prompt when done'], ['Alternatives', 'Prompt with scanned material, else [material] selected'], ['Compare', 'Uses first two scanned materials, else [material A] selected']],
         Keyboard: [['Enter', 'Send'], ['Shift + Enter', 'New line'], ['Esc', 'Cancel scan']],
-        Motion: [['All transitions', '.3s ease'], ['Chip entrance', '.3s chipIn ease'], ['Scan sweep', '1.1 s alternate · 12–86% height'], ['Status shimmer', '1.6 s linear gradient sweep'], ['Orb idle', 'Rotating sphere · latitude twist · radius breathes 26 ± 3 px'], ['Orb typing', 'Each keystroke adds energy · faster spin · radius +8 px · particle jitter']]
+        Motion: [['All transitions', '.3s ease'], ['Chip entrance', '.3s chipIn ease'], ['Scan beam', 'Stippled conic sweep · hard leading edge · 1.8 s rotation'], ['Scan grain', '128 px noise tile · overlay 14%'], ['Status shimmer', '1.6 s linear gradient sweep'], ['Orb idle', 'Rotating sphere · latitude twist · radius breathes 26 ± 3 px'], ['Orb typing', 'Each keystroke adds energy · faster spin · radius +8 px · particle jitter']]
       }
     },
     'textinput-playful.html': {
