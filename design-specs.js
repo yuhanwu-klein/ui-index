@@ -226,10 +226,10 @@
       title: 'AI Text Input · Ethereal', tone: 'Materia · Dark glass surfaces, teal glow, quiet depth', week: 'Week 10', back: 'week10.html',
       sections: {
         Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
-        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.55 · 400'], ['Text color', '#e8e8ed'], ['Placeholder', 'rgba(255,255,255,.18)'], ['Quick action', '12 px / 1 · 500']],
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.55 · 400'], ['Text color', '#e8e8ed'], ['Placeholder', 'rgba(255,255,255,.35)'], ['Quick action', '12 px / 1 · 500 · rgba(255,255,255,.55)']],
         Component: [['Particle orb', '96 × 96 px canvas · 1600 particles'], ['Input container', '375 × auto · 22 px radius'], ['Tool button', '34 × 34 px · 10 px radius'], ['Send button', '34 × 34 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius'], ['Scan button', '34 × 34 px · corner-bracket icon']],
-        Surface: [['Page bg', '#131316'], ['Container bg', 'rgba(255,255,255,.03)'], ['Container border', '1 px rgba(255,255,255,.06)'], ['Inner highlight', 'inset 0 1px rgba(255,255,255,.04)'], ['Send active', 'rgba(140,200,180,.15) · 1 px border']],
-        States: [['Hover', 'Border rgba(255,255,255,.1) · deeper shadow'], ['Focus', '3 px ring rgba(140,200,180,.06)'], ['Focus border', 'rgba(140,200,180,.2)'], ['Send hover', 'rgba(140,200,180,.22) · 24 px glow'], ['Press', 'scale(.92) send · scale(.9) tool']],
+        Surface: [['Page bg', '#131316'], ['Container bg', 'rgba(255,255,255,.06)'], ['Container border', '1 px rgba(255,255,255,.13)'], ['Inner highlight', 'inset 0 1px rgba(255,255,255,.07)'], ['Tool icon', 'rgba(255,255,255,.42)'], ['Send active', 'rgba(140,200,180,.15) · 1 px border']],
+        States: [['Hover', 'Border rgba(255,255,255,.2) · deeper shadow'], ['Focus', '3 px ring rgba(140,200,180,.06)'], ['Focus border', 'rgba(140,200,180,.2)'], ['Send hover', 'rgba(140,200,180,.22) · 24 px glow'], ['Press', 'scale(.92) send · scale(.9) tool']],
         Motion: [['All transitions', '.3s ease'], ['Chip entrance', '.3s chipIn ease'], ['Send glow', '0 0 16–24 px rgba(140,200,180,.08–.12)'], ['Orb idle', 'Rotating sphere · latitude twist · radius breathes 26 ± 3 px'], ['Orb typing', 'Each keystroke adds energy · faster spin · radius +8 px · particle jitter']]
       }
     },

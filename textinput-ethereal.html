@@ -26,17 +26,17 @@ body{
 .input-box{
   position:relative;
   border-radius:22px;
-  border:1px solid rgba(255,255,255,.06);
-  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.06);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.04),
+    inset 0 1px 0 rgba(255,255,255,.07),
     0 2px 16px rgba(0,0,0,.3);
   transition:border-color .3s,box-shadow .3s;
 }
 .input-box:hover{
-  border-color:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.2);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.05),
+    inset 0 1px 0 rgba(255,255,255,.08),
     0 4px 24px rgba(0,0,0,.4);
 }
 .input-box.focused{
@@ -56,7 +56,7 @@ body{
   font:400 15px/1.55 inherit;color:#e8e8ed;
   resize:none;overflow-y:auto;
 }
-.txt::placeholder{color:rgba(255,255,255,.18)}
+.txt::placeholder{color:rgba(255,255,255,.35)}
 .txt::-webkit-scrollbar{width:3px}
 .txt::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
 
@@ -95,19 +95,19 @@ body{
   display:flex;align-items:center;justify-content:center;
   transition:all .25s ease;
 }
-.tb svg{width:18px;height:18px;stroke:rgba(255,255,255,.2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
-.tb:hover{background:rgba(255,255,255,.05)}
-.tb:hover svg{stroke:rgba(255,255,255,.4)}
+.tb svg{width:18px;height:18px;stroke:rgba(255,255,255,.42);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.tb:hover{background:rgba(255,255,255,.08)}
+.tb:hover svg{stroke:rgba(255,255,255,.75)}
 .tb:active{transform:scale(.9)}
 .spacer{flex:1}
 
 .send{
   width:34px;height:34px;border-radius:50%;border:none;
-  background:rgba(255,255,255,.06);
+  background:rgba(255,255,255,.1);
   display:flex;align-items:center;justify-content:center;
   cursor:default;transition:all .3s ease;
 }
-.send svg{width:16px;height:16px;stroke:rgba(255,255,255,.15);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.send svg{width:16px;height:16px;stroke:rgba(255,255,255,.3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
 .send.on{
   background:rgba(140,200,180,.15);
   border:1px solid rgba(140,200,180,.12);
@@ -122,12 +122,12 @@ body{
 .quicks{display:flex;gap:8px;flex-wrap:wrap}
 .qk{
   padding:7px 14px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.05);
-  background:rgba(255,255,255,.02);
-  font:500 12px/1 inherit;color:rgba(255,255,255,.25);
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+  font:500 12px/1 inherit;color:rgba(255,255,255,.55);
   cursor:pointer;white-space:nowrap;transition:all .25s ease;
 }
-.qk:hover{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:rgba(255,255,255,.45)}
+.qk:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
 .qk:active{transform:scale(.96)}
 
 html.is-preview body{padding:0;align-items:flex-end;justify-content:center;padding-bottom:40px}
