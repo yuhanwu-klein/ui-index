@@ -19,21 +19,36 @@ body{
 
 .frame{width:375px;display:flex;flex-direction:column;gap:14px}
 
-/* ——— Model selector ——— */
-.model-pill{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 14px 7px 10px;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.06);
-  background:rgba(255,255,255,.04);
-  font:500 13px/1 inherit;color:rgba(255,255,255,.45);
-  cursor:pointer;align-self:flex-start;
-  transition:all .3s ease;
+/* ——— Void orb ——— */
+.orb-wrap{
+  align-self:center;
+  width:48px;height:48px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
 }
-.model-pill:hover{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:rgba(255,255,255,.6)}
-.model-pill:active{transform:scale(.97)}
-.model-pill .dot{width:6px;height:6px;border-radius:50%;background:rgba(140,200,180,.5)}
-.model-pill svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5}
+.orb{
+  width:14px;height:14px;border-radius:50%;
+  background:#0a0a0e;
+  box-shadow:
+    0 0 8px 4px rgba(200,215,210,.12),
+    0 0 20px 10px rgba(200,215,210,.06),
+    0 0 40px 20px rgba(180,200,195,.03);
+  animation:orbBreathe 4s ease-in-out infinite;
+}
+@keyframes orbBreathe{
+  0%,100%{
+    box-shadow:
+      0 0 8px 4px rgba(200,215,210,.12),
+      0 0 20px 10px rgba(200,215,210,.06),
+      0 0 40px 20px rgba(180,200,195,.03);
+  }
+  50%{
+    box-shadow:
+      0 0 10px 6px rgba(200,215,210,.18),
+      0 0 28px 14px rgba(200,215,210,.08),
+      0 0 50px 25px rgba(180,200,195,.04);
+  }
+}
 
 /* ——— Input container ——— */
 .input-box{
@@ -149,10 +164,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 </head>
 <body>
 <div class="frame">
-  <button class="model-pill" id="mp">
-    <span class="dot"></span><span id="ml">Materia Pro</span>
-    <svg viewBox="0 0 12 12"><path d="M3 4.5L6 7.5 9 4.5"/></svg>
-  </button>
+  <div class="orb-wrap"><div class="orb"></div></div>
 
   <div class="input-box" id="box">
     <textarea class="txt" id="txt" placeholder="Describe a material..." rows="1"></textarea>
@@ -178,9 +190,6 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 (function(){
   var box=document.getElementById('box'),txt=document.getElementById('txt');
   var send=document.getElementById('send'),att=document.getElementById('att');
-  var models=['Materia Pro','Materia Lite','Materia Ultra'];
-  var mi=0,ml=document.getElementById('ml');
-
   txt.addEventListener('input',function(){
     this.style.height='24px';
     this.style.height=Math.min(this.scrollHeight,140)+'px';
@@ -206,10 +215,6 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   document.getElementById('bi').onclick=function(){addChip('image','sample_'+Math.ceil(Math.random()*99)+'.jpg')};
   document.getElementById('bl').onclick=function(){addChip('link','material.co/ref')};
   document.getElementById('bs').onclick=function(){addChip('image','scan_'+Math.ceil(Math.random()*99)+'.jpg')};
-
-  document.getElementById('mp').onclick=function(){
-    mi=(mi+1)%models.length;ml.textContent=models[mi];
-  };
 
   send.onclick=function(){
     if(!send.classList.contains('on'))return;
