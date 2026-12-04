@@ -317,6 +317,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   // o: {label, meta, thumb, ico, delay, loadingLabel, loadingMeta}
   function addChip(o){
     var c=document.createElement('span');c.className='chip'+(o.delay?' loading':'');
+    if(o.mat)c.dataset.mat=o.mat;
     c.innerHTML='<span class="ci">'+(o.thumb?'':'<svg viewBox="0 0 11 11">'+o.ico+'</svg>')+'</span><span class="lb"></span><span class="meta"></span><span class="x" role="button" aria-label="Remove">×</span>';
     if(o.thumb)c.querySelector('.ci').style.background=o.thumb;
     var lb=c.querySelector('.lb'),mt=c.querySelector('.meta');
@@ -340,32 +341,37 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     addChip({ico:LINK,label:'Smoked oak — materialbank.com',loadingLabel:'materialbank.com',loadingMeta:'Fetching',delay:1000});
   };
 
+  var identifyNext=false;
   function stopScan(){
     scanT.forEach(clearTimeout);scanT=[];clearInterval(scanI);
     scanning=false;scanEl.className='scan';bs.classList.remove('active');sync();
   }
   bs.onclick=function(){
-    if(scanning){stopScan();return}
+    if(scanning){cancelScan();return}
     var m=pick();
     scanning=true;bs.classList.add('active');
     surf.style.background=m.bg;
     scanEl.className='scan show';scanSt.textContent='Hold steady…';sync();
     scanT.push(setTimeout(function(){
       scanEl.classList.add('run');
-      var pct=0;
+      var start=performance.now();
       scanI=setInterval(function(){
-        pct=Math.min(100,pct+1+Math.floor(Math.random()*8));
+        var pct=Math.min(100,Math.round((performance.now()-start)/15));
         scanSt.textContent='Scanning surface · '+pct+'%';
         if(pct<100)return;
         clearInterval(scanI);
         scanEl.classList.add('done');
         scanSt.textContent=m.name+' · '+m.meta+' match';
-        scanT.push(setTimeout(function(){stopScan();addChip({thumb:m.bg,label:m.name,meta:m.meta})},1100));
+        scanT.push(setTimeout(function(){
+          stopScan();addChip({thumb:m.bg,label:m.name,meta:m.meta,mat:m.name});
+          if(identifyNext){identifyNext=false;fill('Identify this material and list its key properties.')}
+        },1100));
       },70);
     },600));
   };
-  document.getElementById('scanX').onclick=stopScan;
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&scanning)stopScan()});
+  function cancelScan(){identifyNext=false;stopScan()}
+  document.getElementById('scanX').onclick=cancelScan;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&scanning)cancelScan()});
 
   function endGen(msg){
     genT.forEach(clearTimeout);genT=[];gen=false;
@@ -385,8 +391,35 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   }
   send.onclick=submit;
 
+  // Fill a prompt; if it contains a [placeholder], select it so typing replaces it
+  function fill(text){
+    txt.value=text;txt.focus();
+    txt.dispatchEvent(new Event('input'));
+    var s=text.indexOf('['),e=text.indexOf(']',s);
+    if(s>-1&&e>s)txt.setSelectionRange(s,e+1);
+    else txt.setSelectionRange(text.length,text.length);
+  }
+  function mats(){
+    return [].map.call(att.querySelectorAll('.chip[data-mat]'),function(c){return c.dataset.mat});
+  }
+  var ACTIONS={
+    Identify:function(){
+      if(scanning)return;
+      identifyNext=true;bs.click();
+    },
+    Alternatives:function(){
+      var m=mats();
+      fill('Find alternatives to '+(m[0]||'[material]')+' with a similar look and lower cost.');
+    },
+    Compare:function(){
+      var m=mats();
+      fill(m.length>1?'Compare '+m[0]+' and '+m[1]+' for durability, cost and maintenance.'
+        :m.length?'Compare '+m[0]+' with its closest alternatives for durability, cost and maintenance.'
+        :'Compare [material A] and [material B] for durability, cost and maintenance.');
+    }
+  };
   document.querySelectorAll('.qk').forEach(function(b){
-    b.onclick=function(){txt.value=b.textContent+': ';txt.focus();sync()};
+    b.onclick=function(){if(!gen)ACTIONS[b.textContent]()};
   });
 })();
 </script>
