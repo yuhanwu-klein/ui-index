@@ -101,7 +101,7 @@ body{
   font:500 12px/1 var(--f);color:rgba(44,62,107,.45);
   transition:height .35s cubic-bezier(.34,1.3,.64,1),margin .35s,background .2s,border-color .2s,color .2s;
 }
-.dz svg{width:18px;height:18px;fill:currentColor}
+.dz svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .input-box.drag{border-color:rgba(74,111,165,.25)}
 .input-box.drag .dz{height:84px;margin-top:12px;border-color:rgba(44,62,107,.18)}
 .input-box.over{transform:scale(1.025);border-color:var(--accent);box-shadow:0 0 0 4px rgba(74,111,165,.1),0 12px 32px rgba(44,62,107,.14)}
@@ -219,7 +219,7 @@ html.is-preview .tray{display:none}
   background:var(--ink);
   display:flex;align-items:center;justify-content:center;
 }
-.chip .ci svg{width:13px;height:13px;fill:#fff}
+.chip .ci svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip .sw{display:flex;height:24px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(44,62,107,.08)}
 .chip .sw i{width:7px}
 .chip .lb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -253,12 +253,13 @@ html.is-preview .tray{display:none}
   display:flex;align-items:center;justify-content:center;
   transition:all .2s ease;
 }
-.tb svg{width:20px;height:20px;fill:rgba(44,62,107,.32);transition:fill .2s}
+.tb svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.4;transition:opacity .2s}
+.tb svg .dot{fill:var(--ink);stroke:none}
 .tb:hover{background:rgba(44,62,107,.05)}
-.tb:hover svg{fill:var(--ink)}
+.tb:hover svg{opacity:1}
 .tb:active{transform:scale(.88)}
 .tb.active{background:rgba(44,62,107,.08)}
-.tb.active svg{fill:var(--ink)}
+.tb.active svg{opacity:1}
 .spacer{flex:1}
 
 /* Model menu */
@@ -331,7 +332,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   <div class="status" id="st" aria-live="polite"></div>
 
   <div class="input-box" id="box">
-    <div class="dz" aria-hidden="true"><svg viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="2"/><circle cx="14" cy="11" r="3.5" fill="#fff"/></svg><span id="dzt">Drop image here</span></div>
+    <div class="dz" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17.5l4.8-4.4 3.4 3 2.6-2.2 4.2 3.8"/></svg><span id="dzt">Drop image here</span></div>
     <div class="ext" id="ext">
       <svg id="extSvg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"></svg>
       <button class="ext-x" id="extX" aria-label="Cancel extraction">×</button>
@@ -365,9 +366,9 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     </div>
     <div class="att" id="att"></div>
     <div class="bar">
-      <button class="tb" id="bi" title="Add image"><svg viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="2"/><circle cx="14" cy="11" r="3.5" fill="#fff"/></svg></button>
-      <button class="tb" id="bl" title="Add link"><svg viewBox="0 0 22 22"><circle cx="6" cy="11" r="4"/><circle cx="16" cy="11" r="4"/><rect x="6" y="10" width="10" height="2"/></svg></button>
-      <button class="tb" id="bx" title="Extract palette"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9"/><circle cx="7.5" cy="9" r="1.6" fill="#fff"/><circle cx="11" cy="6.5" r="1.6" fill="#fff"/><circle cx="14.5" cy="9" r="1.6" fill="#fff"/></svg></button>
+      <button class="tb" id="bi" title="Add image"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17.5l4.8-4.4 3.4 3 2.6-2.2 4.2 3.8"/></svg></button>
+      <button class="tb" id="bl" title="Add link"><svg viewBox="0 0 24 24"><path d="M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.9-2.9a3.8 3.8 0 0 0-5.4-5.4l-1.2 1.2"/><path d="M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.9 2.9a3.8 3.8 0 0 0 5.4 5.4l1.2-1.2"/></svg></button>
+      <button class="tb" id="bx" title="Extract palette"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.9-.8 1.9-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1a3.7 3.7 0 0 0 3.7-3.7c0-4-3.8-7.3-8.5-7.3z"/><circle class="dot" cx="7.6" cy="11.6" r="1.15"/><circle class="dot" cx="9.6" cy="7.6" r="1.15"/><circle class="dot" cx="14.2" cy="7.2" r="1.15"/></svg></button>
       <div class="spacer"></div>
       <div class="model" id="model">
         <button class="mbtn" id="mbtn" aria-haspopup="menu" aria-expanded="false"><span id="mlab">Core</span><svg viewBox="0 0 10 10"><path d="M2 6.5L5 3.5 8 6.5"/></svg></button>
@@ -417,7 +418,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     {id:'photo-1662532577856-e8ee8b138a8b',name:'red_suit.jpg'}
   ];
   function photo(p){return 'url("https://images.unsplash.com/'+p.id+'?w=240&h=240&fit=crop&q=80&auto=format") center/cover #e3e7ef'}
-  var LINK_ICO='<svg viewBox="0 0 22 22"><circle cx="6" cy="11" r="4"/><circle cx="16" cy="11" r="4"/><rect x="6" y="10" width="10" height="2"/></svg>';
+  var LINK_ICO='<svg viewBox="0 0 24 24"><path d="M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.9-2.9a3.8 3.8 0 0 0-5.4-5.4l-1.2 1.2"/><path d="M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.9 2.9a3.8 3.8 0 0 0 5.4 5.4l1.2-1.2"/></svg>';
   function pick(){return REFS[Math.floor(Math.random()*REFS.length)]}
 
   var dragging=false,over=false,dragDepth=0;
