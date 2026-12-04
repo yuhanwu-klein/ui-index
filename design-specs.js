@@ -223,25 +223,25 @@
       }
     },
     'textinput-ethereal.html': {
-      title: 'AI Text Input · Ethereal', tone: 'Ethereal · Soft glass, hushed tones, gentle transitions', week: 'Week 10', back: 'week10.html',
+      title: 'AI Text Input · Ethereal', tone: 'Materia · Dark glass surfaces, teal glow, quiet depth', week: 'Week 10', back: 'week10.html',
       sections: {
         Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
-        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.55 · 400'], ['Placeholder', 'rgba(140,148,178,.42)'], ['Model pill', '13 px / 1 · 500'], ['Quick action', '12 px / 1 · 500']],
-        Component: [['Input container', '375 × auto · 22 px radius'], ['Tool button', '34 × 34 px · 10 px radius'], ['Send button', '34 × 34 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius'], ['Model pill', '999 px radius']],
-        Surface: [['Container bg', 'rgba(252,252,255,.8)'], ['Container border', '1 px rgba(0,0,0,.05)'], ['Backdrop blur', '16 px'], ['Chip bg', 'rgba(235,238,250,.45)'], ['Send active', 'linear-gradient(135deg, lavender)']],
-        States: [['Hover', 'Border rgba(130,145,210,.12) · shadow lift'], ['Focus', '3 px ring rgba(130,150,220,.06)'], ['Focus border', 'rgba(130,150,220,.22)'], ['Send hover', 'scale(1.06) · deeper shadow'], ['Press', 'scale(.94) send · scale(.9) tool']],
-        Motion: [['Border / shadow', '.35s ease'], ['Buttons', '.25s ease'], ['Send', '.35s cubic-bezier(.4,0,.2,1)'], ['Chip entrance', '.35s chipIn ease']]
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.55 · 400'], ['Text color', '#e8e8ed'], ['Placeholder', 'rgba(255,255,255,.18)'], ['Model pill', '13 px / 1 · 500'], ['Quick action', '12 px / 1 · 500']],
+        Component: [['Input container', '375 × auto · 22 px radius'], ['Tool button', '34 × 34 px · 10 px radius'], ['Send button', '34 × 34 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius'], ['Model pill', '999 px radius'], ['Scan button', '34 × 34 px · corner-bracket icon']],
+        Surface: [['Page bg', '#131316'], ['Container bg', 'rgba(255,255,255,.03)'], ['Container border', '1 px rgba(255,255,255,.06)'], ['Inner highlight', 'inset 0 1px rgba(255,255,255,.04)'], ['Send active', 'rgba(140,200,180,.15) · 1 px border']],
+        States: [['Hover', 'Border rgba(255,255,255,.1) · deeper shadow'], ['Focus', '3 px ring rgba(140,200,180,.06)'], ['Focus border', 'rgba(140,200,180,.2)'], ['Send hover', 'rgba(140,200,180,.22) · 24 px glow'], ['Press', 'scale(.92) send · scale(.9) tool']],
+        Motion: [['All transitions', '.3s ease'], ['Chip entrance', '.3s chipIn ease'], ['Send glow', '0 0 16–24 px rgba(140,200,180,.08–.12)']]
       }
     },
     'textinput-playful.html': {
-      title: 'AI Text Input · Playful', tone: 'Playful · Bouncy spring physics, vibrant accents, lifted hovers', week: 'Week 10', back: 'week10.html',
+      title: 'AI Text Input · Playful', tone: 'Atelier · Blue-gray surfaces, navy accents, creative studio', week: 'Week 10', back: 'week10.html',
       sections: {
         Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
-        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.5 · 400'], ['Placeholder', 'rgba(0,0,0,.25)'], ['Model pill', '13 px / 1 · 600'], ['Quick action', '12 px / 1 · 500']],
-        Component: [['Input container', '375 × auto · 26 px radius'], ['Tool button', '36 × 36 px · 12 px radius'], ['Send button', '36 × 36 px · 50% radius'], ['Chip', 'auto × 32 px · 12 px radius'], ['Model pill', '999 px radius · 2 px border']],
-        Surface: [['Container bg', '#fff solid'], ['Container border', '2 px rgba(0,0,0,.07)'], ['Send active', '#6c5ce7 solid'], ['Chip odd', 'rgba(162,155,254,.08)'], ['Chip even', 'rgba(255,118,117,.06)']],
-        States: [['Hover', 'translateY(−1px) · shadow lift'], ['Focus', '4 px ring rgba(108,92,231,.08)'], ['Focus border', 'rgba(108,92,231,.35)'], ['Send hover', 'scale(1.1) · deeper shadow'], ['Press', 'scale(.88) send · scale(.88) tool']],
-        Motion: [['Spring easing', 'cubic-bezier(.34,1.56,.64,1)'], ['Duration', '.25–.4s'], ['Chip popIn', '.4s spring overshoot'], ['Quick action colors', 'Purple · Coral · Teal · Amber']]
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.5 · 400'], ['Text color', '#1a1f36'], ['Placeholder', 'rgba(44,62,107,.25) italic'], ['Model pill', '12 px / 1 · 600 .02em'], ['Quick action', '12 px / 1 · 500']],
+        Component: [['Input container', '375 × auto · 22 px radius'], ['Tool button', '36 × 36 px · 10 px radius'], ['Send button', '36 × 36 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius · 1 px border'], ['Model pill', '999 px radius · 1.5 px border']],
+        Surface: [['Page bg', '#f0f2f7'], ['Container bg', '#fff'], ['Container border', '1.5 px rgba(44,62,107,.08)'], ['Shadow', '0 2px 12px rgba(44,62,107,.06)'], ['Send active', '#2c3e6b solid'], ['Accent', '#4a6fa5']],
+        States: [['Hover', 'Border rgba(44,62,107,.12) · deeper shadow'], ['Focus', '3 px ring rgba(74,111,165,.08)'], ['Focus border', 'rgba(74,111,165,.35)'], ['Send hover', '#4a6fa5 bg · scale(1.08)'], ['Press', 'scale(.88) send · scale(.88) tool']],
+        Motion: [['All transitions', '.2s ease'], ['Chip popIn', '.3s spring with rotation'], ['Chip remove', 'scale(.7) rotate(−5deg)']]
       }
     },
     'toolbar-green-crt.html': {
