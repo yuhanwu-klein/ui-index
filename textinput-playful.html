@@ -7,6 +7,7 @@
 <script>if(new URLSearchParams(location.search).has('preview'))document.documentElement.classList.add('is-preview')</script>
 <style>
 *{margin:0;box-sizing:border-box}
+:root{--ink:#2c3e6b;--accent:#4a6fa5;--f:-apple-system,"SF Pro Text",system-ui,sans-serif}
 html,body{height:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{
   background:#f0f2f7;
@@ -18,23 +19,39 @@ body{
 
 .frame{width:375px;display:flex;flex-direction:column;gap:14px}
 
-/* ——— Model selector ——— */
-.model-pill{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:8px 15px 8px 11px;
-  border-radius:999px;
-  border:1.5px solid #2c3e6b;
-  background:transparent;
-  font:600 12px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#2c3e6b;
-  letter-spacing:.02em;
-  cursor:pointer;align-self:flex-start;
-  transition:all .2s ease;
+/* ——— Face token ——— */
+.face{align-self:center;width:64px;height:64px;overflow:visible}
+.face.nudge{animation:nudge .22s ease}
+@keyframes nudge{40%{transform:translateY(-2px)}}
+.face[data-s=done]{animation:hop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hop{40%{transform:translateY(-5px)}}
+.face .tilt{transform-origin:20px 20px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.face[data-s=type] .tilt{transform:rotate(-14deg)}
+.face .blk{transform-origin:20px 20px;transition:transform .6s cubic-bezier(.34,1.4,.64,1)}
+.face[data-s=look] .blk{transform:rotate(95deg)}
+.face[data-s=stop] .blk{transform:rotate(-55deg)}
+.face[data-s=gen] .blk{animation:orbit 2.4s ease-in-out infinite}
+@keyframes orbit{
+  0%{transform:rotate(0)}22%,25%{transform:rotate(90deg)}47%,50%{transform:rotate(180deg)}
+  72%,75%{transform:rotate(270deg)}97%,100%{transform:rotate(360deg)}
 }
-.model-pill:hover{background:#2c3e6b;color:#fff}
-.model-pill:active{transform:scale(.96)}
-.model-pill .dot{width:6px;height:6px;border-radius:50%;background:#4a6fa5}
-.model-pill:hover .dot{background:#fff}
-.model-pill svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.face .m{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.face .inv .m{stroke:#fff}
+.face[data-s=idle] .m-line,.face[data-s=type] .m-o,.face[data-s=look] .m-eye,
+.face[data-s=gen] .m-think,.face[data-s=done] .m-smile,.face[data-s=stop] .m-flat{opacity:1}
+
+.status{
+  align-self:center;height:16px;margin-top:-4px;
+  font:500 12px/16px var(--f);color:rgba(44,62,107,.6);
+  opacity:0;transition:opacity .3s;
+}
+.status.show{opacity:1}
+.status.shimmer{
+  background:linear-gradient(90deg,rgba(44,62,107,.35) 0%,var(--ink) 50%,rgba(44,62,107,.35) 100%) 100% 0/200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 1.6s linear infinite;
+}
+@keyframes shimmer{to{background-position:-100% 0}}
 
 /* ——— Input container ——— */
 .input-box{
@@ -54,16 +71,43 @@ body{
   box-shadow:0 0 0 3px rgba(74,111,165,.08),0 4px 20px rgba(44,62,107,.08);
 }
 
+/* Extract palette panel */
+.ext{
+  display:none;position:relative;overflow:hidden;
+  margin:12px 12px 0;height:132px;border-radius:14px;
+  border:1px solid rgba(44,62,107,.1);
+  animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+.ext.show{display:block}
+.ext svg{position:absolute;inset:0;width:100%;height:100%}
+.ext .ring{transform-box:fill-box;transform-origin:center;animation:ringIn .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes ringIn{from{transform:scale(0)}}
+.ext .st{
+  position:absolute;left:10px;bottom:10px;
+  display:flex;align-items:center;gap:7px;
+  padding:5px 10px 5px 6px;border-radius:999px;
+  background:#fff;box-shadow:0 0 0 1px rgba(44,62,107,.1);
+  font:500 11px/1 var(--f);color:var(--ink);
+}
+.ext .pie{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.2px var(--ink)}
+.ext-x{
+  position:absolute;top:8px;right:8px;
+  width:22px;height:22px;border-radius:50%;border:none;cursor:pointer;
+  background:#fff;color:var(--ink);font-size:13px;line-height:1;
+  box-shadow:0 0 0 1px rgba(44,62,107,.1);
+}
+.ext-x:hover{background:var(--ink);color:#fff}
+
 /* Textarea */
 .txt{
   display:block;width:100%;
   min-height:24px;max-height:140px;
   padding:16px 18px 6px;
   border:none;outline:none;background:transparent;
-  font:400 15px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#1a1f36;
+  font:400 15px/1.5 var(--f);color:#1a1f36;
   resize:none;overflow-y:auto;
 }
-.txt::placeholder{color:rgba(44,62,107,.25);font-style:italic}
+.txt::placeholder{color:rgba(44,62,107,.3);font-style:italic}
 .txt::-webkit-scrollbar{width:3px}
 .txt::-webkit-scrollbar-thumb{background:rgba(44,62,107,.08);border-radius:2px}
 
@@ -71,29 +115,44 @@ body{
 .att{display:flex;gap:8px;padding:4px 14px;flex-wrap:wrap}
 .att:empty{display:none;padding:0}
 .chip{
-  display:inline-flex;align-items:center;gap:5px;
+  display:inline-flex;align-items:center;gap:6px;
   padding:5px 8px 5px 5px;
   border-radius:10px;
-  border:1px solid rgba(44,62,107,.1);
+  border:1px solid rgba(44,62,107,.12);
   background:#fff;
-  font-size:11.5px;font-weight:500;color:#2c3e6b;
+  font:500 11.5px/1 var(--f);color:var(--ink);
   animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
 }
-.chip:nth-child(even){border-color:rgba(74,111,165,.2);color:#4a6fa5}
 .chip .ci{
-  width:22px;height:22px;border-radius:6px;
-  background:#2c3e6b;
+  position:relative;overflow:hidden;
+  width:24px;height:24px;border-radius:6px;
+  background:var(--ink);
   display:flex;align-items:center;justify-content:center;
 }
-.chip:nth-child(even) .ci{background:#4a6fa5}
-.chip .ci svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round}
+.chip .ci svg{width:13px;height:13px;fill:#fff}
+.chip .sw{display:flex;height:24px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(44,62,107,.08)}
+.chip .sw i{width:7px}
+.chip .lb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .meta{color:rgba(44,62,107,.45);font-weight:400}
+.chip .meta:empty{display:none}
 .chip .x{
   width:16px;height:16px;margin-left:2px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:11px;line-height:1;color:rgba(44,62,107,.2);cursor:pointer;
+  font-size:11px;line-height:1;color:rgba(44,62,107,.3);cursor:pointer;
   transition:all .2s;
 }
-.chip .x:hover{background:rgba(44,62,107,.06);color:#2c3e6b;transform:rotate(90deg)}
+.chip .x:hover{background:rgba(44,62,107,.06);color:var(--ink);transform:rotate(90deg)}
+.chip.loading{color:rgba(44,62,107,.5)}
+.chip.loading .ci>*{opacity:0}
+.chip.loading .ci::before{content:'';position:absolute;inset:0;background:rgba(240,242,247,.82)}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+.chip.loading .ci::after{
+  content:'';position:absolute;inset:5px;border-radius:50%;
+  box-shadow:inset 0 0 0 1.2px var(--ink);
+  background:conic-gradient(var(--ink) var(--p),transparent 0);
+  animation:pie var(--d,1.2s) linear forwards;
+}
+@keyframes pie{to{--p:100%}}
 @keyframes popIn{from{opacity:0;transform:scale(.7) rotate(-3deg)}60%{transform:scale(1.05) rotate(1deg)}to{opacity:1;transform:none}}
 
 /* Toolbar */
@@ -104,12 +163,44 @@ body{
   display:flex;align-items:center;justify-content:center;
   transition:all .2s ease;
 }
-.tb svg{width:19px;height:19px;stroke:rgba(44,62,107,.2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.tb svg{width:20px;height:20px;fill:rgba(44,62,107,.32);transition:fill .2s}
 .tb:hover{background:rgba(44,62,107,.05)}
-.tb:hover svg{stroke:#2c3e6b}
+.tb:hover svg{fill:var(--ink)}
 .tb:active{transform:scale(.88)}
+.tb.active{background:rgba(44,62,107,.08)}
+.tb.active svg{fill:var(--ink)}
 .spacer{flex:1}
 
+/* Model menu */
+.model{position:relative;margin-right:4px}
+.mbtn{
+  height:32px;padding:0 8px 0 10px;border-radius:10px;border:none;background:transparent;
+  display:flex;align-items:center;gap:4px;cursor:pointer;
+  font:500 12px/1 var(--f);color:rgba(44,62,107,.6);transition:all .2s;
+}
+.mbtn svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.6;transition:transform .2s}
+.mbtn:hover,.model.open .mbtn{background:rgba(44,62,107,.06);color:var(--ink)}
+.model.open .mbtn svg{transform:rotate(180deg)}
+.menu{
+  position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;width:232px;
+  padding:6px;border-radius:14px;background:#fff;
+  box-shadow:0 12px 32px rgba(44,62,107,.16),0 0 0 1px rgba(44,62,107,.08);
+  opacity:0;transform:translateY(4px) scale(.98);transform-origin:bottom right;
+  pointer-events:none;transition:opacity .18s,transform .18s;
+}
+.model.open .menu{opacity:1;transform:none;pointer-events:auto}
+.mi{
+  display:grid;grid-template-columns:1fr 14px;gap:3px 10px;width:100%;
+  padding:9px 10px;border:none;border-radius:9px;background:transparent;
+  text-align:left;cursor:pointer;
+}
+.mi:hover{background:rgba(44,62,107,.05)}
+.mi b{font:600 13px/1.2 var(--f);color:#1a1f36}
+.mi small{grid-column:1;font:400 11.5px/1.3 var(--f);color:rgba(44,62,107,.55)}
+.mi .ck{grid-row:1/3;grid-column:2;align-self:center;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;justify-self:center}
+.mi[aria-checked=true] .ck{opacity:1}
+
+/* Send */
 .send{
   width:36px;height:36px;border-radius:50%;
   border:1.5px solid rgba(44,62,107,.1);
@@ -118,13 +209,13 @@ body{
   cursor:default;transition:all .2s ease;
 }
 .send svg{width:16px;height:16px;stroke:rgba(44,62,107,.15);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:all .2s}
-.send.on{
-  background:#2c3e6b;border-color:#2c3e6b;
-  cursor:pointer;
-}
+.send .i-stop{display:none;fill:#fff;stroke:none}
+.send.on,.send.gen{background:var(--ink);border-color:var(--ink);cursor:pointer}
 .send.on svg{stroke:#fff}
-.send.on:hover{background:#4a6fa5;border-color:#4a6fa5;transform:scale(1.08)}
-.send.on:active{transform:scale(.88)}
+.send.gen .i-send{display:none}
+.send.gen .i-stop{display:block}
+.send.on:hover,.send.gen:hover{background:var(--accent);border-color:var(--accent);transform:scale(1.08)}
+.send.on:active,.send.gen:active{transform:scale(.88)}
 
 /* Quick actions */
 .quicks{display:flex;gap:8px;flex-wrap:wrap}
@@ -132,13 +223,13 @@ body{
   padding:8px 15px;border-radius:999px;
   border:1.5px solid rgba(44,62,107,.1);
   background:transparent;
-  font:500 12px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;color:rgba(44,62,107,.5);
+  font:500 12px/1 var(--f);color:rgba(44,62,107,.5);
   cursor:pointer;white-space:nowrap;
   transition:all .2s ease;
 }
-.qk:nth-child(2){border-color:rgba(74,111,165,.2);color:#4a6fa5}
-.qk:hover{background:#2c3e6b;color:#fff;border-color:#2c3e6b}
-.qk:nth-child(2):hover{background:#4a6fa5;border-color:#4a6fa5;color:#fff}
+.qk:nth-child(2){border-color:rgba(74,111,165,.2);color:var(--accent)}
+.qk:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qk:nth-child(2):hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .qk:active{transform:scale(.94)}
 
 html.is-preview body{padding:0;align-items:center;justify-content:center}
@@ -147,20 +238,52 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 </head>
 <body>
 <div class="frame">
-  <button class="model-pill" id="mp">
-    <span class="dot"></span><span id="ml">Atelier Core</span>
-    <svg viewBox="0 0 12 12"><path d="M3 4.5L6 7.5 9 4.5"/></svg>
-  </button>
+  <svg class="face" id="face" viewBox="0 0 40 40" data-s="idle" aria-hidden="true">
+    <defs>
+      <clipPath id="fc"><circle cx="20" cy="20" r="18"/></clipPath>
+      <mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40">
+        <rect width="40" height="40" fill="#000"/>
+        <g class="blk"><polygon points="-2,-2 42,-2 42,13 24,17 -2,10" fill="#fff"/></g>
+      </mask>
+    </defs>
+    <g class="tilt">
+      <circle cx="20" cy="20" r="18" fill="#fff"/>
+      <g clip-path="url(#fc)"><g class="blk"><polygon points="-2,-2 42,-2 42,13 24,17 -2,10" fill="#2c3e6b"/></g></g>
+      <g class="mouth">
+        <line class="m m-line" x1="14" y1="27" x2="26" y2="26"/>
+        <ellipse class="m m-o" cx="20" cy="27" rx="3.2" ry="2.2"/>
+        <circle class="m m-eye" cx="14" cy="21" r="3.6"/>
+        <line class="m m-think" x1="12" y1="23" x2="22" y2="27"/>
+        <path class="m m-smile" d="M13 25 Q20 31 27 25"/>
+        <line class="m m-flat" x1="15" y1="26" x2="27" y2="29"/>
+      </g>
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#2c3e6b" stroke-width="1.2"/>
+    </g>
+  </svg>
+  <div class="status" id="st" aria-live="polite"></div>
 
   <div class="input-box" id="box">
+    <div class="ext" id="ext">
+      <svg id="extSvg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"></svg>
+      <button class="ext-x" id="extX" aria-label="Cancel extraction">×</button>
+      <div class="st"><span class="pie" id="extPie"></span><span id="extSt"></span></div>
+    </div>
     <textarea class="txt" id="txt" placeholder="What's the brief?" rows="1"></textarea>
     <div class="att" id="att"></div>
     <div class="bar">
-      <button class="tb" id="bi" title="Add image"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
-      <button class="tb" id="bl" title="Add link"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></button>
-      <button class="tb" title="Palette"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M15.5 14.5a2 2 0 01-2 2h-1a1 1 0 00-1 1v.5a1 1 0 01-1.46.89 9 9 0 010-1.39"/></svg></button>
+      <button class="tb" id="bi" title="Add image"><svg viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="2"/><circle cx="14" cy="11" r="3.5" fill="#fff"/></svg></button>
+      <button class="tb" id="bl" title="Add link"><svg viewBox="0 0 22 22"><circle cx="6" cy="11" r="4"/><circle cx="16" cy="11" r="4"/><rect x="6" y="10" width="10" height="2"/></svg></button>
+      <button class="tb" id="bx" title="Extract palette"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9"/><circle cx="7.5" cy="9" r="1.6" fill="#fff"/><circle cx="11" cy="6.5" r="1.6" fill="#fff"/><circle cx="14.5" cy="9" r="1.6" fill="#fff"/></svg></button>
       <div class="spacer"></div>
-      <button class="send" id="send"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
+      <div class="model" id="model">
+        <button class="mbtn" id="mbtn" aria-haspopup="menu" aria-expanded="false"><span id="mlab">Core</span><svg viewBox="0 0 10 10"><path d="M2 6.5L5 3.5 8 6.5"/></svg></button>
+        <div class="menu" role="menu">
+          <button class="mi" role="menuitemradio" aria-checked="true" data-short="Core"><b>Atelier Core</b><small>Balanced creative direction</small><i class="ck"></i></button>
+          <button class="mi" role="menuitemradio" aria-checked="false" data-short="Express"><b>Atelier Express</b><small>Fast rough variations</small><i class="ck"></i></button>
+          <button class="mi" role="menuitemradio" aria-checked="false" data-short="Vision"><b>Atelier Vision</b><small>Reads references in depth</small><i class="ck"></i></button>
+        </div>
+      </div>
+      <button class="send" id="send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg><svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
     </div>
   </div>
 
@@ -174,48 +297,203 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 
 <script>
 (function(){
-  var box=document.getElementById('box'),txt=document.getElementById('txt');
-  var send=document.getElementById('send'),att=document.getElementById('att');
-  var models=['Atelier Core','Atelier Express','Atelier Vision'];
-  var mi=0,ml=document.getElementById('ml');
+  var $=function(id){return document.getElementById(id)};
+  var box=$('box'),txt=$('txt'),send=$('send'),att=$('att'),st=$('st'),face=$('face');
+  var bi=$('bi'),bl=$('bl'),bx=$('bx'),ext=$('ext'),extSvg=$('extSvg'),extSt=$('extSt'),extPie=$('extPie');
+  var gen=false,extracting=false,typingUntil=0,flash='',flashT,genT=[],extT=[],pendingCritique=false;
+
+  // Reference compositions; pts[i] sits on a region filled with c[i]
+  var REFS=[
+    {c:['#2c3e6b','#d9573b','#f2c14e','#7fa3c7','#e9e2d4'],pts:[[40,30],[185,45],[260,55],[160,100],[215,110]],
+     svg:function(c){return '<rect width="300" height="120" fill="'+c[4]+'"/><rect width="120" height="120" fill="'+c[0]+'"/><circle cx="185" cy="60" r="38" fill="'+c[1]+'"/><rect x="235" y="20" width="50" height="80" fill="'+c[2]+'"/><path d="M60 120A60 60 0 0 1 180 120Z" fill="'+c[3]+'"/>'}},
+    {c:['#1f2a44','#e07a5f','#81b29a','#f2cc8f','#f4efe6'],pts:[[90,60],[280,100],[164,60],[255,29],[215,62]],
+     svg:function(c){return '<rect width="300" height="120" fill="'+c[4]+'"/><circle cx="90" cy="60" r="48" fill="'+c[0]+'"/><path d="M300 120L300 40A80 80 0 0 0 220 120Z" fill="'+c[1]+'"/><rect x="160" y="15" width="8" height="90" fill="'+c[2]+'"/><rect x="176" y="15" width="8" height="90" fill="'+c[2]+'"/><rect x="192" y="15" width="8" height="90" fill="'+c[2]+'"/><rect x="240" y="14" width="30" height="30" fill="'+c[3]+'"/>'}},
+    {c:['#3d405b','#e63946','#a8dadc','#457b9d','#f1faee'],pts:[[30,60],[200,55],[220,108],[270,30],[130,80]],
+     svg:function(c){return '<rect width="300" height="120" fill="'+c[4]+'"/><polygon points="0,120 0,0 150,0 70,120" fill="'+c[0]+'"/><circle cx="200" cy="55" r="34" fill="'+c[1]+'"/><rect x="150" y="90" width="150" height="30" fill="'+c[2]+'"/><circle cx="270" cy="30" r="14" fill="'+c[3]+'"/>'}}
+  ];
+  var LINK_ICO='<svg viewBox="0 0 22 22"><circle cx="6" cy="11" r="4"/><circle cx="16" cy="11" r="4"/><rect x="6" y="10" width="10" height="2"/></svg>';
+  function pick(){return REFS[Math.floor(Math.random()*REFS.length)]}
+  function thumb(r){
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice">'+r.svg(r.c)+'</svg>';
+    return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'") center/cover';
+  }
+
+  // Face: the mouth is drawn twice; the copy is masked to the dark block so it reads white on navy
+  var mouth=face.querySelector('.mouth'),inv=mouth.cloneNode(true);
+  inv.setAttribute('class','mouth inv');inv.setAttribute('mask','url(#fm)');
+  mouth.parentNode.insertBefore(inv,mouth.nextSibling);
+  function faceState(){
+    if(gen)return 'gen';
+    if(extracting||att.querySelector('.loading'))return 'look';
+    if(flash)return flash;
+    if(performance.now()<typingUntil)return 'type';
+    return 'idle';
+  }
+  function update(){var s=faceState();if(face.getAttribute('data-s')!==s)face.setAttribute('data-s',s)}
+  function flashFace(s){flash=s;clearTimeout(flashT);update();flashT=setTimeout(function(){flash='';update()},1600)}
+
+  function sync(){
+    var busy=extracting||!!att.querySelector('.loading');
+    var has=txt.value.trim().length>0||att.children.length>0;
+    send.classList.toggle('gen',gen);
+    send.classList.toggle('on',!gen&&has&&!busy);
+    send.setAttribute('aria-label',gen?'Stop':'Send');
+    update();
+  }
+  function setStatus(msg,shimmer){
+    st.textContent=msg;
+    st.classList.toggle('show',!!msg);
+    st.classList.toggle('shimmer',!!shimmer);
+  }
 
   txt.addEventListener('input',function(){
+    typingUntil=performance.now()+1200;setTimeout(update,1250);
+    face.classList.remove('nudge');void face.getBoundingClientRect();face.classList.add('nudge');
     this.style.height='24px';
     this.style.height=Math.min(this.scrollHeight,140)+'px';
-    send.classList.toggle('on',this.value.trim().length>0||att.children.length>0);
+    sync();
+  });
+  txt.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!gen)submit()}
   });
   txt.addEventListener('focus',function(){box.classList.add('focused')});
   txt.addEventListener('blur',function(){box.classList.remove('focused')});
 
-  function addChip(type,label){
-    var c=document.createElement('span');c.className='chip';
-    var ico=type==='image'
-      ?'<rect x="1" y="1" width="9" height="9" rx="1.5"/><circle cx="4" cy="4" r="1"/><path d="M10 7L7.5 4.5 1 10"/>'
-      :'<path d="M4.5 6a2.5 2.5 0 003.77.27l1.5-1.5a2.5 2.5 0 00-3.54-3.54L5.5 1.86"/><path d="M6.5 5a2.5 2.5 0 00-3.77-.27l-1.5 1.5a2.5 2.5 0 003.54 3.54l.73-.64"/>';
-    c.innerHTML='<span class="ci"><svg viewBox="0 0 11 11">'+ico+'</svg></span><span>'+label+'</span><span class="x">×</span>';
+  // o: {kind, label, meta, thumb, ico, palette, delay, loadingLabel, loadingMeta, onReady}
+  function addChip(o){
+    var c=document.createElement('span');c.className='chip'+(o.delay?' loading':'');
+    c.dataset.kind=o.kind;
+    if(o.palette)c.dataset.palette=o.palette.join(',');
+    var lead=o.palette
+      ?'<span class="sw">'+o.palette.map(function(h){return '<i style="background:'+h+'"></i>'}).join('')+'</span>'
+      :'<span class="ci">'+(o.ico||'')+'</span>';
+    c.innerHTML=lead+'<span class="lb"></span><span class="meta"></span><span class="x" role="button" aria-label="Remove">×</span>';
+    if(o.thumb)c.querySelector('.ci').style.background=o.thumb;
+    if(o.delay)c.style.setProperty('--d',o.delay+'ms');
+    var lb=c.querySelector('.lb'),mt=c.querySelector('.meta');
+    lb.textContent=o.delay?(o.loadingLabel||o.label):o.label;
+    mt.textContent=o.delay?(o.loadingMeta||''):(o.meta||'');
+    if(o.delay)c._t=setTimeout(function(){
+      c.classList.remove('loading');lb.textContent=o.label;mt.textContent=o.meta||'';sync();
+      if(o.onReady)o.onReady();
+    },o.delay);
     c.querySelector('.x').onclick=function(){
+      clearTimeout(c._t);
+      if(c.classList.contains('loading')&&o.onReady)pendingCritique=false;
       c.style.transform='scale(.7) rotate(-5deg)';c.style.opacity='0';c.style.transition='all .2s';
-      setTimeout(function(){c.remove();send.classList.toggle('on',txt.value.trim().length>0||att.children.length>0)},200);
+      setTimeout(function(){c.remove();sync()},200);
     };
-    att.appendChild(c);
-    send.classList.add('on');
+    att.appendChild(c);sync();
   }
 
-  document.getElementById('bi').onclick=function(){addChip('image','mood_'+Math.ceil(Math.random()*99)+'.jpg')};
-  document.getElementById('bl').onclick=function(){addChip('link','dribbble.com/ref')};
-
-  document.getElementById('mp').onclick=function(){
-    mi=(mi+1)%models.length;ml.textContent=models[mi];
+  bi.onclick=function(){
+    addChip({kind:'image',thumb:thumb(pick()),label:'ref_'+(100+Math.floor(Math.random()*900))+'.jpg',
+      loadingMeta:'Uploading',delay:1300,
+      onReady:function(){if(pendingCritique){pendingCritique=false;fill(CRITIQUE)}}});
+  };
+  bl.onclick=function(){
+    addChip({kind:'link',ico:LINK_ICO,label:'Swiss poster archive — are.na',loadingLabel:'are.na',loadingMeta:'Fetching',delay:1000});
   };
 
-  send.onclick=function(){
+  // Extract palette: reference appears, five samplers land in turn, then it folds into a swatch chip
+  function setExt(t,p){extSt.textContent=t;extPie.style.background='conic-gradient(#2c3e6b '+Math.round(p*100)+'%,transparent 0)'}
+  function stopExt(){
+    extT.forEach(clearTimeout);extT=[];
+    extracting=false;ext.className='ext';bx.classList.remove('active');sync();
+  }
+  bx.onclick=function(){
+    if(extracting){stopExt();return}
+    var r=pick(),step=420,lead=500;
+    extracting=true;bx.classList.add('active');
+    extSvg.innerHTML=r.svg(r.c);
+    ext.className='ext show';setExt('Reading image…',0);sync();
+    r.pts.forEach(function(p,i){
+      extT.push(setTimeout(function(){
+        var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ring');
+        g.innerHTML='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="#fff" stroke="#2c3e6b" stroke-width=".8"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="8.5" fill="'+r.c[i]+'"/>';
+        extSvg.appendChild(g);
+        setExt('Sampling color '+(i+1)+' of 5',(i+1)/5);
+      },lead+i*step));
+    });
+    extT.push(setTimeout(function(){setExt('Palette extracted · 5 colors',1)},lead+5*step+200));
+    extT.push(setTimeout(function(){
+      stopExt();addChip({kind:'palette',palette:r.c,label:'Palette',meta:'5 colors'});
+    },lead+5*step+1300));
+  };
+  $('extX').onclick=stopExt;
+
+  // Model menu
+  var model=$('model'),mbtn=$('mbtn'),mlab=$('mlab');
+  function closeMenu(){model.classList.remove('open');mbtn.setAttribute('aria-expanded','false')}
+  mbtn.onclick=function(e){
+    e.stopPropagation();
+    var open=!model.classList.contains('open');
+    model.classList.toggle('open',open);mbtn.setAttribute('aria-expanded',open);
+  };
+  model.querySelectorAll('.mi').forEach(function(b){
+    b.onclick=function(){
+      model.querySelectorAll('.mi').forEach(function(x){x.setAttribute('aria-checked',x===b)});
+      mlab.textContent=b.dataset.short;closeMenu();txt.focus();
+    };
+  });
+  document.addEventListener('click',function(e){if(!model.contains(e.target))closeMenu()});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(model.classList.contains('open'))closeMenu();
+    else if(extracting)stopExt();
+  });
+
+  // Generating
+  function endGen(msg,s){
+    genT.forEach(clearTimeout);genT=[];gen=false;
+    setStatus(msg,false);sync();flashFace(s);
+    genT.push(setTimeout(function(){if(!gen)setStatus('',false)},1600));
+  }
+  function submit(){
+    if(gen){endGen('Stopped','stop');return}
     if(!send.classList.contains('on'))return;
-    txt.value='';txt.style.height='24px';att.innerHTML='';
-    send.classList.remove('on');txt.focus();
-  };
+    txt.value='';txt.style.height='';att.innerHTML='';
+    gen=true;sync();
+    setStatus('Pulling references…',true);
+    genT.push(setTimeout(function(){setStatus('Sketching directions…',true)},1100));
+    genT.push(setTimeout(function(){setStatus('Writing the brief…',true)},2300));
+    genT.push(setTimeout(function(){endGen('Three directions ready','done')},3600));
+    txt.focus();
+  }
+  send.onclick=submit;
 
+  // Quick actions
+  var CRITIQUE='Critique this layout: hierarchy, type and color. Be direct.';
+  function fill(text){
+    txt.value=text;txt.focus();
+    txt.dispatchEvent(new Event('input'));
+    var s=text.indexOf('['),e=text.indexOf(']',s);
+    if(s>-1&&e>s)txt.setSelectionRange(s,e+1);
+    else txt.setSelectionRange(text.length,text.length);
+  }
+  function palette(){
+    var c=att.querySelector('.chip[data-palette]');
+    return c?c.dataset.palette.toUpperCase().split(','):null;
+  }
+  function hasImage(){return !!att.querySelector('.chip[data-kind=image]:not(.loading)')}
+  var ACTIONS={
+    'Critique':function(){
+      if(hasImage()){fill(CRITIQUE);return}
+      if(pendingCritique)return;
+      pendingCritique=true;bi.click();
+    },
+    'Moodboard':function(){
+      var p=palette();
+      fill(p?'Build a moodboard around '+p.slice(0,4).join(', ')+' and '+p[4]+'.'
+        :'Build a moodboard for [brand or topic]: mood, texture and type.');
+    },
+    'Style guide':function(){
+      fill(palette()?'Draft a style guide for [brand name] using this palette.'
+        :'Draft a style guide for [brand name]: color, type and layout rules.');
+    }
+  };
   document.querySelectorAll('.qk').forEach(function(b){
-    b.onclick=function(){txt.value=b.textContent+': ';txt.focus();send.classList.add('on')};
+    b.onclick=function(){if(!gen)ACTIONS[b.textContent]()};
   });
 })();
 </script>

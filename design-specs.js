@@ -239,11 +239,14 @@
       title: 'AI Text Input · Playful', tone: 'Atelier · Blue-gray surfaces, navy accents, creative studio', week: 'Week 10', back: 'week10.html',
       sections: {
         Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
-        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.5 · 400'], ['Text color', '#1a1f36'], ['Placeholder', 'rgba(44,62,107,.25) italic'], ['Model pill', '12 px / 1 · 600 .02em'], ['Quick action', '12 px / 1 · 500']],
-        Component: [['Input container', '375 × auto · 22 px radius'], ['Tool button', '36 × 36 px · 10 px radius'], ['Send button', '36 × 36 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius · 1 px border'], ['Model pill', '999 px radius · 1.5 px border']],
-        Surface: [['Page bg', '#f0f2f7'], ['Container bg', '#fff'], ['Container border', '1.5 px rgba(44,62,107,.08)'], ['Shadow', '0 2px 12px rgba(44,62,107,.06)'], ['Send active', '#2c3e6b solid'], ['Accent', '#4a6fa5']],
-        States: [['Hover', 'Border rgba(44,62,107,.12) · deeper shadow'], ['Focus', '3 px ring rgba(74,111,165,.08)'], ['Focus border', 'rgba(74,111,165,.35)'], ['Send hover', '#4a6fa5 bg · scale(1.08)'], ['Press', 'scale(.88) send · scale(.88) tool']],
-        Motion: [['All transitions', '.2s ease'], ['Chip popIn', '.3s spring with rotation'], ['Chip remove', 'scale(.7) rotate(−5deg)']]
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.5 · 400'], ['Text color', '#1a1f36'], ['Placeholder', 'rgba(44,62,107,.3) italic'], ['Status', '12 px / 16 px · 500'], ['Model menu item', '13 px · 600 + 11.5 px description'], ['Quick action', '12 px / 1 · 500']],
+        Component: [['Face token', '64 × 64 px · circle + navy block + one-line expression'], ['Input container', '375 × auto · 22 px radius'], ['Tool button', '36 × 36 px · solid geometric glyphs'], ['Model menu', '232 px · opens upward from toolbar'], ['Send button', '36 × 36 px · 50% radius'], ['Chip', 'auto × 34 px · 24 px thumbnail or 5-swatch strip'], ['Extract panel', 'auto × 132 px · 14 px radius · 5 sampler rings']],
+        Surface: [['Page bg', '#f0f2f7'], ['Container bg', '#fff'], ['Container border', '1.5 px rgba(44,62,107,.08)'], ['Shadow', '0 2px 12px rgba(44,62,107,.06)'], ['Ink', '#2c3e6b'], ['Accent', '#4a6fa5 · selected model dot']],
+        'Face states': [['Idle', 'Block on top · flat line'], ['Typing', 'Tilts −14° · small o mouth'], ['Looking', 'Block swings right · one eye · during upload or extraction'], ['Generating', 'Block orbits in 90° steps · mouth reads white over block'], ['Done', 'Smile · hop'], ['Stopped', 'Block −55° · slanted line']],
+        States: [['Hover', 'Border rgba(44,62,107,.12) · deeper shadow'], ['Focus', '3 px ring rgba(74,111,165,.08)'], ['Send disabled', 'Empty input, or any upload / extraction in progress'], ['Send active', '#2c3e6b bg · white arrow · hover #4a6fa5'], ['Generating', 'Send becomes stop · Pulling references → Sketching directions → Writing the brief'], ['Upload', 'Pie fills over thumbnail · Uploading / Fetching label'], ['Extract', 'Reading image → Sampling color n of 5 → palette chip'], ['Model', 'Selected item marked with accent dot']],
+        'Quick actions': [['Critique', 'Uses attached image, else uploads one first'], ['Moodboard', 'Fills extracted hex values, else [brand or topic] selected'], ['Style guide', '[brand name] selected · mentions palette when present']],
+        Keyboard: [['Enter', 'Send'], ['Shift + Enter', 'New line'], ['Esc', 'Close model menu · cancel extraction']],
+        Motion: [['Face', '.5–.6 s spring transitions · 2.4 s orbit'], ['Sampler ring', '.45 s spring scale-in · 420 ms apart'], ['Upload pie', 'Conic fill over upload duration'], ['Chip popIn', '.3s spring with rotation'], ['Chip remove', 'scale(.7) rotate(−5deg)']]
       }
     },
     'toolbar-green-crt.html': {
