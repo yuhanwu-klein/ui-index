@@ -21,6 +21,59 @@ body{
 
 /* ——— Particle orb ——— */
 .orb{align-self:center;width:96px;height:96px}
+.status{
+  align-self:center;height:16px;margin-top:-6px;
+  font-size:12px;line-height:16px;letter-spacing:.01em;color:rgba(255,255,255,.55);
+  opacity:0;transition:opacity .3s;
+}
+.status.show{opacity:1}
+.status.shimmer{
+  background:linear-gradient(90deg,rgba(255,255,255,.3) 0%,#fff 50%,rgba(255,255,255,.3) 100%) 100% 0/200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 1.6s linear infinite;
+}
+@keyframes shimmer{to{background-position:-100% 0}}
+
+/* ——— Scan viewfinder ——— */
+.scan{
+  display:none;position:relative;overflow:hidden;
+  margin:12px 12px 0;height:132px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);
+  animation:chipIn .3s ease;
+}
+.scan.show{display:block}
+.scan .surf{position:absolute;inset:0;filter:brightness(.8);transition:transform 2s ease,filter .4s}
+.scan.run .surf{transform:scale(1.08)}
+.scan.done .surf{filter:brightness(1.05)}
+.scan .cn{position:absolute;width:14px;height:14px;border:0 solid rgba(255,255,255,.9)}
+.scan .tl{top:10px;left:10px;border-top-width:1.5px;border-left-width:1.5px;border-top-left-radius:4px}
+.scan .tr{top:10px;right:10px;border-top-width:1.5px;border-right-width:1.5px;border-top-right-radius:4px}
+.scan .bl{bottom:10px;left:10px;border-bottom-width:1.5px;border-left-width:1.5px;border-bottom-left-radius:4px}
+.scan .br{bottom:10px;right:10px;border-bottom-width:1.5px;border-right-width:1.5px;border-bottom-right-radius:4px}
+.scan .sweep{
+  position:absolute;left:12px;right:12px;height:1.5px;top:12%;
+  background:#fff;box-shadow:0 0 12px 2px rgba(255,255,255,.55);
+  opacity:0;
+}
+.scan.run .sweep{opacity:1;animation:sweep 1.1s ease-in-out infinite alternate}
+.scan.done .sweep{display:none}
+@keyframes sweep{from{top:12%}to{top:86%}}
+.scan .st{
+  position:absolute;left:10px;bottom:10px;
+  display:flex;align-items:center;gap:6px;
+  padding:5px 10px 5px 8px;border-radius:999px;
+  background:rgba(12,12,14,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font-size:11px;color:#fff;
+}
+.scan .st i{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s ease-in-out infinite}
+.scan.done .st i{background:rgba(140,200,180,1);animation:none}
+@keyframes blink{50%{opacity:.25}}
+.scan-x{
+  position:absolute;top:8px;right:30px;
+  width:22px;height:22px;border-radius:50%;border:none;cursor:pointer;
+  background:rgba(12,12,14,.6);color:rgba(255,255,255,.8);font-size:13px;line-height:1;
+}
+.scan-x:hover{background:rgba(12,12,14,.85);color:#fff}
 
 /* ——— Input container ——— */
 .input-box{
@@ -73,10 +126,23 @@ body{
   animation:chipIn .3s ease;
 }
 .chip .ci{
-  width:22px;height:22px;border-radius:6px;
+  position:relative;overflow:hidden;
+  width:24px;height:24px;border-radius:6px;
   background:rgba(255,255,255,.05);
   display:flex;align-items:center;justify-content:center;
 }
+.chip .lb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .meta{color:rgba(255,255,255,.3)}
+.chip .meta:empty{display:none}
+.chip.loading{color:rgba(255,255,255,.35)}
+.chip.loading .ci svg{display:none}
+.chip.loading .ci::before{content:'';position:absolute;inset:0;background:rgba(12,12,14,.55)}
+.chip.loading .ci::after{
+  content:'';position:absolute;inset:6px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.2);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 .chip .ci svg{width:11px;height:11px;stroke:rgba(255,255,255,.3);fill:none;stroke-width:1.5;stroke-linecap:round}
 .chip .x{
   width:14px;height:14px;margin-left:2px;border-radius:50%;
@@ -99,6 +165,8 @@ body{
 .tb:hover{background:rgba(255,255,255,.08)}
 .tb:hover svg{stroke:rgba(255,255,255,.75)}
 .tb:active{transform:scale(.9)}
+.tb.active{background:rgba(255,255,255,.12)}
+.tb.active svg{stroke:#fff}
 .spacer{flex:1}
 
 .send{
@@ -108,15 +176,13 @@ body{
   cursor:default;transition:all .3s ease;
 }
 .send svg{width:16px;height:16px;stroke:rgba(255,255,255,.3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
-.send.on{
-  background:rgba(140,200,180,.15);
-  border:1px solid rgba(140,200,180,.12);
-  cursor:pointer;
-  box-shadow:0 0 16px rgba(140,200,180,.08);
-}
-.send.on svg{stroke:rgba(200,230,210,.7)}
-.send.on:hover{background:rgba(140,200,180,.22);box-shadow:0 0 24px rgba(140,200,180,.12)}
-.send.on:active{transform:scale(.92)}
+.send .i-stop{display:none;fill:#131316;stroke:none}
+.send.on,.send.gen{background:#fff;cursor:pointer;box-shadow:0 0 18px rgba(255,255,255,.12)}
+.send.on svg{stroke:#131316}
+.send.gen .i-send{display:none}
+.send.gen .i-stop{display:block}
+.send.on:hover,.send.gen:hover{background:#e4e4e8}
+.send.on:active,.send.gen:active{transform:scale(.92)}
 
 /* Quick actions */
 .quicks{display:flex;gap:8px;flex-wrap:wrap}
@@ -137,8 +203,16 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 <body>
 <div class="frame">
   <canvas class="orb" id="orb"></canvas>
+  <div class="status" id="st" aria-live="polite"></div>
 
   <div class="input-box" id="box">
+    <div class="scan" id="scan">
+      <div class="surf" id="surf"></div>
+      <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+      <div class="sweep"></div>
+      <button class="scan-x" id="scanX" aria-label="Cancel scan">×</button>
+      <div class="st"><i></i><span id="scanSt"></span></div>
+    </div>
     <textarea class="txt" id="txt" placeholder="Describe a material..." rows="1"></textarea>
     <div class="att" id="att"></div>
     <div class="bar">
@@ -146,7 +220,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
       <button class="tb" id="bl" title="Add link"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></button>
       <button class="tb" id="bs" title="Scan surface"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
       <div class="spacer"></div>
-      <button class="send" id="send"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></button>
+      <button class="send" id="send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg><svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
     </div>
   </div>
 
@@ -165,7 +239,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   var cv=document.getElementById('orb'),ctx=cv.getContext('2d');
   var S=96,dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=S*dpr;cv.height=S*dpr;ctx.scale(dpr,dpr);
-  var N=1600,P=[],energy=0,rot=0,t0=performance.now();
+  var N=1600,P=[],energy=0,rot=0,t0=performance.now(),gen=false,scanning=false;
   // ~88% of particles cluster along three tilted great circles (unevenly weighted); the rest scatter sparsely
   var bands=[[.5,.2],[-.7,1.9],[1.2,3.8]];
   for(var i=0;i<N;i++){
@@ -187,6 +261,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   (function draw(now){
     var t=(now-t0)/1000;
     energy*=.96;
+    if(gen||scanning)energy=Math.max(energy,.45);
     rot+=.004+energy*.03;
     var R=26+3*Math.sin(t*.8)+energy*8,tw=1.2*Math.sin(t*.35)+energy*1.5,k=.35,ck=Math.cos(k),sk=Math.sin(k);
     ctx.clearRect(0,0,S,S);
@@ -201,41 +276,117 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     requestAnimationFrame(draw);
   })(t0);
 
+  var MATS=[
+    {name:'Brushed aluminum',meta:'94%',bg:'repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(135deg,#6f7378,#b9bdc1 45%,#7a7e83)'},
+    {name:'Walnut veneer',meta:'91%',bg:'repeating-radial-gradient(ellipse at 30% 130%,#5a3a24 0 3px,#6f4b31 3px 7px,#4a2f1d 7px 9px)'},
+    {name:'Honed travertine',meta:'88%',bg:'radial-gradient(circle at 22% 34%,rgba(90,70,40,.35) 0 2px,transparent 3px),radial-gradient(circle at 68% 62%,rgba(90,70,40,.3) 0 1.5px,transparent 2.5px),repeating-linear-gradient(8deg,#d8ccb6 0 6px,#cbbda3 6px 9px,#e2d7c3 9px 14px)'},
+    {name:'Bouclé wool',meta:'86%',bg:'radial-gradient(circle,#ece7dd 1.6px,transparent 2px) 0 0/6px 6px,radial-gradient(circle,#d3cbbd 1.6px,transparent 2px) 3px 3px/6px 6px,#c9c0b0'},
+    {name:'Acid-etched glass',meta:'90%',bg:'radial-gradient(ellipse at 30% 20%,rgba(220,235,240,.45),transparent 60%),linear-gradient(135deg,#5d6c74,#8fa2ab 50%,#55636a)'}
+  ];
+  var LINK='<path d="M4.5 6a2.5 2.5 0 003.77.27l1.5-1.5a2.5 2.5 0 00-3.54-3.54L5.5 1.86"/><path d="M6.5 5a2.5 2.5 0 00-3.77-.27l-1.5 1.5a2.5 2.5 0 003.54 3.54l.73-.64"/>';
+  var st=document.getElementById('st'),bs=document.getElementById('bs');
+  var scanEl=document.getElementById('scan'),surf=document.getElementById('surf'),scanSt=document.getElementById('scanSt');
+  var scanT=[],scanI,genT=[];
+  function pick(){return MATS[Math.floor(Math.random()*MATS.length)]}
+
+  function sync(){
+    var busy=scanning||!!att.querySelector('.loading');
+    var has=txt.value.trim().length>0||att.children.length>0;
+    send.classList.toggle('gen',gen);
+    send.classList.toggle('on',!gen&&has&&!busy);
+    send.setAttribute('aria-label',gen?'Stop':'Send');
+  }
+  function setStatus(msg,shimmer){
+    st.textContent=msg;
+    st.classList.toggle('show',!!msg);
+    st.classList.toggle('shimmer',!!shimmer);
+  }
+
   txt.addEventListener('input',function(){
     energy=Math.min(1,energy+.35);
     this.style.height='24px';
     this.style.height=Math.min(this.scrollHeight,140)+'px';
-    send.classList.toggle('on',this.value.trim().length>0||att.children.length>0);
+    sync();
+  });
+  txt.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!gen)submit()}
   });
   txt.addEventListener('focus',function(){box.classList.add('focused')});
   txt.addEventListener('blur',function(){box.classList.remove('focused')});
 
-  function addChip(type,label){
-    var c=document.createElement('span');c.className='chip';
-    var ico=type==='image'
-      ?'<rect x="1" y="1" width="9" height="9" rx="1.5"/><circle cx="4" cy="4" r="1"/><path d="M10 7L7.5 4.5 1 10"/>'
-      :'<path d="M4.5 6a2.5 2.5 0 003.77.27l1.5-1.5a2.5 2.5 0 00-3.54-3.54L5.5 1.86"/><path d="M6.5 5a2.5 2.5 0 00-3.77-.27l-1.5 1.5a2.5 2.5 0 003.54 3.54l.73-.64"/>';
-    c.innerHTML='<span class="ci"><svg viewBox="0 0 11 11">'+ico+'</svg></span><span>'+label+'</span><span class="x">×</span>';
+  // o: {label, meta, thumb, ico, delay, loadingLabel, loadingMeta}
+  function addChip(o){
+    var c=document.createElement('span');c.className='chip'+(o.delay?' loading':'');
+    c.innerHTML='<span class="ci">'+(o.thumb?'':'<svg viewBox="0 0 11 11">'+o.ico+'</svg>')+'</span><span class="lb"></span><span class="meta"></span><span class="x" role="button" aria-label="Remove">×</span>';
+    if(o.thumb)c.querySelector('.ci').style.background=o.thumb;
+    var lb=c.querySelector('.lb'),mt=c.querySelector('.meta');
+    lb.textContent=o.delay?(o.loadingLabel||o.label):o.label;
+    mt.textContent=o.delay?(o.loadingMeta||''):(o.meta||'');
+    if(o.delay)c._t=setTimeout(function(){
+      c.classList.remove('loading');lb.textContent=o.label;mt.textContent=o.meta||'';sync();
+    },o.delay);
     c.querySelector('.x').onclick=function(){
+      clearTimeout(c._t);
       c.style.opacity='0';c.style.transform='scale(.85)';c.style.transition='all .2s';
-      setTimeout(function(){c.remove();send.classList.toggle('on',txt.value.trim().length>0||att.children.length>0)},200);
+      setTimeout(function(){c.remove();sync()},200);
     };
-    att.appendChild(c);
-    send.classList.add('on');
+    att.appendChild(c);sync();
   }
 
-  document.getElementById('bi').onclick=function(){addChip('image','sample_'+Math.ceil(Math.random()*99)+'.jpg')};
-  document.getElementById('bl').onclick=function(){addChip('link','material.co/ref')};
-  document.getElementById('bs').onclick=function(){addChip('image','scan_'+Math.ceil(Math.random()*99)+'.jpg')};
-
-  send.onclick=function(){
-    if(!send.classList.contains('on'))return;
-    txt.value='';txt.style.height='24px';att.innerHTML='';
-    send.classList.remove('on');txt.focus();
+  document.getElementById('bi').onclick=function(){
+    addChip({thumb:pick().bg,label:'IMG_'+(2000+Math.floor(Math.random()*900))+'.jpg',loadingMeta:'Uploading',delay:1300});
+  };
+  document.getElementById('bl').onclick=function(){
+    addChip({ico:LINK,label:'Smoked oak — materialbank.com',loadingLabel:'materialbank.com',loadingMeta:'Fetching',delay:1000});
   };
 
+  function stopScan(){
+    scanT.forEach(clearTimeout);scanT=[];clearInterval(scanI);
+    scanning=false;scanEl.className='scan';bs.classList.remove('active');sync();
+  }
+  bs.onclick=function(){
+    if(scanning){stopScan();return}
+    var m=pick();
+    scanning=true;bs.classList.add('active');
+    surf.style.background=m.bg;
+    scanEl.className='scan show';scanSt.textContent='Hold steady…';sync();
+    scanT.push(setTimeout(function(){
+      scanEl.classList.add('run');
+      var pct=0;
+      scanI=setInterval(function(){
+        pct=Math.min(100,pct+1+Math.floor(Math.random()*8));
+        scanSt.textContent='Scanning surface · '+pct+'%';
+        if(pct<100)return;
+        clearInterval(scanI);
+        scanEl.classList.add('done');
+        scanSt.textContent=m.name+' · '+m.meta+' match';
+        scanT.push(setTimeout(function(){stopScan();addChip({thumb:m.bg,label:m.name,meta:m.meta})},1100));
+      },70);
+    },600));
+  };
+  document.getElementById('scanX').onclick=stopScan;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&scanning)stopScan()});
+
+  function endGen(msg){
+    genT.forEach(clearTimeout);genT=[];gen=false;
+    setStatus(msg,false);sync();
+    genT.push(setTimeout(function(){if(!gen)setStatus('',false)},1600));
+  }
+  function submit(){
+    if(gen){endGen('Stopped');return}
+    if(!send.classList.contains('on'))return;
+    txt.value='';txt.style.height='';att.innerHTML='';
+    gen=true;sync();
+    setStatus('Reading references…',true);
+    genT.push(setTimeout(function(){setStatus('Analyzing material…',true)},1100));
+    genT.push(setTimeout(function(){setStatus('Composing answer…',true)},2300));
+    genT.push(setTimeout(function(){endGen('Answer ready')},3600));
+    txt.focus();
+  }
+  send.onclick=submit;
+
   document.querySelectorAll('.qk').forEach(function(b){
-    b.onclick=function(){txt.value=b.textContent+': ';txt.focus();send.classList.add('on')};
+    b.onclick=function(){txt.value=b.textContent+': ';txt.focus();sync()};
   });
 })();
 </script>
