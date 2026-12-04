@@ -167,9 +167,9 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   </div>
 
   <div class="quicks">
-    <button class="qk">Find similar</button>
-    <button class="qk">Compose</button>
-    <button class="qk">Spec sheet</button>
+    <button class="qk">Identify</button>
+    <button class="qk">Alternatives</button>
+    <button class="qk">Compare</button>
   </div>
 
 </div>
@@ -205,6 +205,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
 
   document.getElementById('bi').onclick=function(){addChip('image','sample_'+Math.ceil(Math.random()*99)+'.jpg')};
   document.getElementById('bl').onclick=function(){addChip('link','material.co/ref')};
+  document.getElementById('bs').onclick=function(){addChip('image','scan_'+Math.ceil(Math.random()*99)+'.jpg')};
 
   document.getElementById('mp').onclick=function(){
     mi=(mi+1)%models.length;ml.textContent=models[mi];
