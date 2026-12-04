@@ -53,7 +53,12 @@ body{
 .scan .grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
 .scan .beam{
   position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;
-  background-size:100% 100%;opacity:0;transition:opacity .35s;pointer-events:none;
+  background:conic-gradient(from 90deg,transparent 0deg,transparent 220deg,rgba(10,10,12,.42) 360deg);
+  opacity:0;transition:opacity .35s;pointer-events:none;
+}
+.scan .beam::after{
+  content:'';position:absolute;left:50%;top:50%;width:50%;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.45));
 }
 .scan.run .beam{opacity:1;animation:beam 1.8s linear infinite}
 .scan.done .beam{opacity:0}
@@ -209,7 +214,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     <div class="scan" id="scan">
       <div class="surf" id="surf"></div>
       <div class="grain" id="grain"></div>
-      <div class="beam" id="beam"></div>
+      <div class="beam"></div>
       <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
       <button class="scan-x" id="scanX" aria-label="Cancel scan">×</button>
       <div class="st"><i></i><span id="scanSt"></span></div>
@@ -289,20 +294,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   var scanEl=document.getElementById('scan'),surf=document.getElementById('surf'),scanSt=document.getElementById('scanSt');
   var scanT=[],scanI,genT=[];
 
-  // Stippled conic beam: hard leading edge at 0°, dithered fade trailing behind it
   (function(){
-    var n=420,h=n/2,c=document.createElement('canvas');c.width=c.height=n;
-    var g=c.getContext('2d'),d=g.createImageData(n,n),px=d.data;
-    for(var y=0;y<n;y++)for(var x=0;x<n;x++){
-      var t=((Math.PI*2-Math.atan2(y-h,x-h))%(Math.PI*2))/(Math.PI*2);
-      var v=Math.max(0,1-t/.4);
-      if(Math.random()<v*v*.5){var i=(y*n+x)*4;px[i]=px[i+1]=10;px[i+2]=12;px[i+3]=110}
-    }
-    g.putImageData(d,0,0);
-    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.shadowColor='#fff';g.shadowBlur=4;
-    g.beginPath();g.moveTo(h,h);g.lineTo(n,h);g.stroke();
-    document.getElementById('beam').style.backgroundImage='url('+c.toDataURL()+')';
-
     var m=128,gc=document.createElement('canvas');gc.width=gc.height=m;
     var gg=gc.getContext('2d'),gd=gg.createImageData(m,m);
     for(var j=0;j<gd.data.length;j+=4){var s=Math.random()*255;gd.data[j]=gd.data[j+1]=gd.data[j+2]=s;gd.data[j+3]=255}
