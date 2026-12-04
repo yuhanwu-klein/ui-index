@@ -222,6 +222,28 @@
         States: [['Default', 'Transparent bg · amber text'], ['Hover', 'rgba(200,160,48,.08) · dim border · 8 px glow'], ['Active', 'rgba(200,160,48,.15) · amber border · 12 px glow']]
       }
     },
+    'textinput-ethereal.html': {
+      title: 'AI Text Input · Ethereal', tone: 'Ethereal · Soft glass, hushed tones, gentle transitions', week: 'Week 10', back: 'week10.html',
+      sections: {
+        Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.55 · 400'], ['Placeholder', 'rgba(140,148,178,.42)'], ['Model pill', '13 px / 1 · 500'], ['Quick action', '12 px / 1 · 500']],
+        Component: [['Input container', '375 × auto · 22 px radius'], ['Tool button', '34 × 34 px · 10 px radius'], ['Send button', '34 × 34 px · 50% radius'], ['Chip', 'auto × 32 px · 10 px radius'], ['Model pill', '999 px radius']],
+        Surface: [['Container bg', 'rgba(252,252,255,.8)'], ['Container border', '1 px rgba(0,0,0,.05)'], ['Backdrop blur', '16 px'], ['Chip bg', 'rgba(235,238,250,.45)'], ['Send active', 'linear-gradient(135deg, lavender)']],
+        States: [['Hover', 'Border rgba(130,145,210,.12) · shadow lift'], ['Focus', '3 px ring rgba(130,150,220,.06)'], ['Focus border', 'rgba(130,150,220,.22)'], ['Send hover', 'scale(1.06) · deeper shadow'], ['Press', 'scale(.94) send · scale(.9) tool']],
+        Motion: [['Border / shadow', '.35s ease'], ['Buttons', '.25s ease'], ['Send', '.35s cubic-bezier(.4,0,.2,1)'], ['Chip entrance', '.35s chipIn ease']]
+      }
+    },
+    'textinput-playful.html': {
+      title: 'AI Text Input · Playful', tone: 'Playful · Bouncy spring physics, vibrant accents, lifted hovers', week: 'Week 10', back: 'week10.html',
+      sections: {
+        Spacing: [['Frame width', '375 px'], ['Section gap', '14 px'], ['Text padding', '16 × 18 px'], ['Toolbar padding', '4 × 8 × 8 px']],
+        Typography: [['Family', sharedSystem], ['Body', '15 px / 1.5 · 400'], ['Placeholder', 'rgba(0,0,0,.25)'], ['Model pill', '13 px / 1 · 600'], ['Quick action', '12 px / 1 · 500']],
+        Component: [['Input container', '375 × auto · 26 px radius'], ['Tool button', '36 × 36 px · 12 px radius'], ['Send button', '36 × 36 px · 50% radius'], ['Chip', 'auto × 32 px · 12 px radius'], ['Model pill', '999 px radius · 2 px border']],
+        Surface: [['Container bg', '#fff solid'], ['Container border', '2 px rgba(0,0,0,.07)'], ['Send active', '#6c5ce7 solid'], ['Chip odd', 'rgba(162,155,254,.08)'], ['Chip even', 'rgba(255,118,117,.06)']],
+        States: [['Hover', 'translateY(−1px) · shadow lift'], ['Focus', '4 px ring rgba(108,92,231,.08)'], ['Focus border', 'rgba(108,92,231,.35)'], ['Send hover', 'scale(1.1) · deeper shadow'], ['Press', 'scale(.88) send · scale(.88) tool']],
+        Motion: [['Spring easing', 'cubic-bezier(.34,1.56,.64,1)'], ['Duration', '.25–.4s'], ['Chip popIn', '.4s spring overshoot'], ['Quick action colors', 'Purple · Coral · Teal · Amber']]
+      }
+    },
     'toolbar-green-crt.html': {
       title: 'Green Phosphor Toolbar', tone: 'Mysterious · Mining ship terminal, Commodore 64 pixel grid, low-res monochrome display', week: 'Week 7', back: 'week7.html',
       sections: {

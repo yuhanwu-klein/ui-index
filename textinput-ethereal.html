@@ -135,21 +135,8 @@ body{
 .qk:hover{border-color:rgba(130,140,200,.12);background:rgba(240,242,255,.75);color:rgba(90,95,130,.65)}
 .qk:active{transform:scale(.96)}
 
-/* ——— Specs ——— */
-.specs{
-  margin-top:32px;padding-top:22px;
-  border-top:1px solid rgba(0,0,0,.04);
-}
-.specs h3{font:650 10px/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.25);margin-bottom:14px}
-.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.si{padding:10px 12px;border-radius:10px;background:rgba(248,248,252,.45);border:1px solid rgba(0,0,0,.03)}
-.si .sl{font-size:9.5px;font-weight:650;color:rgba(0,0,0,.22);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
-.si .sv{font-size:11.5px;color:#333;font-weight:500;line-height:1.5}
-.si .sv small{color:#999;font-weight:400}
-
 html.is-preview body{padding:0;align-items:flex-end;justify-content:center;padding-bottom:40px}
 html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
-html.is-preview .specs{display:none}
 </style>
 </head>
 <body>
@@ -178,21 +165,6 @@ html.is-preview .specs{display:none}
     <button class="qk">Explain</button>
   </div>
 
-  <div class="specs">
-    <h3>Design Specs</h3>
-    <div class="sg">
-      <div class="si"><div class="sl">Container</div><div class="sv">radius: 22px<br><small>border: 1px rgba(0,0,0,.05)</small><br><small>bg: rgba(252,252,255,.8)</small></div></div>
-      <div class="si"><div class="sl">Spacing</div><div class="sv">pad: 16px 18px <small>text</small><br><small>toolbar: 4px 8px 8px</small><br><small>gap: 14px sections</small></div></div>
-      <div class="si"><div class="sl">Typography</div><div class="sv">15px / 1.55 <small>SF Pro</small><br><small>wt: 400 · color: #1a1a2e</small><br><small>hint: rgba(140,148,178,.42)</small></div></div>
-      <div class="si"><div class="sl">Focus state</div><div class="sv">ring: 3px rgba(130,150,220,.06)<br><small>border: rgba(130,150,220,.22)</small><br><small>shadow: rgba(100,120,200,.06)</small></div></div>
-      <div class="si"><div class="sl">Tool button</div><div class="sv">34 × 34px · r: 10px<br><small>icon: 18px · stroke: 1.5</small><br><small>hover bg: rgba(130,150,220,.06)</small></div></div>
-      <div class="si"><div class="sl">Send button</div><div class="sv">34 × 34px · r: 50%<br><small>active: linear-gradient 135°</small><br><small>icon: 16px · stroke: 2</small></div></div>
-      <div class="si"><div class="sl">Chip</div><div class="sv">r: 10px · thumb: 22px<br><small>bg: rgba(235,238,250,.45)</small><br><small>font: 11.5px · wt: 400</small></div></div>
-      <div class="si"><div class="sl">Quick action</div><div class="sv">r: 999px · 12px/500<br><small>pad: 7px 14px</small><br><small>border: 1px rgba(0,0,0,.04)</small></div></div>
-      <div class="si"><div class="sl">Model pill</div><div class="sv">r: 999px · 13px/500<br><small>pad: 7px 14px 7px 10px</small><br><small>dot: 6px rgba(140,155,220,.45)</small></div></div>
-      <div class="si"><div class="sl">Transitions</div><div class="sv">border/shadow: .35s ease<br><small>buttons: .25s ease</small><br><small>send: .35s ease-out</small></div></div>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -242,5 +214,6 @@ html.is-preview .specs{display:none}
   });
 })();
 </script>
+<script src="design-specs.js?v=1"></script>
 </body>
 </html>
