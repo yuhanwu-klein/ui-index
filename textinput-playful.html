@@ -37,7 +37,11 @@ body{
 .face[data-s=look] :is(.e-dot,.mo-flat),
 .face[data-s=gen] :is(.e-dot,.mo-wave,.dots),
 .face[data-s=done] :is(.e-happy,.mo-grin,.spark),
-.face[data-s=stop] :is(.e-flat,.mo-frown,.sweat){opacity:1}
+.face[data-s=stop] :is(.e-flat,.mo-frown,.sweat),
+.face[data-s=peek] :is(.e-dot,.mo-o),
+.face[data-s=drop] :is(.e-wide,.mo-grin){opacity:1}
+.face[data-s=peek] .eyes{transform:translate(1.6px,-.3px)}
+.face[data-s=drop]{animation:hop .5s cubic-bezier(.34,1.56,.64,1)}
 /* eyes: blink at rest, follow what's happening */
 .face .eyes{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .face[data-s=type] .eyes{transform:translate(-.8px,.9px)}
@@ -78,7 +82,7 @@ body{
   border:1.5px solid rgba(44,62,107,.08);
   background:#fff;
   box-shadow:0 2px 12px rgba(44,62,107,.06);
-  transition:border-color .2s,box-shadow .2s;
+  transition:border-color .2s,box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1);
 }
 .input-box:hover{
   border-color:rgba(44,62,107,.12);
@@ -88,6 +92,46 @@ body{
   border-color:rgba(74,111,165,.35);
   box-shadow:0 0 0 3px rgba(74,111,165,.08),0 4px 20px rgba(44,62,107,.08);
 }
+
+/* Drag & drop: a drop zone opens while an image is dragged; it lifts when the image is over the box */
+.dz{
+  height:0;margin:0 12px;border-radius:14px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:1.5px dashed transparent;
+  font:500 12px/1 var(--f);color:rgba(44,62,107,.45);
+  transition:height .35s cubic-bezier(.34,1.3,.64,1),margin .35s,background .2s,border-color .2s,color .2s;
+}
+.dz svg{width:18px;height:18px;fill:currentColor}
+.input-box.drag{border-color:rgba(74,111,165,.25)}
+.input-box.drag .dz{height:84px;margin-top:12px;border-color:rgba(44,62,107,.18)}
+.input-box.over{transform:scale(1.025);border-color:var(--accent);box-shadow:0 0 0 4px rgba(74,111,165,.1),0 12px 32px rgba(44,62,107,.14)}
+.input-box.over .dz{background:rgba(74,111,165,.06);border-color:var(--accent);color:var(--accent)}
+.input-box.over .dz svg{animation:bob .8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.input-box.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* Sample references to drag in */
+.frame{position:relative}
+.tray{position:absolute;left:calc(100% + 40px);top:50%;transform:translateY(-50%);width:112px;display:flex;flex-direction:column;gap:12px}
+.tray p{margin:0;font:500 11px/1.4 var(--f);color:rgba(44,62,107,.45)}
+.card{
+  height:72px;border-radius:12px;cursor:grab;
+  box-shadow:0 0 0 1px rgba(44,62,107,.08),0 4px 14px rgba(44,62,107,.08);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s,box-shadow .2s;
+}
+.card:nth-of-type(1){transform:rotate(-3deg)}
+.card:nth-of-type(2){transform:rotate(2deg)}
+.card:nth-of-type(3){transform:rotate(-1.5deg)}
+.card:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 1px rgba(44,62,107,.1),0 10px 24px rgba(44,62,107,.14)}
+.card:active{cursor:grabbing}
+.card.dragging{opacity:.3;transform:scale(.94)}
+@media (max-width:700px){
+  .tray{position:static;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .tray p{width:100%}
+  .card{width:72px;height:54px}
+}
+html.is-preview .tray{display:none}
 
 /* Extract palette panel */
 .ext{
@@ -259,6 +303,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
   <div class="status" id="st" aria-live="polite"></div>
 
   <div class="input-box" id="box">
+    <div class="dz" aria-hidden="true"><svg viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="2"/><circle cx="14" cy="11" r="3.5" fill="#fff"/></svg><span id="dzt">Drop image here</span></div>
     <div class="ext" id="ext">
       <svg id="extSvg" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"></svg>
       <button class="ext-x" id="extX" aria-label="Cancel extraction">×</button>
@@ -274,6 +319,7 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
               <g class="x e-dot" fill="#2c3e6b"><circle cx="16" cy="23.5" r="1.25"/><circle cx="24" cy="23.5" r="1.25"/></g>
               <path class="k x e-happy" d="M14.6 24 Q16 22.3 17.4 24 M22.6 24 Q24 22.3 25.4 24"/>
               <path class="k x e-flat" d="M14.8 23.6 H17.2 M22.8 23.6 H25.2"/>
+              <g class="k x e-wide" stroke-width="1.2"><circle cx="16" cy="23.4" r="1.7"/><circle cx="24" cy="23.4" r="1.7"/></g>
             </g>
             <path class="k x mo-smile" d="M18.2 27.6 Q20 29.4 21.8 27.6"/>
             <ellipse class="k x mo-o" cx="20" cy="28.4" rx="1" ry="1.2" stroke-width="1.2"/>
@@ -313,6 +359,8 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     <button class="qk">Style guide</button>
   </div>
 
+  <aside class="tray" id="tray" aria-label="Sample references"><p>Drag a reference into the input, or drop your own image</p></aside>
+
 </div>
 
 <script>
@@ -338,7 +386,10 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'") center/cover';
   }
 
+  var dragging=false,over=false,dragDepth=0;
   function faceState(){
+    if(over)return 'drop';
+    if(dragging)return 'peek';
     if(gen)return 'gen';
     if(extracting||att.querySelector('.loading'))return 'look';
     if(flash)return flash;
@@ -402,11 +453,64 @@ html.is-preview .frame{width:100%;max-width:375px;padding:0 16px}
     att.appendChild(c);sync();
   }
 
-  bi.onclick=function(){
-    addChip({kind:'image',thumb:thumb(pick()),label:'ref_'+(100+Math.floor(Math.random()*900))+'.jpg',
+  function addImage(th,name,meta){
+    addChip({kind:'image',thumb:th,label:name,meta:meta,
       loadingMeta:'Uploading',delay:1300,
       onReady:function(){if(pendingCritique){pendingCritique=false;fill(CRITIQUE)}}});
-  };
+  }
+  bi.onclick=function(){addImage(thumb(pick()),'ref_'+(100+Math.floor(Math.random()*900))+'.jpg')};
+
+  // Drag & drop: sample cards from the tray, or real image files from the desktop
+  var dzt=$('dzt'),tray=$('tray'),NAMES=['poster_bauhaus.jpg','print_terracotta.jpg','cover_signal.jpg'];
+  REFS.forEach(function(r,i){
+    var c=document.createElement('div');c.className='card';c.draggable=true;c.style.background=thumb(r);
+    c.title=NAMES[i];
+    c.addEventListener('dragstart',function(e){
+      e.dataTransfer.setData('text/atelier-ref',String(i));e.dataTransfer.effectAllowed='copy';
+      c.classList.add('dragging');
+    });
+    c.addEventListener('dragend',function(){c.classList.remove('dragging');dragDepth=0;setDrag(false)});
+    tray.appendChild(c);
+  });
+  function isImageDrag(e){
+    var t=e.dataTransfer?[].slice.call(e.dataTransfer.types):[];
+    return t.indexOf('Files')>-1||t.indexOf('text/atelier-ref')>-1;
+  }
+  function setOver(on){
+    if(over===on)return;over=on;
+    box.classList.toggle('over',on);dzt.textContent=on?'Release to add reference':'Drop image here';update();
+  }
+  function setDrag(on){
+    dragging=on;box.classList.toggle('drag',on);
+    if(!on)setOver(false);update();
+  }
+  function reject(){
+    box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+    setStatus('Images only — try a JPG, PNG or GIF',false);flashFace('stop');
+    setTimeout(function(){if(!gen)setStatus('',false)},1800);
+  }
+  function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'}
+  window.addEventListener('dragenter',function(e){
+    if(!isImageDrag(e))return;dragDepth++;if(!dragging)setDrag(true);
+  });
+  window.addEventListener('dragleave',function(){
+    if(!dragging)return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)setDrag(false);
+  });
+  window.addEventListener('dragover',function(e){
+    if(!dragging)return;e.preventDefault();
+    var inside=box.contains(e.target);setOver(inside);
+    e.dataTransfer.dropEffect=inside?'copy':'none';
+  });
+  window.addEventListener('drop',function(e){
+    if(!dragging)return;e.preventDefault();
+    var inside=box.contains(e.target);dragDepth=0;setDrag(false);
+    if(!inside)return;
+    var ref=e.dataTransfer.getData('text/atelier-ref');
+    if(ref!==''){addImage(thumb(REFS[+ref]),NAMES[+ref]);return}
+    var files=[].filter.call(e.dataTransfer.files,function(f){return /^image\//.test(f.type)});
+    if(!files.length){reject();return}
+    files.slice(0,4).forEach(function(f){addImage('url("'+URL.createObjectURL(f)+'") center/cover',f.name,kb(f.size))});
+  },true);
   bl.onclick=function(){
     addChip({kind:'link',ico:LINK_ICO,label:'Swiss poster archive — are.na',loadingLabel:'are.na',loadingMeta:'Fetching',delay:1000});
   };
