@@ -8,7 +8,10 @@
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
     body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
-    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:#fff; background:linear-gradient(180deg,#2b68b0 0%,#3f82c7 38%,#6ea5d9 72%,#8db9e2 100%); }
+    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:#fff; background:linear-gradient(180deg,#2b68b0 0%,#3f82c7 38%,#6ea5d9 72%,#8db9e2 100%); transition:background 600ms ease; }
+    .screen.cloud { background:linear-gradient(180deg,#56697f 0%,#6d8197 40%,#8a9cb0 75%,#a3b2c3 100%); }
+    .screen.rain { background:linear-gradient(180deg,#3a4859 0%,#4d5d70 40%,#647588 75%,#7b8b9c 100%); }
+    .screen.night { background:linear-gradient(180deg,#0a1529 0%,#14264a 45%,#22396a 80%,#2d4778 100%); }
 
     /* Status bar + Dynamic Island */
     .island { position:absolute; top:11px; left:50%; width:126px; height:37px; margin-left:-63px; border-radius:20px; background:#000; z-index:5; }
@@ -22,6 +25,7 @@
     .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
     .head .city { margin:2px 0 0; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
     .head .temp { margin:0; padding-left:26px; font-size:100px; font-weight:200; line-height:1.02; letter-spacing:-.02em; }
+    .head .temp em { font-style:normal; }
     .head .temp span { position:relative; display:inline-block; filter:url(#wobble); }
     .drip { position:absolute; left:var(--x); top:var(--y); width:2.6px; margin-left:-1.3px; border-radius:2px; background:#fff; animation:drip 9s cubic-bezier(.5,0,.6,1) infinite; animation-delay:var(--d,0s); }
     .drip::after { content:""; position:absolute; left:50%; bottom:-3px; width:6px; height:6px; margin-left:-3px; border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; background:inherit; animation:drop 9s cubic-bezier(.5,0,.6,1) infinite; animation-delay:inherit; }
@@ -75,22 +79,15 @@
       <header class="head">
         <p class="place">My Location</p>
         <p class="city">Cupertino</p>
-        <p class="temp"><span>72°<i class="drip" style="--x:59%;--y:83%;--len:13px;--fall:22px"></i></span></p>
-        <p class="cond">Mostly Sunny</p>
-        <p class="hl">H:78°&nbsp;&nbsp;L:56°</p>
+        <p class="temp"><span><em id="tv">72°</em><i class="drip" style="--x:59%;--y:83%;--len:13px;--fall:22px"></i></span></p>
+        <p class="cond" id="cond">Mostly Sunny</p>
+        <p class="hl" id="hl">H:78°&nbsp;&nbsp;L:56°</p>
       </header>
 
       <section class="card">
-        <p class="summary">Sunny all day. Wind gusts up to 9 mph, enough to lift a linen collar.</p>
+        <p class="summary" id="summary">Sunny all day. Wind gusts up to 9 mph, enough to lift a linen collar.</p>
         <div class="rule"></div>
-        <div class="hourly">
-          <div class="hour"><span class="t">Now</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#eye"/></svg><span class="v">72°</span></div>
-          <div class="hour"><span class="t">10AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">73°</span></div>
-          <div class="hour"><span class="t">11AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">75°</span></div>
-          <div class="hour"><span class="t">12PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#partly"/></svg><span class="v">77°</span></div>
-          <div class="hour"><span class="t">1PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
-          <div class="hour"><span class="t">2PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
-        </div>
+        <div class="hourly" id="hourly"></div>
       </section>
 
       <section class="card">
@@ -111,23 +108,80 @@
       <defs>
         <g id="sun"><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g></g>
         <g id="partly"><circle cx="10" cy="10" r="4.4" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v1.9M1.8 10h1.9M4.2 4.2l1.3 1.3M15.8 4.2l-1.3 1.3"/></g><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
-        <g id="eye"><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><circle cx="13" cy="13" r="2.4" fill="#2b5f9e"/><circle cx="13" cy="13" r="1.1" fill="#0b1b30"/><ellipse cx="13" cy="13" rx="5.4" ry="0" fill="#ffd60a"><animate attributeName="ry" dur="5s" repeatCount="indefinite" keyTimes="0;.9;.94;.98;1" values="0;0;5.4;0;0"/></ellipse></g>
         <filter id="wobble" x="-5%" y="-5%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.03" numOctaves="1" seed="3"><animate attributeName="baseFrequency" dur="16s" values="0.01 0.03;0.014 0.042;0.01 0.03" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+        <path id="cloudP" d="M7 20h12.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.5 1.6A3.7 3.7 0 0 0 7 20Z" fill="#fff"/>
+        <g id="cloud"><use href="#cloudP"/></g>
+        <g id="moon"><path d="M15 4.5a8.5 8.5 0 1 0 7 13A7.2 7.2 0 0 1 15 4.5Z" fill="#fff"/></g>
+        <g id="partly-night"><path d="M10.5 3a6 6 0 1 0 5 9.3A5 5 0 0 1 10.5 3Z" fill="#fff" opacity=".9"/><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
+        <g id="rain"><use href="#cloudP" transform="translate(0 -3)"/><path d="M9.5 20.5l-1 3M13.5 20.5l-1 3M17.5 20.5l-1 3" stroke="#5ac8fa" stroke-width="1.8" stroke-linecap="round"/></g>
+        <g id="drizzle"><use href="#cloudP" transform="translate(0 -3)"/><g fill="#5ac8fa"><circle cx="9.5" cy="21.5" r="1"/><circle cx="13.5" cy="22.5" r="1"/><circle cx="17.5" cy="21.5" r="1"/></g></g>
+        <g id="snow"><use href="#cloudP" transform="translate(0 -3)"/><g fill="#fff"><circle cx="9.5" cy="21.5" r="1.2"/><circle cx="13.5" cy="23" r="1.2"/><circle cx="17.5" cy="21.5" r="1.2"/></g></g>
+        <g id="fog"><path d="M5 10h16M3.5 14h19M6 18h14" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></g>
+        <g id="thunder"><use href="#cloudP" transform="translate(0 -3)"/><path d="M13.5 17.5 10.8 22h3l-1.6 3.6" fill="none" stroke="#ffd60a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
       </defs>
     </svg>
   </div>
 
   <script>
-    // 10-day rows: [day, icon, low, high]. Bars are placed on one shared scale, like the real app.
-    const days = [["Today","sun",56,78],["Tue","partly",55,76],["Wed","sun",57,80],["Thu","sun",58,82],["Fri","partly",57,79],["Sat","sun",55,77],["Sun","sun",54,75]];
-    const MIN = 54, MAX = 82, NOW = 72, HOT = Math.max(...days.map(d => d[3])), pct = v => (v - MIN) / (MAX - MIN) * 100;
-    document.getElementById("days").innerHTML = days.map(([d, icon, lo, hi], i) => `
-      <div class="day"><span>${d}</span>
-        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#${icon}"/></svg>
-        <span class="lo">${lo}°</span>
-        <span class="range"><span class="fill" style="left:${pct(lo)}%;right:${100 - pct(hi)}%"></span>${i === 0 ? `<span class="now" style="left:${pct(NOW)}%"></span>` : ""}${hi === HOT ? `<i class="drip" style="--x:${pct(hi) - 2}%;--y:3px;--len:7px;--fall:14px;--d:3s;background:#f3a33a"></i>` : ""}</span>
-        <span class="hi">${hi}°</span>
-      </div>`).join("");
+    // Live data: Open-Meteo (free, no key). Location is fixed to Cupertino to match the header.
+    const LAT = 37.323, LON = -122.0322;
+    const API = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,wind_gusts_10m,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=10`;
+
+    const $ = id => document.getElementById(id), r = Math.round;
+    const TEXT = { 0:["Sunny","Clear"], 1:["Mostly Sunny","Mostly Clear"], 2:["Partly Cloudy"], 3:["Cloudy"], 45:["Foggy"], 48:["Foggy"], 51:["Drizzle"], 53:["Drizzle"], 55:["Drizzle"], 56:["Freezing Drizzle"], 57:["Freezing Drizzle"], 61:["Light Rain"], 63:["Rain"], 65:["Heavy Rain"], 66:["Freezing Rain"], 67:["Freezing Rain"], 71:["Light Snow"], 73:["Snow"], 75:["Heavy Snow"], 77:["Snow"], 80:["Showers"], 81:["Showers"], 82:["Heavy Showers"], 85:["Snow Showers"], 86:["Snow Showers"], 95:["Thunderstorms"], 96:["Thunderstorms"], 99:["Thunderstorms"] };
+    const text = (c, day = 1) => { const t = TEXT[c] || ["Cloudy"]; return t[day ? 0 : 1] || t[0]; };
+    const icon = (c, day = 1) => c <= 1 ? (day ? "sun" : "moon") : c === 2 ? (day ? "partly" : "partly-night") : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : (c >= 71 && c <= 77) || c >= 85 && c <= 86 ? "snow" : c >= 95 ? "thunder" : "rain";
+    const sky = (c, day) => !day ? "night" : c <= 1 ? "" : c <= 48 ? "cloud" : "rain";
+    // The weather, said through clothes.
+    const wear = (t, c) => c >= 51 && c < 95 ? "bring the trench" : t >= 80 ? "linen and little else" : t >= 68 ? "enough to lift a linen collar" : t >= 55 ? "a light knit will do" : t >= 45 ? "wear the wool coat" : "layer up, then layer again";
+    // Range bar colours follow temperature, like the real app.
+    const STOPS = [[30,"#5aa9fa"],[45,"#5ac8e0"],[58,"#94d9a3"],[70,"#e7d84f"],[80,"#f3a33a"],[92,"#ff6b3d"]];
+    const tint = t => { for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) return STOPS[i - 1][0] + (STOPS[i][0] - STOPS[i - 1][0]) / 2 > t ? STOPS[i - 1][1] : STOPS[i][1]; return STOPS[STOPS.length - 1][1]; };
+    // "Now" always has an eye: on the sun, in the cloud, on the moon.
+    const EYE = { sun:[13,13,"#ffd60a"], moon:[11.5,13.5,"#fff"], fog:[13,14,"#fff"] };
+    const eye = name => { const [x, y, lid] = EYE[name] || [14, 14.5, "#fff"];
+      return `<circle cx="${x}" cy="${y}" r="2.4" fill="#2b5f9e"/><circle cx="${x}" cy="${y}" r="1.1" fill="#0b1b30"/><ellipse cx="${x}" cy="${y}" rx="2.7" ry="0" fill="${lid}"><animate attributeName="ry" dur="5s" repeatCount="indefinite" keyTimes="0;.9;.94;.98;1" values="0;0;2.7;0;0"/></ellipse>`; };
+    const svg = (name, extra = "") => `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#${name}"/>${extra}</svg>`;
+    const hourLabel = iso => { const h = +iso.slice(11, 13); return `${h % 12 || 12}${h < 12 ? "AM" : "PM"}`; };
+
+    function render(d) {
+      const now = r(d.now.t), lo0 = r(d.days[0].lo), hi0 = r(d.days[0].hi);
+      document.querySelector(".screen").className = "screen " + sky(d.now.c, d.now.day);
+      $("tv").textContent = now + "°";
+      $("cond").textContent = text(d.now.c, d.now.day);
+      $("hl").innerHTML = `H:${hi0}°&nbsp;&nbsp;L:${lo0}°`;
+      const wet = d.now.c < 51 && (d.next || []).find(h => h.c >= 51);
+      const lead = wet ? `${text(wet.c)} expected around ${hourLabel(wet.time)}.` : `${text(d.now.c, d.now.day)} conditions will continue.`;
+      $("summary").textContent = `${lead} Wind gusts up to ${r(d.now.gust)} mph; ${wear(now, wet ? wet.c : d.now.c)}.`;
+      $("hourly").innerHTML = d.hours.map((h, i) => { const n = icon(h.c, h.day);
+        return `<div class="hour"><span class="t">${i ? hourLabel(h.time) : "Now"}</span>${svg(n, i ? "" : eye(n))}<span class="v">${r(h.t)}°</span></div>`; }).join("");
+      const MIN = Math.min(...d.days.map(x => x.lo)), MAX = Math.max(...d.days.map(x => x.hi)), HOT = Math.max(...d.days.map(x => x.hi));
+      const pct = v => (v - MIN) / (MAX - MIN) * 100;
+      $("days").innerHTML = d.days.map((x, i) => `
+        <div class="day"><span>${x.name}</span>${svg(icon(x.c))}
+          <span class="lo">${r(x.lo)}°</span>
+          <span class="range"><span class="fill" style="left:${pct(x.lo)}%;right:${100 - pct(x.hi)}%;background:linear-gradient(90deg,${tint(x.lo)},${tint(x.hi)})"></span>${i === 0 ? `<span class="now" style="left:${pct(d.now.t)}%"></span>` : ""}${x.hi === HOT ? `<i class="drip" style="--x:${pct(x.hi) - 2}%;--y:3px;--len:7px;--fall:14px;--d:3s;background:${tint(x.hi)}"></i>` : ""}</span>
+          <span class="hi">${r(x.hi)}°</span>
+        </div>`).join("");
+      document.querySelector(".screen").setAttribute("aria-label", `Weather in Cupertino: ${now} degrees, ${text(d.now.c, d.now.day)}`);
+    }
+
+    // Shown first, and kept if the network fails.
+    const SAMPLE = { now:{ t:72, c:1, gust:9, day:1 },
+      hours:[[72,0],[73,0],[75,0],[77,2],[78,0],[78,0]].map(([t, c], i) => ({ t, c, day:1, time:`2026-01-01T${String(9 + i).padStart(2, "0")}:00` })),
+      days:[["Today",0,56,78],["Tue",2,55,76],["Wed",0,57,80],["Thu",0,58,82],["Fri",2,57,79],["Sat",0,55,77],["Sun",0,54,75]].map(([name, c, lo, hi]) => ({ name, c, lo, hi })) };
+    render(SAMPLE);
+
+    fetch(API).then(res => res.ok ? res.json() : Promise.reject(res.status)).then(j => {
+      const cur = j.current, H = j.hourly, D = j.daily;
+      let k = H.time.indexOf(cur.time.slice(0, 13) + ":00"); if (k < 0) k = 0;
+      render({
+        now:{ t:cur.temperature_2m, c:cur.weather_code, gust:cur.wind_gusts_10m, day:cur.is_day },
+        next:H.time.slice(k + 1, k + 13).map((time, i) => ({ time, c:H.weather_code[k + 1 + i] })),
+        hours:[0, 1, 2, 3, 4, 5].map(i => i === 0 ? { t:cur.temperature_2m, c:cur.weather_code, day:cur.is_day, time:cur.time } : { t:H.temperature_2m[k + i], c:H.weather_code[k + i], day:H.is_day[k + i], time:H.time[k + i] }),
+        days:D.time.map((t, i) => ({ name:i ? new Date(t + "T12:00").toLocaleDateString("en-US", { weekday:"short" }) : "Today", c:D.weather_code[i], lo:D.temperature_2m_min[i], hi:D.temperature_2m_max[i] }))
+      });
+    }).catch(() => {});
   </script>
 </body>
 </html>
