@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather · Home</title>
+  <style>
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:#fff; background:linear-gradient(180deg,#2b68b0 0%,#3f82c7 38%,#6ea5d9 72%,#8db9e2 100%); }
+
+    /* Status bar + Dynamic Island */
+    .island { position:absolute; top:11px; left:50%; width:126px; height:37px; margin-left:-63px; border-radius:20px; background:#000; z-index:5; }
+    .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; letter-spacing:-.01em; z-index:4; }
+    .status .icons { display:flex; align-items:center; gap:6px; }
+
+    .scroll { position:absolute; inset:0; padding:94px 16px 0; }
+
+    /* Header */
+    .head { text-align:center; text-shadow:0 1px 6px rgba(0,40,90,.18); }
+    .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
+    .head .city { margin:2px 0 0; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+    .head .temp { margin:0; padding-left:26px; font-size:100px; font-weight:200; line-height:1.02; letter-spacing:-.02em; }
+    .head .cond,.head .hl { margin:0; font-size:20px; font-weight:500; line-height:1.3; }
+    .head .cond { opacity:.92; }
+
+    /* Cards */
+    .card { margin-top:16px; border-radius:15px; background:rgba(18,64,120,.22); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    .card + .card { margin-top:10px; }
+    .summary { margin:0; padding:11px 16px 10px; font-size:15px; line-height:1.33; }
+    .rule { height:.5px; margin:0 16px; background:rgba(255,255,255,.3); }
+    .hourly { display:flex; justify-content:space-between; padding:12px 14px 14px; }
+    .hour { width:44px; display:flex; flex-direction:column; align-items:center; gap:12px; font-size:15px; font-weight:500; }
+    .hour .t { font-size:14px; font-weight:600; }
+    .hour .v { font-size:20px; font-weight:500; padding-left:5px; }
+
+    .label { display:flex; align-items:center; gap:6px; padding:11px 16px 9px; color:rgba(255,255,255,.62); font-size:12.5px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+    .days { margin:0 16px; }
+    .day { display:grid; grid-template-columns:64px 30px 44px 1fr 44px; align-items:center; height:52px; border-top:.5px solid rgba(255,255,255,.3); font-size:20px; font-weight:500; }
+    .day .lo { color:rgba(255,255,255,.62); text-align:right; padding-right:8px; }
+    .day .hi { text-align:right; }
+    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,30,70,.28); }
+    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,#94d9a3,#e7d84f,#f3a33a); }
+    .range .now { position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(18,64,120,.45); }
+
+    /* Bottom toolbar */
+    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(30,80,140,.42); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:.5px solid rgba(255,255,255,.22); }
+    .dots { display:flex; align-items:center; gap:8px; margin-top:7px; }
+    .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.45); }
+    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:#fff; }
+  </style>
+</head>
+<body>
+  <div class="screen" role="img" aria-label="Weather app home screen">
+    <div class="island"></div>
+    <div class="status">
+      <span>9:41</span>
+      <span class="icons" aria-hidden="true">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.85 5.7 2.25l1.1-1.15A9.7 9.7 0 0 0 8 1 9.7 9.7 0 0 0 1.2 3.7l1.1 1.15A8.1 8.1 0 0 1 8 2.6Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.15A6.5 6.5 0 0 0 8 4.2a6.5 6.5 0 0 0-4.5 1.75L4.6 7.1A4.9 4.9 0 0 1 8 5.8Zm0 3.2c.5 0 .9.2 1.2.45L8 10.8 6.8 9.45C7.1 9.2 7.5 9 8 9Z" fill="#fff"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="#fff" fill-opacity=".45"/></svg>
+      </span>
+    </div>
+
+    <div class="scroll">
+      <header class="head">
+        <p class="place">My Location</p>
+        <p class="city">Cupertino</p>
+        <p class="temp">72°</p>
+        <p class="cond">Mostly Sunny</p>
+        <p class="hl">H:78°&nbsp;&nbsp;L:56°</p>
+      </header>
+
+      <section class="card">
+        <p class="summary">Sunny conditions will continue all day. Wind gusts are up to 9 mph.</p>
+        <div class="rule"></div>
+        <div class="hourly">
+          <div class="hour"><span class="t">Now</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">72°</span></div>
+          <div class="hour"><span class="t">10AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">73°</span></div>
+          <div class="hour"><span class="t">11AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">75°</span></div>
+          <div class="hour"><span class="t">12PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#partly"/></svg><span class="v">77°</span></div>
+          <div class="hour"><span class="t">1PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
+          <div class="hour"><span class="t">2PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast</div>
+        <div class="days" id="days"></div>
+      </section>
+    </div>
+
+    <nav class="toolbar" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 6.5 9 4l8 2.5L23 4v15.5L17 22l-8-2.5L3 22Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v15.5M17 6.5V22" stroke="#fff" stroke-width="1.6"/></svg>
+      <span class="dots"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9.5.5 5.6 9.5 4.6 5.4.5 4.4Z" fill="#fff"/></svg><i></i></span>
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 7h13M9 13h13M9 19h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.4" fill="#fff"/><circle cx="4.5" cy="13" r="1.4" fill="#fff"/><circle cx="4.5" cy="19" r="1.4" fill="#fff"/></svg>
+    </nav>
+    <div class="home-bar"></div>
+
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <g id="sun"><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g></g>
+        <g id="partly"><circle cx="10" cy="10" r="4.4" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v1.9M1.8 10h1.9M4.2 4.2l1.3 1.3M15.8 4.2l-1.3 1.3"/></g><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
+      </defs>
+    </svg>
+  </div>
+
+  <script>
+    // 10-day rows: [day, icon, low, high]. Bars are placed on one shared scale, like the real app.
+    const days = [["Today","sun",56,78],["Tue","partly",55,76],["Wed","sun",57,80],["Thu","sun",58,82],["Fri","partly",57,79],["Sat","sun",55,77],["Sun","sun",54,75]];
+    const MIN = 54, MAX = 82, NOW = 72, pct = v => (v - MIN) / (MAX - MIN) * 100;
+    document.getElementById("days").innerHTML = days.map(([d, icon, lo, hi], i) => `
+      <div class="day"><span>${d}</span>
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#${icon}"/></svg>
+        <span class="lo">${lo}°</span>
+        <span class="range"><span class="fill" style="left:${pct(lo)}%;right:${100 - pct(hi)}%"></span>${i === 0 ? `<span class="now" style="left:${pct(NOW)}%"></span>` : ""}</span>
+        <span class="hi">${hi}°</span>
+      </div>`).join("");
+  </script>
+</body>
+</html>
