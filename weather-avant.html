@@ -7,163 +7,127 @@
   <style>
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
-    body { min-height:100vh; display:grid; place-items:center; background:#d9d8d4; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
-    :root { --paper:#e8e7e3; --ink:#111; --muted:#6f6e6a; --line:rgba(17,17,17,.16); --mono:"SF Mono",ui-monospace,Menlo,monospace; --serif:"New York",ui-serif,Georgia,"Times New Roman",serif; }
-    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:var(--ink); background:var(--paper); }
-    .abs { position:absolute; }
-    .rule { position:absolute; left:0; right:0; height:1px; background:var(--line); }
-    .vrule { position:absolute; top:86px; bottom:54px; width:1px; background:var(--line); }
-    .mono { font:600 9.5px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; }
-    .muted { color:var(--muted); }
+    body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:#fff; background:linear-gradient(180deg,#2b68b0 0%,#3f82c7 38%,#6ea5d9 72%,#8db9e2 100%); }
 
+    /* Status bar + Dynamic Island */
     .island { position:absolute; top:11px; left:50%; width:126px; height:37px; margin-left:-63px; border-radius:20px; background:#000; z-index:5; }
-    .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; z-index:4; }
+    .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; letter-spacing:-.01em; z-index:4; }
+    .status .icons { display:flex; align-items:center; gap:6px; }
 
-    .meta { top:64px; left:16px; right:16px; display:flex; justify-content:space-between; }
-    .hero { top:86px; left:0; }
-    .hl { top:396px; left:16px; display:flex; align-items:center; gap:10px; }
-    .quote { top:428px; left:16px; width:306px; margin:0; font:italic 400 17px/1.24 var(--serif); letter-spacing:-.01em; }
-    .quote b { font-style:normal; font-weight:700; font-family:-apple-system,system-ui,sans-serif; letter-spacing:-.02em; }
+    .scroll { position:absolute; inset:0; padding:94px 16px 0; }
 
-    .table { top:494px; left:16px; width:306px; }
-    .table .cap { display:flex; justify-content:space-between; margin-bottom:9px; }
-    .row { display:grid; grid-template-columns:70px 1fr 56px; align-items:center; height:24px; border-top:1px solid var(--line); }
-    .row .w { font:800 12px/1 -apple-system,system-ui,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
-    .row .tmp { justify-self:end; }
-    .spine { position:absolute; top:520px; left:192px; }
+    /* Header */
+    .head { text-align:center; text-shadow:0 1px 6px rgba(0,40,90,.18); }
+    .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
+    .head .city { margin:2px 0 0; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+    .head .temp { margin:0; padding-left:26px; font-size:100px; font-weight:200; line-height:1.02; letter-spacing:-.02em; }
+    .head .temp span { position:relative; display:inline-block; filter:url(#wobble); }
+    .drip { position:absolute; left:var(--x); top:var(--y); width:2.6px; margin-left:-1.3px; border-radius:2px; background:#fff; animation:drip 9s cubic-bezier(.5,0,.6,1) infinite; animation-delay:var(--d,0s); }
+    .drip::after { content:""; position:absolute; left:50%; bottom:-3px; width:6px; height:6px; margin-left:-3px; border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; background:inherit; animation:drop 9s cubic-bezier(.5,0,.6,1) infinite; animation-delay:inherit; }
+    @keyframes drip { 0%,15% { height:0; } 70% { height:var(--len); } 78%,100% { height:0; } }
+    @keyframes drop { 0%,69% { transform:translateY(0); opacity:1; } 86% { transform:translateY(var(--fall)); opacity:0; } 100% { opacity:0; } }
+    .head .cond,.head .hl { margin:0; font-size:20px; font-weight:500; line-height:1.3; }
+    .head .cond { opacity:.92; }
 
-    .tend { top:668px; left:16px; width:306px; }
-    .days { display:grid; grid-template-columns:repeat(7,1fr); }
-    .days span { text-align:center; }
-    .drips { position:absolute; top:684px; left:16px; }
+    /* Cards */
+    .card { margin-top:16px; border-radius:16px 19px 15px 18px / 18px 15px 19px 16px; background:rgba(18,64,120,.22); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    .card + .card { margin-top:10px; }
+    .summary { margin:0; padding:11px 16px 10px; font-size:15px; line-height:1.33; }
+    .rule { height:.5px; margin:0 16px; background:rgba(255,255,255,.3); }
+    .hourly { display:flex; justify-content:space-between; padding:12px 14px 14px; }
+    .hour { width:44px; display:flex; flex-direction:column; align-items:center; gap:12px; font-size:15px; font-weight:500; }
+    .hour .t { font-size:14px; font-weight:600; }
+    .hour .v { font-size:20px; font-weight:500; padding-left:5px; }
 
-    .side-clip { position:absolute; top:392px; bottom:54px; right:0; width:64px; overflow:hidden; }
-    .side { position:absolute; top:0; right:-14px; writing-mode:vertical-rl; font:900 64px/0.86 -apple-system,system-ui,sans-serif; letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap; }
+    .label { display:flex; align-items:center; gap:6px; padding:11px 16px 9px; color:rgba(255,255,255,.62); font-size:12.5px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+    .days { margin:0 16px; }
+    .day { display:grid; grid-template-columns:64px 30px 44px 1fr 44px; align-items:center; height:52px; border-top:.5px solid rgba(255,255,255,.3); font-size:20px; font-weight:500; }
+    .day .lo { color:rgba(255,255,255,.62); text-align:right; padding-right:8px; }
+    .day .hi { text-align:right; }
+    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,30,70,.28); }
+    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,#94d9a3,#e7d84f,#f3a33a); }
+    .range .now { position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(18,64,120,.45); }
 
-    .bar { bottom:20px; left:16px; right:16px; height:24px; display:flex; align-items:center; justify-content:space-between; }
-    .bar .pg { display:flex; gap:6px; align-items:center; }
-    .bar .pg i { width:6px; height:6px; border-radius:50%; border:1px solid var(--ink); }
-    .bar .pg i.on { background:var(--ink); }
-    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:var(--ink); }
+    /* Bottom toolbar */
+    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(30,80,140,.42); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:.5px solid rgba(255,255,255,.22); }
+    .dots { display:flex; align-items:center; gap:8px; margin-top:7px; }
+    .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.45); }
+    /* Film grain over the sky. */
+    .grain { position:absolute; inset:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .dots i.drop { width:7px; height:7px; border-radius:50% 0 50% 50%; transform:rotate(-45deg); }
+    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:#fff; }
   </style>
 </head>
 <body>
-  <div class="screen" role="img" aria-label="Weather home screen, editorial liquid redesign: 72 degrees, mostly sunny">
+  <div class="screen" role="img" aria-label="Weather app home screen">
     <div class="island"></div>
-    <div class="status"><span>9:41</span><span class="mono" style="letter-spacing:.08em">5G ▮▮▮</span></div>
-
-    <div class="abs meta mono"><span>My Location / Cupertino</span><span class="muted">Thu 12.10 — 37.3°N</span></div>
-    <div class="rule" style="top:86px"></div>
-    <div class="vrule" style="left:16px"></div>
-    <div class="vrule" style="left:322px"></div>
-
-    <!-- 72°, melting. Wobble = turbulence displacement; drips merge with the glyphs through a goo threshold. -->
-    <svg class="abs hero" width="390" height="300" viewBox="0 0 390 300" aria-hidden="true">
-      <defs>
-        <filter id="melt" x="-10%" y="-10%" width="120%" height="130%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="4" result="n">
-            <animate attributeName="baseFrequency" dur="14s" values="0.011 0.028;0.014 0.036;0.011 0.028" repeatCount="indefinite"/>
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="12" result="d"/>
-          <feGaussianBlur in="d" stdDeviation="5" result="b"/>
-          <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
-        </filter>
-      </defs>
-      <g filter="url(#melt)" fill="#111">
-        <text x="-16" y="236" font-family="-apple-system,system-ui,sans-serif" font-size="286" font-weight="800" letter-spacing="-14">72°</text>
-        <g id="drips"></g>
-      </g>
-    </svg>
-
-    <div class="rule" style="top:386px"></div>
-    <div class="abs hl"><span class="mono muted">Hi</span><span id="hi"></span><span class="mono muted" style="margin-left:8px">Lo</span><span id="lo"></span></div>
-    <p class="abs quote"><b>Mostly sunny.</b> All day long, with short gusts up to nine miles an hour.</p>
-
-    <div class="rule" style="top:486px"></div>
-    <div class="abs table">
-      <div class="cap mono"><span>Hourly</span><span class="muted">°F</span></div>
-      <div id="rows"></div>
+    <div class="status">
+      <span>9:41</span>
+      <span class="icons" aria-hidden="true">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.85 5.7 2.25l1.1-1.15A9.7 9.7 0 0 0 8 1 9.7 9.7 0 0 0 1.2 3.7l1.1 1.15A8.1 8.1 0 0 1 8 2.6Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.15A6.5 6.5 0 0 0 8 4.2a6.5 6.5 0 0 0-4.5 1.75L4.6 7.1A4.9 4.9 0 0 1 8 5.8Zm0 3.2c.5 0 .9.2 1.2.45L8 10.8 6.8 9.45C7.1 9.2 7.5 9 8 9Z" fill="#fff"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="#fff" fill-opacity=".45"/></svg>
+      </span>
     </div>
-    <!-- Temperature as thickness: one liquid spine running down the timetable. -->
-    <svg class="spine" width="40" height="150" viewBox="0 0 40 150" aria-hidden="true">
-      <defs><filter id="goo"><feGaussianBlur stdDeviation="3.2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs>
-      <g id="spine" filter="url(#goo)" fill="#111"></g>
-    </svg>
 
-    <div class="rule" style="top:656px"></div>
-    <div class="abs tend">
-      <div class="days mono" id="days"></div>
+    <div class="scroll">
+      <header class="head">
+        <p class="place">My Location</p>
+        <p class="city">Cupertino</p>
+        <p class="temp"><span>72°<i class="drip" style="--x:59%;--y:83%;--len:13px;--fall:22px"></i></span></p>
+        <p class="cond">Mostly Sunny</p>
+        <p class="hl">H:78°&nbsp;&nbsp;L:56°</p>
+      </header>
+
+      <section class="card">
+        <p class="summary">Sunny all day. Wind gusts up to 9 mph, enough to lift a linen collar.</p>
+        <div class="rule"></div>
+        <div class="hourly">
+          <div class="hour"><span class="t">Now</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#eye"/></svg><span class="v">72°</span></div>
+          <div class="hour"><span class="t">10AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">73°</span></div>
+          <div class="hour"><span class="t">11AM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">75°</span></div>
+          <div class="hour"><span class="t">12PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#partly"/></svg><span class="v">77°</span></div>
+          <div class="hour"><span class="t">1PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
+          <div class="hour"><span class="t">2PM</span><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#sun"/></svg><span class="v">78°</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast</div>
+        <div class="days" id="days"></div>
+      </section>
     </div>
-    <svg class="drips" width="306" height="96" viewBox="0 0 306 96" aria-hidden="true">
-      <g id="stal" filter="url(#goo)" fill="#111"></g>
-      <g id="stalT"></g>
-    </svg>
 
-    <div class="side-clip" aria-hidden="true"><div class="side">Mostly&nbsp;Sunny</div></div>
-
-    <div class="rule" style="top:790px"></div>
-    <nav class="abs bar mono" aria-hidden="true"><span>Map</span><span class="pg"><i class="on"></i><i></i><i></i></span><span>List</span></nav>
+    <nav class="toolbar" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 6.5 9 4l8 2.5L23 4v15.5L17 22l-8-2.5L3 22Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v15.5M17 6.5V22" stroke="#fff" stroke-width="1.6"/></svg>
+      <span class="dots"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9.5.5 5.6 9.5 4.6 5.4.5 4.4Z" fill="#fff"/></svg><i class="drop"></i></span>
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 7h13M9 13h13M9 19h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.4" fill="#fff"/><circle cx="4.5" cy="13" r="1.4" fill="#fff"/><circle cx="4.5" cy="19" r="1.4" fill="#fff"/></svg>
+    </nav>
+    <div class="grain"></div>
     <div class="home-bar"></div>
+
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <g id="sun"><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g></g>
+        <g id="partly"><circle cx="10" cy="10" r="4.4" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v1.9M1.8 10h1.9M4.2 4.2l1.3 1.3M15.8 4.2l-1.3 1.3"/></g><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
+        <g id="eye"><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><circle cx="13" cy="13" r="2.4" fill="#2b5f9e"/><circle cx="13" cy="13" r="1.1" fill="#0b1b30"/><ellipse cx="13" cy="13" rx="5.4" ry="0" fill="#ffd60a"><animate attributeName="ry" dur="5s" repeatCount="indefinite" keyTimes="0;.9;.94;.98;1" values="0;0;5.4;0;0"/></ellipse></g>
+        <filter id="wobble" x="-5%" y="-5%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.03" numOctaves="1" seed="3"><animate attributeName="baseFrequency" dur="16s" values="0.01 0.03;0.014 0.042;0.01 0.03" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+      </defs>
+    </svg>
   </div>
 
   <script>
-    // 5×7 dot-matrix glyphs.
-    const G = {
-      "0":["01110","10001","10011","10101","11001","10001","01110"], "1":["00100","01100","00100","00100","00100","00100","01110"],
-      "2":["01110","10001","00001","00010","00100","01000","11111"], "3":["11111","00010","00100","00010","00001","10001","01110"],
-      "4":["00010","00110","01010","10010","11111","00010","00010"], "5":["11111","10000","11110","00001","00001","10001","01110"],
-      "6":["00110","01000","10000","11110","10001","10001","01110"], "7":["11111","00001","00010","00100","01000","01000","01000"],
-      "8":["01110","10001","10001","01110","10001","10001","01110"], "9":["01110","10001","10001","01111","00001","00010","01100"],
-      ":":["0","1","0","0","0","1","0"], "°":["010","101","010","000","000","000","000"]
-    };
-    const dm = (str, d = 2) => {
-      let x = 0, dots = "";
-      for (const ch of str) { const g = G[ch]; if (!g) { x += 3 * d; continue; }
-        g.forEach((row, y) => [...row].forEach((b, i) => { if (b === "1") dots += `<circle cx="${x + i * d + d / 2}" cy="${y * d + d / 2}" r="${d * .42}"/>`; }));
-        x += (g[0].length + 1) * d; }
-      return `<svg width="${x}" height="${7 * d}" viewBox="0 0 ${x} ${7 * d}" fill="currentColor" style="display:block">${dots}</svg>`;
-    };
-    const NS = "http://www.w3.org/2000/svg", el = (tag, a, parent) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); parent && parent.appendChild(n); return n; };
-    const anim = (node, attr, values, dur, begin = "0s") => el("animate", { attributeName: attr, values, dur, begin, repeatCount: "indefinite", calcMode: "spline", keySplines: values.split(";").slice(1).map(() => ".45 0 .55 1").join(";") }, node);
-
-    // Drips under 72°: the hotter it is, the more it melts (one drip per ~8°F above 40).
-    const NOW = 72, drips = document.getElementById("drips");
-    [[64, 26, 0], [176, 40, 2.4], [228, 18, 5.1], [282, 34, 1.2], [330, 22, 3.7]].slice(0, Math.round((NOW - 40) / 8)).forEach(([x, len, delay]) => {
-      const stem = el("rect", { x: x - 6, y: 214, width: 12, height: 20, rx: 6 }, drips);
-      anim(stem, "height", `20;${len + 20};${len + 26};20`, "7s", `${delay}s`);
-      const tip = el("circle", { cx: x, cy: 234, r: 8 }, drips);
-      anim(tip, "cy", `234;${234 + len};${240 + len};234`, "7s", `${delay}s`);
-      const fall = el("circle", { cx: x, cy: 240 + len, r: 0 }, drips);
-      anim(fall, "cy", `${240 + len};${240 + len};296`, "7s", `${delay}s`);
-      anim(fall, "r", "0;6;0", "7s", `${delay}s`);
-    });
-
-    document.getElementById("hi").innerHTML = dm("78°", 2.4);
-    document.getElementById("lo").innerHTML = dm("56°", 2.4);
-
-    // Hourly timetable + liquid spine (blob radius follows temperature).
-    const hours = [["NOW", "Sunny", 72], ["10:00", "Sunny", 73], ["11:00", "Sunny", 75], ["12:00", "Cloud", 77], ["13:00", "Sunny", 78], ["14:00", "Sunny", 78]];
-    document.getElementById("rows").innerHTML = hours.map(([t, w, v]) =>
-      `<div class="row"><span>${t === "NOW" ? '<span class="w">Now</span>' : dm(t, 1.8)}</span><span class="w">${w}</span><span class="tmp">${dm(v + "°", 1.8)}</span></div>`).join("");
-    const spine = document.getElementById("spine");
-    el("rect", { x: 18, y: 6, width: 4, height: 132, rx: 2 }, spine);
-    hours.forEach(([, , v], i) => { const c = el("circle", { cx: 20, cy: 12 + i * 24, r: 3 + (v - 70) * 0.9 }, spine); anim(c, "cx", "20;22;18;20", `${5 + i * .7}s`); });
-
-    // 10-day: stalactites hanging from one bar. Length = high, width = low.
-    const days = [["Thu", 56, 78], ["Fri", 55, 76], ["Sat", 57, 80], ["Sun", 58, 82], ["Mon", 57, 79], ["Tue", 55, 77], ["Wed", 54, 75]];
-    document.getElementById("days").innerHTML = days.map(([d]) => `<span>${d}</span>`).join("");
-    const stal = document.getElementById("stal"), stalT = document.getElementById("stalT"), col = 306 / 7;
-    el("rect", { x: 0, y: 0, width: 306, height: 5 }, stal);
-    days.forEach(([, lo, hi], i) => {
-      const cx = col * i + col / 2, len = (hi - 70) * 5.2, w = 4 + (lo - 53) * 1.6;
-      const s = el("rect", { x: cx - w / 2, y: 0, width: w, height: len, rx: w / 2 }, stal);
-      anim(s, "height", `${len};${len + 4};${len}`, `${4 + i * .5}s`);
-      el("circle", { cx, cy: len, r: w / 2 + 2 }, stal);
-      const fo = el("foreignObject", { x: cx - 16, y: len + 12, width: 32, height: 14 }, stalT);
-      fo.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:center;color:#111">${dm(hi + "°", 1.5)}</div>`;
-    });
-
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("svg").forEach(s => s.pauseAnimations && s.pauseAnimations());
+    // 10-day rows: [day, icon, low, high]. Bars are placed on one shared scale, like the real app.
+    const days = [["Today","sun",56,78],["Tue","partly",55,76],["Wed","sun",57,80],["Thu","sun",58,82],["Fri","partly",57,79],["Sat","sun",55,77],["Sun","sun",54,75]];
+    const MIN = 54, MAX = 82, NOW = 72, HOT = Math.max(...days.map(d => d[3])), pct = v => (v - MIN) / (MAX - MIN) * 100;
+    document.getElementById("days").innerHTML = days.map(([d, icon, lo, hi], i) => `
+      <div class="day"><span>${d}</span>
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#${icon}"/></svg>
+        <span class="lo">${lo}°</span>
+        <span class="range"><span class="fill" style="left:${pct(lo)}%;right:${100 - pct(hi)}%"></span>${i === 0 ? `<span class="now" style="left:${pct(NOW)}%"></span>` : ""}${hi === HOT ? `<i class="drip" style="--x:${pct(hi) - 2}%;--y:3px;--len:7px;--fall:14px;--d:3s;background:#f3a33a"></i>` : ""}</span>
+        <span class="hi">${hi}°</span>
+      </div>`).join("");
   </script>
 </body>
 </html>
