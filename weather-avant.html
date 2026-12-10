@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather · Avant</title>
+  <style>
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body { min-height:100vh; display:grid; place-items:center; background:#d9d8d4; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+    :root { --paper:#e8e7e3; --ink:#111; --muted:#6f6e6a; --line:rgba(17,17,17,.16); --mono:"SF Mono",ui-monospace,Menlo,monospace; --serif:"New York",ui-serif,Georgia,"Times New Roman",serif; }
+    .screen { position:relative; width:390px; height:844px; flex:none; overflow:hidden; color:var(--ink); background:var(--paper); }
+    .abs { position:absolute; }
+    .rule { position:absolute; left:0; right:0; height:1px; background:var(--line); }
+    .vrule { position:absolute; top:86px; bottom:54px; width:1px; background:var(--line); }
+    .mono { font:600 9.5px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; }
+    .muted { color:var(--muted); }
+
+    .island { position:absolute; top:11px; left:50%; width:126px; height:37px; margin-left:-63px; border-radius:20px; background:#000; z-index:5; }
+    .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; z-index:4; }
+
+    .meta { top:64px; left:16px; right:16px; display:flex; justify-content:space-between; }
+    .hero { top:86px; left:0; }
+    .hl { top:396px; left:16px; display:flex; align-items:center; gap:10px; }
+    .quote { top:428px; left:16px; width:306px; margin:0; font:italic 400 17px/1.24 var(--serif); letter-spacing:-.01em; }
+    .quote b { font-style:normal; font-weight:700; font-family:-apple-system,system-ui,sans-serif; letter-spacing:-.02em; }
+
+    .table { top:494px; left:16px; width:306px; }
+    .table .cap { display:flex; justify-content:space-between; margin-bottom:9px; }
+    .row { display:grid; grid-template-columns:70px 1fr 56px; align-items:center; height:24px; border-top:1px solid var(--line); }
+    .row .w { font:800 12px/1 -apple-system,system-ui,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
+    .row .tmp { justify-self:end; }
+    .spine { position:absolute; top:520px; left:192px; }
+
+    .tend { top:668px; left:16px; width:306px; }
+    .days { display:grid; grid-template-columns:repeat(7,1fr); }
+    .days span { text-align:center; }
+    .drips { position:absolute; top:684px; left:16px; }
+
+    .side-clip { position:absolute; top:392px; bottom:54px; right:0; width:64px; overflow:hidden; }
+    .side { position:absolute; top:0; right:-14px; writing-mode:vertical-rl; font:900 64px/0.86 -apple-system,system-ui,sans-serif; letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap; }
+
+    .bar { bottom:20px; left:16px; right:16px; height:24px; display:flex; align-items:center; justify-content:space-between; }
+    .bar .pg { display:flex; gap:6px; align-items:center; }
+    .bar .pg i { width:6px; height:6px; border-radius:50%; border:1px solid var(--ink); }
+    .bar .pg i.on { background:var(--ink); }
+    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="screen" role="img" aria-label="Weather home screen, editorial liquid redesign: 72 degrees, mostly sunny">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span class="mono" style="letter-spacing:.08em">5G ▮▮▮</span></div>
+
+    <div class="abs meta mono"><span>My Location / Cupertino</span><span class="muted">Thu 12.10 — 37.3°N</span></div>
+    <div class="rule" style="top:86px"></div>
+    <div class="vrule" style="left:16px"></div>
+    <div class="vrule" style="left:322px"></div>
+
+    <!-- 72°, melting. Wobble = turbulence displacement; drips merge with the glyphs through a goo threshold. -->
+    <svg class="abs hero" width="390" height="300" viewBox="0 0 390 300" aria-hidden="true">
+      <defs>
+        <filter id="melt" x="-10%" y="-10%" width="120%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="4" result="n">
+            <animate attributeName="baseFrequency" dur="14s" values="0.011 0.028;0.014 0.036;0.011 0.028" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="12" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="5" result="b"/>
+          <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
+        </filter>
+      </defs>
+      <g filter="url(#melt)" fill="#111">
+        <text x="-16" y="236" font-family="-apple-system,system-ui,sans-serif" font-size="286" font-weight="800" letter-spacing="-14">72°</text>
+        <g id="drips"></g>
+      </g>
+    </svg>
+
+    <div class="rule" style="top:386px"></div>
+    <div class="abs hl"><span class="mono muted">Hi</span><span id="hi"></span><span class="mono muted" style="margin-left:8px">Lo</span><span id="lo"></span></div>
+    <p class="abs quote"><b>Mostly sunny.</b> All day long, with short gusts up to nine miles an hour.</p>
+
+    <div class="rule" style="top:486px"></div>
+    <div class="abs table">
+      <div class="cap mono"><span>Hourly</span><span class="muted">°F</span></div>
+      <div id="rows"></div>
+    </div>
+    <!-- Temperature as thickness: one liquid spine running down the timetable. -->
+    <svg class="spine" width="40" height="150" viewBox="0 0 40 150" aria-hidden="true">
+      <defs><filter id="goo"><feGaussianBlur stdDeviation="3.2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs>
+      <g id="spine" filter="url(#goo)" fill="#111"></g>
+    </svg>
+
+    <div class="rule" style="top:656px"></div>
+    <div class="abs tend">
+      <div class="days mono" id="days"></div>
+    </div>
+    <svg class="drips" width="306" height="96" viewBox="0 0 306 96" aria-hidden="true">
+      <g id="stal" filter="url(#goo)" fill="#111"></g>
+      <g id="stalT"></g>
+    </svg>
+
+    <div class="side-clip" aria-hidden="true"><div class="side">Mostly&nbsp;Sunny</div></div>
+
+    <div class="rule" style="top:790px"></div>
+    <nav class="abs bar mono" aria-hidden="true"><span>Map</span><span class="pg"><i class="on"></i><i></i><i></i></span><span>List</span></nav>
+    <div class="home-bar"></div>
+  </div>
+
+  <script>
+    // 5×7 dot-matrix glyphs.
+    const G = {
+      "0":["01110","10001","10011","10101","11001","10001","01110"], "1":["00100","01100","00100","00100","00100","00100","01110"],
+      "2":["01110","10001","00001","00010","00100","01000","11111"], "3":["11111","00010","00100","00010","00001","10001","01110"],
+      "4":["00010","00110","01010","10010","11111","00010","00010"], "5":["11111","10000","11110","00001","00001","10001","01110"],
+      "6":["00110","01000","10000","11110","10001","10001","01110"], "7":["11111","00001","00010","00100","01000","01000","01000"],
+      "8":["01110","10001","10001","01110","10001","10001","01110"], "9":["01110","10001","10001","01111","00001","00010","01100"],
+      ":":["0","1","0","0","0","1","0"], "°":["010","101","010","000","000","000","000"]
+    };
+    const dm = (str, d = 2) => {
+      let x = 0, dots = "";
+      for (const ch of str) { const g = G[ch]; if (!g) { x += 3 * d; continue; }
+        g.forEach((row, y) => [...row].forEach((b, i) => { if (b === "1") dots += `<circle cx="${x + i * d + d / 2}" cy="${y * d + d / 2}" r="${d * .42}"/>`; }));
+        x += (g[0].length + 1) * d; }
+      return `<svg width="${x}" height="${7 * d}" viewBox="0 0 ${x} ${7 * d}" fill="currentColor" style="display:block">${dots}</svg>`;
+    };
+    const NS = "http://www.w3.org/2000/svg", el = (tag, a, parent) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); parent && parent.appendChild(n); return n; };
+    const anim = (node, attr, values, dur, begin = "0s") => el("animate", { attributeName: attr, values, dur, begin, repeatCount: "indefinite", calcMode: "spline", keySplines: values.split(";").slice(1).map(() => ".45 0 .55 1").join(";") }, node);
+
+    // Drips under 72°: the hotter it is, the more it melts (one drip per ~8°F above 40).
+    const NOW = 72, drips = document.getElementById("drips");
+    [[64, 26, 0], [176, 40, 2.4], [228, 18, 5.1], [282, 34, 1.2], [330, 22, 3.7]].slice(0, Math.round((NOW - 40) / 8)).forEach(([x, len, delay]) => {
+      const stem = el("rect", { x: x - 6, y: 214, width: 12, height: 20, rx: 6 }, drips);
+      anim(stem, "height", `20;${len + 20};${len + 26};20`, "7s", `${delay}s`);
+      const tip = el("circle", { cx: x, cy: 234, r: 8 }, drips);
+      anim(tip, "cy", `234;${234 + len};${240 + len};234`, "7s", `${delay}s`);
+      const fall = el("circle", { cx: x, cy: 240 + len, r: 0 }, drips);
+      anim(fall, "cy", `${240 + len};${240 + len};296`, "7s", `${delay}s`);
+      anim(fall, "r", "0;6;0", "7s", `${delay}s`);
+    });
+
+    document.getElementById("hi").innerHTML = dm("78°", 2.4);
+    document.getElementById("lo").innerHTML = dm("56°", 2.4);
+
+    // Hourly timetable + liquid spine (blob radius follows temperature).
+    const hours = [["NOW", "Sunny", 72], ["10:00", "Sunny", 73], ["11:00", "Sunny", 75], ["12:00", "Cloud", 77], ["13:00", "Sunny", 78], ["14:00", "Sunny", 78]];
+    document.getElementById("rows").innerHTML = hours.map(([t, w, v]) =>
+      `<div class="row"><span>${t === "NOW" ? '<span class="w">Now</span>' : dm(t, 1.8)}</span><span class="w">${w}</span><span class="tmp">${dm(v + "°", 1.8)}</span></div>`).join("");
+    const spine = document.getElementById("spine");
+    el("rect", { x: 18, y: 6, width: 4, height: 132, rx: 2 }, spine);
+    hours.forEach(([, , v], i) => { const c = el("circle", { cx: 20, cy: 12 + i * 24, r: 3 + (v - 70) * 0.9 }, spine); anim(c, "cx", "20;22;18;20", `${5 + i * .7}s`); });
+
+    // 10-day: stalactites hanging from one bar. Length = high, width = low.
+    const days = [["Thu", 56, 78], ["Fri", 55, 76], ["Sat", 57, 80], ["Sun", 58, 82], ["Mon", 57, 79], ["Tue", 55, 77], ["Wed", 54, 75]];
+    document.getElementById("days").innerHTML = days.map(([d]) => `<span>${d}</span>`).join("");
+    const stal = document.getElementById("stal"), stalT = document.getElementById("stalT"), col = 306 / 7;
+    el("rect", { x: 0, y: 0, width: 306, height: 5 }, stal);
+    days.forEach(([, lo, hi], i) => {
+      const cx = col * i + col / 2, len = (hi - 70) * 5.2, w = 4 + (lo - 53) * 1.6;
+      const s = el("rect", { x: cx - w / 2, y: 0, width: w, height: len, rx: w / 2 }, stal);
+      anim(s, "height", `${len};${len + 4};${len}`, `${4 + i * .5}s`);
+      el("circle", { cx, cy: len, r: w / 2 + 2 }, stal);
+      const fo = el("foreignObject", { x: cx - 16, y: len + 12, width: 32, height: 14 }, stalT);
+      fo.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:center;color:#111">${dm(hi + "°", 1.5)}</div>`;
+    });
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("svg").forEach(s => s.pauseAnimations && s.pauseAnimations());
+  </script>
+</body>
+</html>
