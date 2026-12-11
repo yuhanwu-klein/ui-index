@@ -201,19 +201,47 @@
     }
 
     /* ---- layers: map layer pull-down; the legend is twelve cells that cascade in for each layer, this reading's cell outlined */
-    .layers { gap:8px; }
+    /* the card is the colour of the reading here on the chosen layer's scale (deepened, like Today), and the weather of that
+       layer moves behind it at the strength of the reading: wind streaks, rain falling, heat rising, UV rays, humid mist.
+       The legend fills up to the reading like a gauge; the cells above it wait, dimmed. */
+    @property --l1 { syntax:"<color>"; inherits:false; initial-value:rgba(0,0,0,0); }
+    @property --l2 { syntax:"<color>"; inherits:false; initial-value:rgba(0,0,0,0); }
+    .layers { gap:8px; isolation:isolate; overflow:hidden; background:linear-gradient(170deg, var(--l1), var(--l2)); transition:--l1 .9s ease, --l2 .9s ease .1s; }
+    .fx { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+    .fx i { position:absolute; display:block; }
+    .fx.wind i { left:-40%; top:var(--y); width:var(--s); height:2px; border-radius:2px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent);
+      animation:streak var(--d) linear var(--w) infinite; }
+    @keyframes streak { to { transform:translateX(calc(100cqw + 160%)); } }
+    .fx.rain i { left:var(--x); top:-12%; width:1.5px; height:var(--s); border-radius:2px; background:linear-gradient(transparent, rgba(255,255,255,.6));
+      animation:fall var(--d) cubic-bezier(.4,0,1,1) var(--w) infinite; }
+    @keyframes fall { to { transform:translateY(115cqh) translateX(-8px); } }
+    .fx.temp i { left:var(--x); bottom:-10%; width:var(--s); height:var(--s); border-radius:50%; background:radial-gradient(rgba(255,255,255,.6), transparent 70%);
+      animation:heat var(--d) ease-in var(--w) infinite; }
+    @keyframes heat { 0% { transform:translate(0, 0) scale(.6); opacity:0; } 20% { opacity:1; } 100% { transform:translate(10px, -120cqh) scale(1.4); opacity:0; } }
+    .fx.uv::before { content:""; position:absolute; right:-40px; top:-40px; width:100px; height:100px; border-radius:50%; background:radial-gradient(rgba(255,255,255,.55), transparent 70%); }
+    .fx.uv i { right:0; top:0; width:140%; height:2px; transform-origin:100% 50%; background:linear-gradient(270deg, rgba(255,255,255,.7), transparent 75%);
+      transform:rotate(var(--a)); animation:ray var(--d) ease-in-out var(--w) infinite alternate; }
+    @keyframes ray { from { opacity:.25; } to { opacity:1; } }
+    .fx.rh i { left:var(--x); top:var(--y); width:var(--s); height:calc(var(--s) * .55); border-radius:50%; background:radial-gradient(rgba(255,255,255,.28), transparent 70%);
+      animation:mist var(--d) ease-in-out var(--w) infinite alternate; }
+    @keyframes mist { to { transform:translate(30px, -6px) scale(1.25); } }
+    .layers { container-type:size; }
     .pick { display:flex; align-items:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:999px; cursor:pointer;
       background:var(--glass); font-size:13px; font-weight:600; }
     .pick span { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .pick .chev { transition:transform .45s var(--spring); }
     .pick[aria-expanded="true"] .chev { transform:rotate(180deg); }
-    .mini { flex:none; display:grid; grid-template-columns:repeat(5, 6px); gap:1px; height:10px; margin-left:auto; }
+    .mini { display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; height:4px; }
     .mini .cell { aspect-ratio:auto; }
     .menu { position:absolute; left:10px; right:10px; top:84px; z-index:2; margin:0; padding:4px; list-style:none; border-radius:14px;
       background:var(--menu, #1c345c); box-shadow:inset 0 0 0 1px var(--line);
       transform-origin:50% 0; transform:scaleY(.6); opacity:0; pointer-events:none; transition:transform .45s var(--spring), opacity .2s; }
     .menu.open { transform:none; opacity:1; pointer-events:auto; }
-    .menu li { display:flex; align-items:center; gap:7px; min-height:36px; padding:0 8px 0 6px; border-radius:10px; cursor:pointer; font-size:14px; white-space:nowrap; }
+    /* each row: tick and name, then the layer's scale as a thin strip the width of the name column */
+    .menu li { display:grid; grid-template-columns:12px minmax(0, 1fr); grid-template-rows:auto 4px; gap:5px 6px; align-items:center; padding:7px 10px 9px 6px;
+      border-radius:10px; cursor:pointer; font-size:14px; line-height:1.2; white-space:nowrap; }
+    .menu li .nm { overflow:hidden; text-overflow:ellipsis; }
+    .menu li .mini { grid-column:2; }
     .menu li:hover, .menu li.hi { background:rgba(255,255,255,.12); }
     .menu:focus-visible { outline-offset:0; }
     .menu li .tick { flex:none; width:12px; visibility:hidden; }
@@ -223,7 +251,8 @@
     .menu.open li:nth-child(2) { animation-delay:.03s; } .menu.open li:nth-child(3) { animation-delay:.06s; } .menu.open li:nth-child(4) { animation-delay:.09s; } .menu.open li:nth-child(5) { animation-delay:.12s; }
     .legend { flex:1; display:grid; grid-template-columns:10px 1fr; gap:10px; min-height:0; padding:4px 0 2px; }
     .legend .bar { position:relative; display:flex; flex-direction:column-reverse; gap:1px; }
-    .legend .bar .cell { flex:1; aspect-ratio:auto; animation:cellIn .4s var(--spring) both; animation-delay:calc(var(--i) * 30ms); }
+    .legend .bar .cell { flex:1; aspect-ratio:auto; animation:cellIn .4s var(--spring) both; animation-delay:calc(var(--i) * 30ms); transition:opacity .3s ease calc(var(--i) * 40ms); }
+    .legend .bar .cell.wait { opacity:.22; }
     .legend .ends { position:relative; display:flex; flex-direction:column; justify-content:space-between; font-size:11px; color:var(--fg-2); }
     .legend .tagbox { position:absolute; inset:0; pointer-events:none; }
     .legend .tagbox b { position:absolute; left:0; top:var(--y); transform:translateY(-50%); padding:2px 7px; border-radius:6px; background:#fff; color:#10233f; font-size:14px; font-weight:400; white-space:nowrap; transition:top .6s var(--spring); }
@@ -241,6 +270,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+    @media (prefers-reduced-motion: reduce) { .fx { display:none; } }   /* the layer weather is pure motion; still, it only gets in the way */
   </style>
   <script src="weather-look.js"></script>
   <script src="weather-here.js"></script>
@@ -323,6 +353,7 @@
   </section>
 
   <section class="layers" data-c="layers">
+    <div class="fx" id="fx" aria-hidden="true"></div>
     <p class="cap micro">Map layer</p>
     <button class="pick" id="pick" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span id="pname">Temp</span>
       <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
@@ -341,6 +372,11 @@
     const deg = f => `${r(unit() === "C" ? (f - 32) * 5 / 9 : f)}°`;
     // Look.cells, each cell numbered (--i) so a row of them can arrive one after another.
     const cellsI = (k, vals, now = -1) => { let n = 0; return Look.cells(k, vals, now).replace(/style="/g, () => `style="--i:${n++};`); };
+    // a scale colour deepened so white type holds on it: same hue, set lightness, saturation kept to the colour's own strength
+    const deepen = (css, L) => { const [r0, g0, b0] = css.match(/[\d.]+/g).map(Number).map(x => x / 255), mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0), d = mx - mn;
+      let h = 0; if (d) h = mx === r0 ? ((g0 - b0) / d) % 6 : mx === g0 ? (b0 - r0) / d + 2 : (r0 - g0) / d + 4;
+      const S = Math.min(.62, d * 1.3);   // keep the colour's own strength: a pale reading stays muted, a vivid one stays vivid
+      return `hsl(${Math.round(((h * 60) + 360) % 360)} ${Math.round(S * 100)}% ${Math.round(L * 100)}%)`; };
     // A big reading changes with a bounce, one character after another; then it is plain text again so the sun's shadow stays whole.
     function pop(el, text) {
       if (el.textContent === text) return;
@@ -454,10 +490,6 @@
       // one colour logic: each reading has one scale (Look.SC). The ring shows the next 12 hours on it; the card is the colour
       // of now on that same scale, deepened so white type holds (same hue, lightness .30 to .42). Dry air sits at the sand end
       // of the humidity scale, so it turns the card ochre-brown; humid air at the blue end turns it deep blue.
-      const deepen = (css, L) => { const [r0, g0, b0] = css.match(/[\d.]+/g).map(Number).map(x => x / 255), mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0), d = mx - mn;
-        let h = 0; if (d) h = mx === r0 ? ((g0 - b0) / d) % 6 : mx === g0 ? (b0 - r0) / d + 2 : (r0 - g0) / d + 4;
-        const S = Math.min(.62, d * 1.3);   // keep the colour's own strength: a pale reading stays muted, a vivid one stays vivid
-        return `hsl(${Math.round(((h * 60) + 360) % 360)} ${Math.round(S * 100)}% ${Math.round(L * 100)}%)`; };
       const KEYS = ["feels", "rh", "uv", "rain", "wind"];
       let sel = Math.max(0, KEYS.indexOf(localStorage.getItem("wx-today"))), turn = -sel;
       const orbit = $("orbit"), clock = $("clock"), dial = orbit.parentNode;
@@ -622,12 +654,28 @@
         const [k, name, lo, hiV, get, fmt] = L[sel];
         $("pname").textContent = name; $("lhi").textContent = fmt(hiV); $("llo").textContent = fmt(lo);
         const v = wx ? get() : null, f = v == null ? -1 : clamp((Look.frac(k, v))), now = f < 0 ? -1 : Math.min(11, Math.floor(f * 12));
-        if (drawn !== k + now) { drawn = k + now; $("lbar").innerHTML = cellsI(k, steps(lo, hiV, 12), now); }
+        if (drawn !== k + now) { drawn = k + now; $("lbar").innerHTML = cellsI(k, steps(lo, hiV, 12), now);
+          [...$("lbar").children].forEach((c, i) => c.classList.toggle("wait", now >= 0 && i > now)); }   // filled up to the reading
         if (v == null) return;
+        const col = Look.color(k, v), card = $("lbar").closest("section");
+        card.style.setProperty("--l1", deepen(col, .30)); card.style.setProperty("--l2", deepen(col, .42));
+        weather(k, f);
         const lg = $("lbar").parentNode, tag = $("lnow"); lg.style.setProperty("--y", `${100 * (1 - (now + .5) / 12)}%`);
         if (tag.textContent !== fmt(v)) { tag.textContent = fmt(v); tag.classList.remove("bump"); void tag.offsetWidth; tag.classList.add("bump"); }
       };
-      const list = () => { menu.innerHTML = L.map(([k, name, lo, hiV], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.4 2.6 2.6L10 3.4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${name}<span class="mini" aria-hidden="true">${Look.cells(k, steps(lo, hiV, 5))}</span></li>`).join(""); };
+      // the layer's weather, at the strength of the reading (f, 0 to 1): more and faster as it rises; none when there is none
+      let fxKey = "";
+      const weather = (k, f) => {
+        const key = k + Math.round(f * 20); if (key === fxKey) return; fxKey = key;
+        const fx = $("fx"), rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2), I = (n, css) => Array.from({ length:n }, (_, i) => `<i style="${css(i)}"></i>`).join("");
+        fx.className = `fx ${k}`;
+        fx.innerHTML = k === "wind" ? I(Math.round(4 + f * 12), () => `--y:${rnd(4, 96)}%;--s:${rnd(30, 70)}%;--d:${(3.4 - f * 2.6).toFixed(2)}s;--w:-${rnd(0, 4)}s`)
+          : k === "rain" ? I(Math.round(f * 16), () => `--x:${rnd(0, 100)}%;--s:${rnd(8, 16)}px;--d:${rnd(.7, 1.1)}s;--w:-${rnd(0, 1.2)}s`)
+          : k === "temp" ? I(Math.round(4 + f * 8), () => `--x:${rnd(0, 95)}%;--s:${rnd(12, 28)}px;--d:${(7 - f * 4.5).toFixed(2)}s;--w:-${rnd(0, 7)}s`)
+          : k === "uv" ? I(Math.round(2 + f * 6), i => `--a:${(14 + i * 9).toFixed(1)}deg;--d:${(3 - f * 1.8).toFixed(2)}s;--w:-${rnd(0, 3)}s`)
+          : I(Math.round(1 + f * 8), () => `--x:${rnd(-20, 80)}%;--y:${rnd(0, 90)}%;--s:${rnd(40, 90)}px;--d:${rnd(4, 8)}s;--w:-${rnd(0, 8)}s`);
+      };
+      const list = () => { menu.innerHTML = L.map(([k, name, lo, hiV], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.4 2.6 2.6L10 3.4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">${name}</span><span class="mini" aria-hidden="true">${Look.cells(k, steps(lo, hiV, 5))}</span></li>`).join(""); };
       const toggle = open => { open = open ?? pick.getAttribute("aria-expanded") !== "true"; pick.setAttribute("aria-expanded", open); menu.classList.toggle("open", open); hi = sel; list();
         if (open) { menu.focus(); menu.setAttribute("aria-activedescendant", `ly-${L[hi][0]}`); } else pick.focus(); };
       const choose = i => { sel = i; localStorage.setItem("wx-layer", L[i][0]); legend(); toggle(false); };

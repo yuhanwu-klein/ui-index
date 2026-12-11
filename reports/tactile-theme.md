@@ -383,3 +383,12 @@ All nine are Figma AI images (nodes 11:2–11:18, even numbers), 780 px wide, 25
 - Checked live (all five readings) and with simulated dry, muggy, hot and wet values; no console errors.
 - Multi-colour and motion: the card is now four soft colour patches, one for each of now, +3 h, +6 h and +9 h, each placed behind its own hours on the clock and coloured from the same scale. The field is the ring's colours spread outward, so a day that changes shows several colours and a steady one stays near one. The patches drift slowly (18 s loop), and colours and positions glide when the ring turns. Reduced motion stops the drift.
 - Checked: patch positions follow the clock hour, the drift runs (transform changes over time), simulated days for temperature, humidity, rain and UV; no console errors.
+
+### Map layer: the layer's weather, at the strength of the reading (11 Dec 2026)
+
+Same logic as Today, so the two cards agree:
+
+- The card is the colour of the reading here on the chosen layer's scale, deepened so white type holds, and it glides when the layer changes.
+- The legend fills up to the reading like a gauge; the cells above it are dimmed until the weather reaches them.
+- Behind it, that layer's weather moves at the strength of the reading: wind streaks (more and faster as wind rises), rain falling (none at 0 %), heat bubbles rising, UV rays from a sun in the corner, humid mist drifting. Reduced motion hides them.
+- Checked: all five layers on the 120 × 340 card and the 134 × 108 phone card, on the board at 1440 px; no console errors.
