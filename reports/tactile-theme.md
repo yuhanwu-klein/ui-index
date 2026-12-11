@@ -335,3 +335,51 @@ The first four cases are the shared pattern: equal units, flat colour, no orname
   - Refresh settled early when the data came back before the spin finished.
 - **Layout:** at 375 px nothing overflows, including a two-city answer in the 313 × 156 search card. The board was also checked at 1440 px and with reduced motion. No console errors.
 - **Not checked:** touch swipe on a real phone. The agent understands only simple English questions; it is a keyword reading, not a language model.
+
+### Update as a lamp pull (11 Dec 2026)
+
+The 07 refresh button became a lamp pull: a cord hangs under the 12-hour strip with a white knob at the end. Pull the knob down past a catch (it gives like elastic, about 20 px at most) or tap it. The strip waves and the reading spins as before, then the knob springs back. In the short phone card the cord hangs at the right edge beside the reading.
+
+The same pass also tried a coin for units, a raindrop for the rain alert and a stack of sheets for the map layer. They were dropped at review, so units, rain and layers stay as committed.
+
+- Checked: a pull triggers one refresh (the click that follows a drag is ignored), a tap triggers one, both slot sizes (120 × 190 and 134 × 108) render, no console errors.
+
+### Landscape behind the phone head (11 Dec 2026)
+
+The phone home (04) now has a fine-art landscape photograph of the current weather behind the place, disc and temperature (`land-*.jpg`, `Look.land`). It scrolls with the head, is tinted 32 % toward the field so white type holds, and fades out above the Surface panel. It cross-fades when the hour under the lens changes weather.
+
+| Condition | Landscape |
+| --- | --- |
+| Sunny | Coastal dunes, sea horizon, cobalt sky |
+| Clear night | Still lake, stars, thin crescent moon |
+| Partly cloudy | Green-gold hills under cumulus |
+| Cloudy | Grey moorland under even overcast |
+| Fog | Lake and bare trees dissolving into mist |
+| Drizzle | Sage meadow seen through fine rain |
+| Rain | Open sea under rain curtains |
+| Snow | Snowy valley, falling flakes |
+| Thunder | Dark plain, one lightning bolt |
+
+All nine are Figma AI images (nodes 11:2–11:18, even numbers), 780 px wide, 25–80 KB each. A matching set of oil-painting discs (odd nodes 11:3–11:19) was generated and dropped at review; the discs stay the sculpture photos.
+
+- Checked: sunny at board size; fog and snow (the brightest) keep white type legible; no console errors.
+
+### Today ring: gradients that follow the reading (11 Dec 2026)
+
+- Each of the twelve hour arcs is now a gradient from its own hour's colour to the next hour's, so the ring reads as one band that flows through the day. The cascade still runs one hour after another when the ring turns.
+- One colour logic for the card: each reading has one scale (`Look.SC`). The ring shows the next 12 hours on that scale, and the card is the colour of now on the same scale, deepened (same hue, lightness 30 % to 42 %, saturation kept to the colour's own strength). So the card always matches the outlined "now" cell, and a pale reading stays muted while a vivid one stays vivid. The neon halo, the aurora and a separate mood palette were tried first and dropped: they used colours the ring did not, so the two disagreed.
+- To make dry air read as dry, the humidity scale now starts warm: parched terracotta (0 %), dry ochre (25 %), comfortable sage (50 %), humid blue (75 %), deep blue (100 %). This scale is shared, so the Map layer legend follows it too.
+
+| Example | Card |
+| --- | --- |
+| Humidity 18 % | Ochre-brown |
+| Humidity 50 % | Sage-teal |
+| Humidity 85 % | Blue |
+| Feels like 66° | Mustard |
+| Feels like 96° | Terracotta |
+| Rain 0 % | Muted slate |
+| Rain 85 % | Indigo |
+
+- Checked live (all five readings) and with simulated dry, muggy, hot and wet values; no console errors.
+- Multi-colour and motion: the card is now four soft colour patches, one for each of now, +3 h, +6 h and +9 h, each placed behind its own hours on the clock and coloured from the same scale. The field is the ring's colours spread outward, so a day that changes shows several colours and a steady one stays near one. The patches drift slowly (18 s loop), and colours and positions glide when the ring turns. Reduced motion stops the drift.
+- Checked: patch positions follow the clock hour, the drift runs (transform changes over time), simulated days for temperature, humidity, rain and UV; no console errors.

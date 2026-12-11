@@ -24,6 +24,11 @@
 
     /* The field of the hour under the lens, behind the whole screen; scrub the dial and it follows. */
     .screen > .bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    /* a landscape of the same weather behind the head; it scrolls with it and fades into the field below the forecast line */
+    .scroll > .land { position:absolute; top:0; left:0; right:0; height:520px; background:center 30% / cover no-repeat; pointer-events:none;
+      -webkit-mask-image:linear-gradient(#000 50%, transparent 90%); mask-image:linear-gradient(#000 50%, transparent 90%); transition:opacity .5s; }
+    .scroll > .land::after { content:""; position:absolute; inset:0; background:var(--field); opacity:.32; transition:background .6s; }   /* tinted toward the field so white type holds */
+    .scroll > .land.swap { opacity:0; }
     .head { position:relative; padding:84px 0 14px; text-align:center; }
     .head .place { margin:0; font-size:34px; font-weight:400; letter-spacing:.005em; line-height:1.15; }
     /* where the place came from; tap to ask for the precise location */
@@ -112,6 +117,7 @@
 
     <canvas class="bg" id="bg" aria-hidden="true"></canvas>
     <div class="scroll">
+      <div class="land" id="land" aria-hidden="true"></div>
       <header class="head">
         <button class="mine micro" id="mine" type="button">Locating…</button>
         <p class="place" id="place">Cupertino</p>
@@ -258,6 +264,10 @@
       roll(t); flow.sky(h.c, h.day);
       $("cond").textContent = text(h.c, h.day);
       const ph = Look.photo(h.c, h.day); if ($("disc").dataset.src !== ph) { $("disc").dataset.src = ph; $("disc").style.backgroundImage = `url(${ph})`; $("disc").setAttribute("aria-label", `Photo: ${text(h.c, h.day)}`); }
+      const ld = Look.land(h.c, h.day), L = $("land");
+      if (L.dataset.src !== ld) { const first = !L.dataset.src; L.dataset.src = ld;
+        if (first) L.style.backgroundImage = `url(${ld})`;
+        else { L.classList.add("swap"); setTimeout(() => { if (L.dataset.src === ld) { L.style.backgroundImage = `url(${ld})`; L.classList.remove("swap"); } }, 250); } }
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
       $("lens").style.setProperty("--lens", Look.color("temp", t));
       document.querySelector(".screen").style.setProperty("--field", Look.field(h.c, h.day));

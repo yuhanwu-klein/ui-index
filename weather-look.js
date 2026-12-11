@@ -8,6 +8,7 @@
    3. The only shadow is the sun's (sun / cast): big numerals and discs cast one hard shadow away from the sun's real
       azimuth for that place and hour, longer when the sun is low, none at night.
    4. Art, always cropped to a disc: a sculpture of the condition on a flat colour plane in hard sunlight (photo), objects only, no people.
+     Behind the phone's head, a fine-art landscape photograph of the same condition fades into the field.
       Small sizes use the flat glyph family instead (glyph), drawn in currentColor. */
 (() => {
   const SC = {
@@ -15,7 +16,7 @@
     rain:{ lo:0, hi:100, c:["#a9c9e6", "#7cc4ff", "#2f6fe0", "#6a3fd1"] },
     wind:{ lo:0, hi:50, c:["#cfe8ff", "#7fd3b5", "#e9d36b", "#e5873f", "#c7413a"] },
     uv:{ lo:0, hi:11, c:["#4caf50", "#e8d84a", "#f39a2e", "#e2453a", "#9b4fd0"] },
-    rh:{ lo:0, hi:100, c:["#e8d9a8", "#9ccfb6", "#4aa3c9", "#2c5da8"] } };
+    rh:{ lo:0, hi:100, c:["#c8693c", "#e0b25a", "#9ccfb6", "#4aa3c9", "#2c5da8"] } };   // parched terracotta, dry ochre, comfortable sage, humid blue
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), r = Math.round;
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
   const rgba = (c, a) => `rgba(${c.map(v => r(v)).join(",")},${a})`;
@@ -87,13 +88,14 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const glyph = (c, day = 1, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 26 26" aria-hidden="true">${G[iconOf(c, day)]}</svg>`;
 
-  // ---- art: one sculpture photo per condition (Figma-generated, photo-*.jpg), shown as discs.
+  // ---- art: per condition, a sculpture photo for the disc (photo-*.jpg) and a landscape for behind the head (land-*.jpg), both Figma-generated.
   const artOf = (c, day = 1) => c <= 1 ? (day ? "sunny" : "clear-night") : c === 2 ? (day ? "partly-cloudy" : "clear-night") : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 57 ? "drizzle"
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
+  const land = (c, day = 1) => `land-${artOf(c, day)}.jpg`;
 
   // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
   const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
 
-  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, STILL };
+  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, land, STILL };
 })();

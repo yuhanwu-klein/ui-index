@@ -11,7 +11,7 @@
       rain    – Week 4 glass slider        -> a gauge of ten cells that sets the rain alert; drops fall in as often as rain is likely
       list    – Week 5 expanding list      -> today's conditions as a ring gallery; the chosen reading's next 12 hours on a clock face
       search  – Week 10 text inputs        -> a weather agent with a sun face: ask in plain words, it answers in a sentence and cells
-      refresh – Week 8 playful buttons     -> refresh button; the reading spins like a slot machine and the hours wave while it loads
+      refresh – Week 8 playful buttons     -> a lamp pull: pull the cord and the 12-hour lamp waves while the reading spins
       layers  – Week 6 dropdown menu       -> map layer pull-down; the legend's cells cascade in, this reading's cell outlined
     All in 编年 Chronology (weather-look.js): a flat field in the colour of the weather, readings as equal cells,
     and the sun's real shadow on the big numerals.
@@ -85,11 +85,35 @@
 
     /* ---- list: today's conditions as a ring gallery. The five readings orbit the card; turn the ring to bring one to
        the top. Inside, its next 12 hours sit on a clock face, each hour a cell at its own clock position, this hour outlined. */
-    .list { gap:4px; container-type:size; }
+    /* the card's colours say what the chosen reading means over the coming hours, on the reading's own scale (the one the ring
+       uses), deepened so white type holds: dry turns it ochre-brown, humid deep blue, hot terracotta. Four soft patches sit
+       behind their own hours on the clock (now, +3 h, +6 h, +9 h; colour --mN, place --xN --yN), so the field is the ring's
+       colours spread outward. A day that changes shows several colours; a steady one stays near one. The patches drift
+       slowly, and every colour glides to the new reading when the ring turns. */
+    @property --m1 { syntax:"<color>"; inherits:true; initial-value:rgba(0,0,0,0); }
+    @property --m2 { syntax:"<color>"; inherits:true; initial-value:rgba(0,0,0,0); }
+    @property --m3 { syntax:"<color>"; inherits:true; initial-value:rgba(0,0,0,0); }
+    @property --m4 { syntax:"<color>"; inherits:true; initial-value:rgba(0,0,0,0); }
+    @property --x1 { syntax:"<percentage>"; inherits:true; initial-value:50%; } @property --y1 { syntax:"<percentage>"; inherits:true; initial-value:30%; }
+    @property --x2 { syntax:"<percentage>"; inherits:true; initial-value:70%; } @property --y2 { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+    @property --x3 { syntax:"<percentage>"; inherits:true; initial-value:50%; } @property --y3 { syntax:"<percentage>"; inherits:true; initial-value:70%; }
+    @property --x4 { syntax:"<percentage>"; inherits:true; initial-value:30%; } @property --y4 { syntax:"<percentage>"; inherits:true; initial-value:50%; }
+    .list { gap:4px; container-type:size; isolation:isolate; overflow:hidden; background:var(--m1);
+      transition:--m1 .9s ease, --m2 .9s ease .08s, --m3 .9s ease .16s, --m4 .9s ease .24s,
+        --x1 1.2s ease, --y1 1.2s ease, --x2 1.2s ease, --y2 1.2s ease, --x3 1.2s ease, --y3 1.2s ease, --x4 1.2s ease, --y4 1.2s ease; }
+    .list::before { content:""; position:absolute; inset:-30%; z-index:-1; pointer-events:none; filter:blur(14px);
+      background:radial-gradient(34% 34% at var(--x1) var(--y1), var(--m1), transparent), radial-gradient(34% 34% at var(--x2) var(--y2), var(--m2), transparent),
+        radial-gradient(34% 34% at var(--x3) var(--y3), var(--m3), transparent), radial-gradient(34% 34% at var(--x4) var(--y4), var(--m4), transparent),
+        linear-gradient(135deg, var(--m1), var(--m3));
+      animation:drift 18s ease-in-out infinite alternate; }
+    @keyframes drift { 0% { transform:rotate(0) scale(1); } 35% { transform:translate(5%, -4%) rotate(10deg) scale(1.08); }
+      70% { transform:translate(-4%, 4%) rotate(-8deg) scale(1.04); } 100% { transform:translate(3%, 3%) rotate(14deg) scale(1.1); } }
     .stage { position:relative; flex:1; min-height:0; }
     .dial { position:absolute; left:50%; top:50%; width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
     .dial .clock { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-    .clock path { stroke:none; transition:fill .35s ease; transition-delay:calc(var(--i) * 45ms); }
+    .clock path { stroke:none; }
+    /* each hour is a gradient from its own colour to the next hour's, so the twelve cells read as one flowing band */
+    .clock stop { stop-color:rgba(255,255,255,.12); transition:stop-color .35s ease; transition-delay:calc(var(--i) * 45ms); }
     .clock path.now { stroke:#fff; stroke-width:2.4; paint-order:stroke; }
     .clock text { fill:var(--fg-3); font:600 7px var(--sans); letter-spacing:.06em; text-anchor:middle; dominant-baseline:middle; }
     /* the orbit turns as a whole (--turn); each reading turns back so it stays upright */
@@ -155,18 +179,26 @@
     .strip .cell { aspect-ratio:auto; height:12px; animation:cellIn .45s var(--spring) both; animation-delay:calc(var(--i) * 35ms); }
     .reply .ends { display:flex; justify-content:space-between; font-size:10px; color:var(--fg-3); }
 
-    /* ---- refresh: the reading spins like a slot machine while the sky is asked again; the next 12 hours wave as it loads */
-    .refresh { justify-content:space-between; }
-    .hrs12 { display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; height:8px; }
+    /* ---- refresh: a lamp pull. Pull the cord (or tap its knob) and the lamp, the next 12 hours, lights up in a wave
+       while the reading spins like a slot machine; it lands with a bounce and the knob springs back. */
+    .refresh { gap:6px; }
+    .hrs12 { display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; height:8px; flex:none; }
     .hrs12 .cell { aspect-ratio:auto; animation:cellIn .45s var(--spring) both; animation-delay:calc(var(--i) * 30ms); }
     .hrs12.wave .cell { animation:wave .8s ease-in-out infinite; animation-delay:calc(var(--i) * 60ms); }
     @keyframes wave { 50% { transform:translateY(-4px) scaleY(1.4); filter:brightness(1.6); } }
-    @media (max-height:150px) { .hrs12 { display:none; } }
-    .btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:999px; cursor:pointer;
-      background:#fff; color:#10233f; font-size:13px; font-weight:600; white-space:nowrap; transition:transform .25s var(--spring), opacity .2s; }
-    .btn:active { transform:scale(.92); }
-    .btn[aria-busy="true"] { opacity:.75; cursor:default; }
-    .btn[aria-busy="true"] svg { animation:spin .8s linear infinite; }
+    .cord { position:relative; flex:1; min-height:56px; --pull:0px; }
+    .cord .line { position:absolute; left:50%; top:0; width:2px; margin-left:-1px; height:calc(100% - 34px + var(--pull)); background:rgba(255,255,255,.65); transition:height .7s var(--spring); }
+    .cord .knob { position:absolute; left:50%; top:calc(100% - 34px); width:34px; height:34px; margin-left:-17px; display:grid; place-items:center; padding:0; border:0; border-radius:50%;
+      background:#fff; color:#10233f; cursor:grab; touch-action:none; transform:translateY(var(--pull)); transition:transform .7s var(--spring); }
+    .cord.held .line, .cord.held .knob { transition:none; }
+    .cord.held .knob { cursor:grabbing; }
+    .cord .knob[aria-busy="true"] svg { animation:spin .8s linear infinite; }
+    .cord { margin-bottom:22px; }   /* room for the pull */
+    @media (max-height:150px) {
+      .hrs12 { display:none; }
+      .refresh .big { align-items:flex-start; margin-right:40px; }
+      .cord { position:absolute; right:12px; top:8px; bottom:22px; width:36px; min-height:0; margin:0; }
+    }
 
     /* ---- layers: map layer pull-down; the legend is twelve cells that cascade in for each layer, this reading's cell outlined */
     .layers { gap:8px; }
@@ -282,10 +314,12 @@
     <p class="cap micro">Update</p>
     <p class="big" aria-live="polite"><b id="rt">--°</b><span id="rtime">Updating…</span></p>
     <div class="hrs12" id="r12" aria-hidden="true"></div>
-    <button class="btn" id="drop" type="button">
-      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6A5.6 5.6 0 1 1 11.9 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12.4 1v3.4H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span id="dl">Refresh</span>
-    </button>
+    <div class="cord" id="cord">
+      <i class="line" aria-hidden="true"></i>
+      <button class="knob" id="drop" type="button" aria-label="Pull to refresh">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6A5.6 5.6 0 1 1 11.9 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12.4 1v3.4H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </section>
 
   <section class="layers" data-c="layers">
@@ -417,6 +451,13 @@
           ["rain", "Rain", `${r(wx.pp)}%`, "rain", wx.hr.rain, wx.pp < 10 ? "Dry for the next 12 hours." : `Highest chance in the next 12 hours.`],
           ["wind", "Wind", `${r(wx.ws)} mph`, "wind", wx.hr.wind, `Gusts up to ${r(wx.wg)} mph.`] ];
       };
+      // one colour logic: each reading has one scale (Look.SC). The ring shows the next 12 hours on it; the card is the colour
+      // of now on that same scale, deepened so white type holds (same hue, lightness .30 to .42). Dry air sits at the sand end
+      // of the humidity scale, so it turns the card ochre-brown; humid air at the blue end turns it deep blue.
+      const deepen = (css, L) => { const [r0, g0, b0] = css.match(/[\d.]+/g).map(Number).map(x => x / 255), mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0), d = mx - mn;
+        let h = 0; if (d) h = mx === r0 ? ((g0 - b0) / d) % 6 : mx === g0 ? (b0 - r0) / d + 2 : (r0 - g0) / d + 4;
+        const S = Math.min(.62, d * 1.3);   // keep the colour's own strength: a pale reading stays muted, a vivid one stays vivid
+        return `hsl(${Math.round(((h * 60) + 360) % 360)} ${Math.round(S * 100)}% ${Math.round(L * 100)}%)`; };
       const KEYS = ["feels", "rh", "uv", "rain", "wind"];
       let sel = Math.max(0, KEYS.indexOf(localStorage.getItem("wx-today"))), turn = -sel;
       const orbit = $("orbit"), clock = $("clock"), dial = orbit.parentNode;
@@ -427,7 +468,10 @@
       const P = (a, rad) => [100 + rad * Math.sin(a), 100 - rad * Math.cos(a)].map(v => v.toFixed(2)).join(" ");
       const arc = h => { const a0 = (h * 30 - 13) * Math.PI / 180, a1 = (h * 30 + 13) * Math.PI / 180, R = 68, W = 13;
         return `M${P(a0, R)} A${R} ${R} 0 0 1 ${P(a1, R)} L${P(a1, R - W)} A${R - W} ${R - W} 0 0 0 ${P(a0, R - W)}Z`; };
-      clock.innerHTML = Array.from({ length:12 }, (_, h) => `<path data-h="${h}" d="${arc(h)}" fill="rgba(255,255,255,.12)"/>`).join("")
+      const ends = h => [(h * 30 - 13) * Math.PI / 180, (h * 30 + 13) * Math.PI / 180].map(a => P(a, 61.5).split(" "));
+      clock.innerHTML = "<defs>" + Array.from({ length:12 }, (_, h) => { const [[x1, y1], [x2, y2]] = ends(h);
+          return `<linearGradient id="g${h}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0"/><stop offset="1"/></linearGradient>`; }).join("") + "</defs>"
+        + Array.from({ length:12 }, (_, h) => `<path data-h="${h}" d="${arc(h)}" fill="url(#g${h})"/>`).join("")
         + ["12", "3", "6", "9"].map((t, i) => `<text x="${P(i * Math.PI / 2, 46).split(" ")[0]}" y="${P(i * Math.PI / 2, 46).split(" ")[1]}">${t}</text>`).join("");
       orbit.innerHTML = KEYS.map((k, i) => `<li style="--k:${i}"><button type="button" role="tab" data-k="${k}" id="t-${k}" aria-controls="mid">${I[k]}</button></li>`).join("");
       const render = () => {
@@ -437,8 +481,15 @@
         rows.forEach(([kk, nn, vv], i) => $(`t-${kk}`).setAttribute("aria-label", `${nn}, ${vv}`));
         $("mid").innerHTML = `<span class="micro">${name}</span><b>${v}</b><p>${more}</p>`;
         const h0 = +wx.hr.time[0].slice(11, 13);
-        hours.forEach((x, i) => { const p = clock.querySelector(`[data-h="${(h0 + i) % 12}"]`);
-          p.style.setProperty("--i", i); p.setAttribute("fill", Look.color(sk, x ?? 0)); p.classList.toggle("now", i === 0); });
+        const col = i => Look.color(sk, hours[Math.min(i, 11)] ?? 0);
+        hours.forEach((x, i) => { const h = (h0 + i) % 12, p = clock.querySelector(`[data-h="${h}"]`), [a, b] = $(`g${h}`).children;
+          p.classList.toggle("now", i === 0);
+          [a, b].forEach(st => st.style.setProperty("--i", i)); a.style.stopColor = col(i); b.style.stopColor = col(i + 1); });
+        // now, +3 h, +6 h, +9 h, each behind its own clock hour; lightness varies a little so a steady day still moves
+        const card = $("stage").parentNode;
+        [[0, .32], [3, .40], [6, .34], [9, .42]].forEach(([i, L], n) => { const a = ((h0 + i) % 12) * Math.PI / 6;
+          card.style.setProperty(`--m${n + 1}`, deepen(col(i), L));
+          card.style.setProperty(`--x${n + 1}`, `${(50 + 20 * Math.sin(a)).toFixed(1)}%`); card.style.setProperty(`--y${n + 1}`, `${(50 - 20 * Math.cos(a)).toFixed(1)}%`); });
       };
       const go = j => { j = (j + 5) % 5; if (j === sel) return;
         turn -= ((j - sel + 7) % 5) - 2; sel = j; localStorage.setItem("wx-today", KEYS[j]);   // the short way round
@@ -529,24 +580,33 @@
       subs.push(() => { if (!reply.hidden && face.dataset.s === "done" && q.value) ask(q.value); });   // °F/°C switched elsewhere: answer again
     }
 
-    // ---- refresh: fetch again; the reading spins like a slot machine and the next 12 hours wave until the new reading is in
+    // ---- refresh: pull the cord down past the catch (or tap the knob) to fetch again; the reading spins like a slot
+    //      machine and the next 12 hours wave until the new reading is in
     if (C === "refresh") {
-      const btn = $("drop"), rt = $("rt"), strip = $("r12");
+      const btn = $("drop"), rt = $("rt"), strip = $("r12"), cord = $("cord");
       const tell = () => {
         if (btn.getAttribute("aria-busy") === "true") return;   // the slot machine is still spinning; it settles when the wait is over
         if (!wx) { rt.textContent = "--°"; $("rtime").textContent = "Offline"; return; }
         pop(rt, deg(wx.t)); $("rtime").textContent = stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
         strip.innerHTML = cellsI("temp", wx.hr.temp.map(x => x ?? wx.t));
       };
-      btn.addEventListener("click", () => {
+      const go = () => {
         if (!place || btn.getAttribute("aria-busy") === "true") return;
-        btn.setAttribute("aria-busy", "true"); $("dl").textContent = "Updating"; $("rtime").textContent = "Asking the sky…";
+        btn.setAttribute("aria-busy", "true"); $("rtime").textContent = "Asking the sky…";
         strip.classList.add("wave"); rt.classList.add("spin"); clearTimeout(rt._t);
         const slot = STILL ? 0 : setInterval(() => rt.textContent = deg((wx ? wx.t : 60) + (Math.random() * 40 - 20)), 70);
         Promise.all([fetchWx(place), new Promise(ok => setTimeout(ok, 900))]).catch(() => {}).finally(() => {
           clearInterval(slot); rt.classList.remove("spin"); strip.classList.remove("wave"); rt.textContent = "";
-          btn.setAttribute("aria-busy", "false"); $("dl").textContent = "Refresh"; tell(); });
-      });
+          btn.setAttribute("aria-busy", "false"); tell(); });
+      };
+      const tug = px => cord.style.setProperty("--pull", `${px}px`);
+      let y0 = null, pulled = 0, skip = false;
+      btn.addEventListener("pointerdown", e => { y0 = e.clientY; pulled = 0; cord.classList.add("held"); btn.setPointerCapture(e.pointerId); });
+      btn.addEventListener("pointermove", e => { if (y0 == null) return; const d = Math.max(0, e.clientY - y0); pulled = 22 * (1 - Math.exp(-d / 26)); tug(pulled); });   // gives like elastic
+      ["pointerup", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => { if (y0 == null) return; y0 = null; cord.classList.remove("held");
+        skip = pulled > 4; if (pulled > 14) go(); tug(0); }));
+      // a tap or the keyboard gives the cord a short tug of its own
+      btn.addEventListener("click", () => { if (skip) { skip = false; return; } tug(16); setTimeout(() => tug(0), 160); go(); });
       subs.push(tell);
     }
 
