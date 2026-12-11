@@ -114,7 +114,7 @@
       <header class="head">
         <button class="mine micro" id="mine" type="button">Locating…</button>
         <p class="place" id="place">Cupertino</p>
-        <span class="disc spin" id="disc" role="img" aria-label=""></span>
+        <span class="disc" id="disc" role="img" aria-label=""></span>
         <p class="temp"><em id="tv">72°</em></p>
         <p class="cond" id="cond">Mostly Sunny</p>
         <p class="hl" id="hl">H:78°&nbsp;&nbsp;L:56°</p>
@@ -256,7 +256,7 @@
       const h = data.hours[i], t = r(h.t), w = when(i);
       roll(t); flow.sky(h.c, h.day);
       $("cond").textContent = text(h.c, h.day);
-      const ph = Look.photo(h.c, h.day); if ($("disc").dataset.src !== ph) { $("disc").dataset.src = ph; $("disc").style.backgroundImage = `url(${ph})`; $("disc").setAttribute("aria-label", `Painting: ${text(h.c, h.day)}`); }
+      const ph = Look.photo(h.c, h.day); if ($("disc").dataset.src !== ph) { $("disc").dataset.src = ph; $("disc").style.backgroundImage = `url(${ph})`; $("disc").setAttribute("aria-label", `Photo: ${text(h.c, h.day)}`); }
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
       const ht = Material.fromWeather({ t:h.t }).heat;
       $("lens").style.setProperty("--lens", w || ht > .1 ? Look.color("temp", t, ((64 + ht * 80) / 255).toFixed(2)) : "");

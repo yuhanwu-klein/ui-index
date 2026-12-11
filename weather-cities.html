@@ -66,7 +66,7 @@
         const city = CITIES[i], label = text(c, day);
         return `<li class="city${city.me ? " me" : ""}" tabindex="0" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
           <div class="sky" aria-hidden="true"><canvas class="flow"></canvas></div>
-          <span class="disc spin" style="background-image:url(${Look.photo(c, day)});animation-delay:-${i * 9}s" aria-hidden="true"></span>
+          <span class="disc" style="background-image:url(${Look.photo(c, day)})" aria-hidden="true"></span>
           <div><p class="where">${city.name}</p><span class="sub micro">${city.me ? "My Location" : localTime(off)} · <span class="rd">RH${Math.round(rh)} UV${Math.round(uv)}</span></span></div>
           <span class="temp">${Math.round(t)}°</span>
           <span class="cond">${Look.glyph(c, day)}${label}</span>

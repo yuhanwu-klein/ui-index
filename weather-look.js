@@ -5,7 +5,7 @@
       grey-blue under cloud, slate in rain, navy at night. The sky drifts slowly. White type; panels are blue-tinted glass.
    2. Colour beyond the sky comes only from a reading: each quantity has one scale (SC), drawn saturated in legends
       and range bars, as Apple Weather does.
-   3. Art, always cropped to a disc: an abstract painting of the condition (photo), turning slowly like a record.
+   3. Art, always cropped to a disc: a flash-lit still-life photo of the condition (photo), objects only, no people, held still.
       Small sizes use the flat glyph family instead (glyph), drawn in currentColor.
    4. No wear on the panels. Only the tactile behaviours stay: the lens melts and frosts, the knob drips, the tube sloshes. */
 (() => {
@@ -80,7 +80,7 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const glyph = (c, day = 1, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 26 26" aria-hidden="true">${G[iconOf(c, day)]}</svg>`;
 
-  // ---- art: one abstract painting per condition (Figma-generated, photo-*.jpg), shown as discs.
+  // ---- art: one still-life photo per condition (Figma-generated, photo-*.jpg), shown as discs.
   const artOf = (c, day = 1) => c <= 1 ? (day ? "sunny" : "clear-night") : c === 2 ? (day ? "partly-cloudy" : "clear-night") : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 57 ? "drizzle"
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;

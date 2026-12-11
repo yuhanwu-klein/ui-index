@@ -168,7 +168,8 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
   - the photographs were "too normal"; the user wanted them more abstract, stream-of-consciousness and artistic;
   - every other panel should go back to Apple's original tones;
   - the corroded wear looked dated.
-- **This version.** What the references taught is kept: images cropped to circles that turn like records. Everything else returns to Apple Weather.
+- **This version.** What the references taught is kept: images cropped to circles. Everything else returns to Apple Weather.
+- **Second feedback on the images.** Abstract paintings were tried next (Figma nodes 7:2–7:10, not kept). The user then pointed to a Capsule-style grid of circle-cropped editorial photos and asked for that style, still clearly about the weather. A first set in that style showed people (nodes 8:2–8:10); the user asked for no real people, only artful weather images, so eight were redone as still lifes (nodes 9:2–9:9) and the drizzle keychain (8:7) was kept.
 
 ### Rules (weather-look.js; tokens and primitives in weather-look.css)
 
@@ -178,17 +179,18 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
    - Type is white. Panels are blue-tinted glass (`.glass`).
    - Controls are white: the °F/°C knob, the refresh drop, the value tags and the chosen radio.
 2. **Colour beyond the sky comes only from a reading.** It appears in the legend, the 10-day bars and the lens, as in Apple Weather.
-3. **Art, always on a disc.** Each of nine abstract paintings (`photo-*.jpg`) shows one condition as a turning disc, in the home header and on each city card:
-   - sunny: molten orange on cobalt;
-   - clear night: indigo with silver flecks and a violet crescent;
-   - partly cloudy: gesso clouds and crayon;
-   - cloudy: lilac and slate washes;
-   - fog: milky haze;
-   - drizzle: stippled teal;
-   - rain: ultramarine runs;
-   - snow: marbled impasto dots;
-   - thunder: violet torn by acid yellow.
+3. **Art, always on a disc.** Each of nine still-life photos (`photo-*.jpg`) shows one condition as a still disc, in the home header and on each city card. The style follows the user's Capsule-style reference grid: flash-lit, one strong colour, slightly surreal. There are objects only, never people, and every image has to read as its weather:
+   - sunny: a melting orange ice lolly on cobalt pool tiles;
+   - clear night: a crescent-moon lamp on navy velvet with silver beads;
+   - partly cloudy: a cotton-wool cloud on a thread over a patch of sun on a blue wall;
+   - cloudy: a heap of grey quilted cushions shaped like clouds;
+   - fog: a pink tulip behind one wiped streak of steamed glass;
+   - drizzle: a coral raindrop keychain beaded with water on a black bag;
+   - rain: a clear umbrella upside down on wet asphalt, filling with rain;
+   - snow: a snowball on a red knitted scarf in falling snow;
+   - thunder: a plasma ball among crumpled silver foil.
 
+   The discs no longer turn; the reference crops are still.
    Small sizes keep the flat glyphs.
 4. **No wear on the panels.** The lichen, stains, bleaching and beads painted by `weather-material.js` are gone from every surface. The "Today" list now explains each reading plainly instead of showing material swatches. These tactile behaviours stay:
    - the lens melts and frosts;
@@ -197,12 +199,13 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
    - the search field fogs and wipes;
    - the drop splashes.
 
-**Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (nodes 7:2–7:10). They are downscaled to 400 px JPEG, 19–108 KB each. They are generated art, not photographs.
+**Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (drizzle 8:7; the rest 9:2–9:9). They are downscaled to 400 px JPEG, 21–66 KB each. They are AI-generated, not real photographs, and show no people.
 
 **Checked**
 - The board was checked at 1440 px.
 - At 375 px there is no horizontal overflow, and the city names clear their discs and temperatures.
-- Scrubbing the home dial into the night turns the sky navy and the disc to the night painting.
+- Scrubbing the home dial into the night turns the sky navy and the disc to the night photo.
+- All nine images load at 400 px; the discs report no animation.
 - The layer menu marks the chosen row, and the "Today" rows expand with the new text.
 - No console errors on the home screen or the components.
 - Nothing was checked on a real device, and motion was only checked in single frames.
