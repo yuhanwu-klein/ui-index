@@ -85,3 +85,25 @@ The user asked for more components, drawing on the earlier weeks' studies. Each 
   - a search for "Tokyo" returned three cities with temperatures;
   - refresh updated the time.
 - No console errors.
+
+### Flowing colour under the components
+
+The user pointed to two references, the Ai OS widget concept and a sheet of Live Activity–style widgets, for their colour: it flows and changes. What they share is that each card's colour comes from its own content, not from one theme colour, and the colour is a soft gradient made of glowing blobs rather than a flat fill.
+
+- **Adopted.** Each kit card now sits on a slow mesh of four soft colour blobs, about one-quarter resolution and upscaled. The blobs drift, breathe and slide a little along their scale, so the colour keeps moving even when the data doesn't. Overlaps are blended with `screen` so they brighten instead of turning muddy, and a light vignette keeps white type legible.
+- **Adapted.** The colour comes from the card's own reading on the map-layer scales (`SC`, which the legend in 08 also uses):
+  - temperature for 02, 06 (the highlighted city) and 07;
+  - the water level you set in 03;
+  - the open row in 05, for example UV or wind;
+  - the chosen layer in 08.
+
+  A new reading eases the whole mesh to its new colours. At night the base is deeper.
+- **Kept.** The Tactile material stays on top, thinned from 0.5 to 0.3 so the colour shows through.
+- **Rejected.** A fixed rainbow per card, as in Ai OS, was rejected because the colour would carry no information.
+
+**Checked.**
+- Over 2.5 s, one sample point moved from (117,140,26) to (136,161,54).
+- Switching 08 to Rain eased the card to blue, and opening UV and then Wind in 05 shifted it to amber and then teal.
+- The board was checked at 1440 px.
+- There were no console errors.
+- Reduced motion draws one still frame. This was checked in code only.

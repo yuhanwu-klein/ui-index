@@ -13,21 +13,15 @@
       search  – Week 10 text input         -> a fogged field you wipe clear by typing; live city results
       refresh – Week 8 playful buttons     -> press and it gives like a water drop, release and it splashes and reloads
       layers  – Week 6 dropdown menu       -> map layer picker with a live legend
-    All of them sit on the same surface as the home screen cards: the sky of the current weather, worn by it (weather-material.js).
+    Underneath, colour flows: a slow mesh of the component's own reading on its map-layer scale (Ai OS style), worn by the weather (weather-material.js).
   -->
   <style>
     html,body { margin:0; height:100%; }
     body { position:relative; overflow:hidden; color:#fff; font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
       -webkit-font-smoothing:antialiased; text-shadow:0 1px 4px rgba(0,20,50,.25); border-radius:18px; isolation:isolate;
-      background:linear-gradient(180deg,#5b86b5,#8fb0cf); transition:background .6s; -webkit-tap-highlight-color:transparent; user-select:none; }
-    body.day-clear    { background:linear-gradient(180deg,#2f7fd6,#6fb0ea); }
-    body.night-clear  { background:linear-gradient(180deg,#1d2240,#3b3f63); }
-    body.day-partly   { background:linear-gradient(180deg,#5b9ad8,#a8c8e6); }
-    body.day-cloudy   { background:linear-gradient(180deg,#8aa2b7,#b6c6d3); }
-    body.night-cloudy { background:linear-gradient(180deg,#2b3244,#4c5466); }
-    body.overcast     { background:linear-gradient(180deg,#575d66,#8b9199); }
-    body.wet          { background:linear-gradient(180deg,#4a5666,#76828f); }
-    .mat { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+      background:#1c2a44; -webkit-tap-highlight-color:transparent; user-select:none; }
+    .mat, .flow { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    .flow { z-index:-2; }
     section { position:absolute; inset:0; padding:12px 14px; box-sizing:border-box; display:flex; flex-direction:column; }
     section:not(.on) { display:none; }
     .cap { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.72; white-space:nowrap; }
@@ -158,6 +152,7 @@
   <script src="weather-here.js"></script>
 </head>
 <body>
+  <canvas class="flow" aria-hidden="true"></canvas>
   <canvas class="mat" aria-hidden="true"></canvas>
 
   <section class="units" data-c="units">
@@ -214,7 +209,13 @@
     document.querySelector(`section[data-c="${C}"]`)?.classList.add("on");
     const $ = id => document.getElementById(id), r = Math.round, STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-    const skyOf = (c, day) => c <= 1 ? (day ? "day-clear" : "night-clear") : !day ? "night-cloudy" : c === 2 ? "day-partly" : c === 3 ? "day-cloudy" : c <= 48 ? "overcast" : "wet";
+    // Map-layer scales, shared by the layer legend and the colour under every card.
+    const SC = {
+      temp:{ lo:-10, hi:110, c:["#5b4bd8","#3d9be9","#57d1c9","#e6d85c","#f29b3c","#e0493a"] },
+      rain:{ lo:0, hi:100, c:["#a9c9e6","#7cc4ff","#2f6fe0","#6a3fd1"] },
+      wind:{ lo:0, hi:50, c:["#cfe8ff","#7fd3b5","#e9d36b","#e5873f","#c7413a"] },
+      uv:{ lo:0, hi:11, c:["#4caf50","#e8d84a","#f39a2e","#e2453a","#9b4fd0"] },
+      rh:{ lo:0, hi:100, c:["#e8d9a8","#9ccfb6","#4aa3c9","#2c5da8"] } };
 
     // Units are shared by every component through localStorage; the others follow a switch as it happens.
     const unit = () => localStorage.getItem("wx-unit") === "C" ? "C" : "F";
@@ -242,10 +243,49 @@
     const mat = document.querySelector(".mat");
     function surface() {
       if (!wx) return;
-      document.body.className = skyOf(wx.code, wx.day);
-      Material.paint(mat, { ...Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), seed:{ units:3, rain:5, list:7, search:9, refresh:11, layers:13 }[C], glaze:.5 });
+      Material.paint(mat, { ...Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), seed:{ units:3, rain:5, list:7, search:9, refresh:11, layers:13 }[C], glaze:.3 });
     }
     new ResizeObserver(surface).observe(document.body);
+
+    // The colour underneath flows: soft blobs drawn from the card's own reading on its scale, drifting and
+    // breathing along it; a new reading (or a drag, a layer, an open row) eases the whole mesh to new colours.
+    const flow = document.querySelector(".flow"), fl = flow.getContext("2d");
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+    const rgba = (c, a) => `rgba(${c.map(r).join(",")},${a})`;
+    const colorAt = (k, f) => { const s = SC[k].c, x = clamp(f) * (s.length - 1), i = Math.min(s.length - 2, Math.floor(x)); return mix(hex(s[i]), hex(s[i + 1]), x - i); };
+    // The scales are tuned for a legend; under a card they are pushed to full, glowing colour at a chosen lightness.
+    function glow(c, L) {
+      const [R, G, B] = c.map(x => x / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn;
+      const h = d === 0 ? 0 : mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+      const S = d === 0 ? 0 : Math.max(.78, d / (1 - Math.abs(mx + mn - 1))), q = (1 - Math.abs(2 * L - 1)) * S, X = q * (1 - Math.abs(h % 2 - 1)), m0 = L - q / 2;
+      return [[q, X, 0], [X, q, 0], [0, q, X], [0, X, q], [X, 0, q], [q, 0, X]][Math.floor(h) % 6].map(v => (v + m0) * 255);
+    }
+    const BLOBS = [[.25, .32, .8, 11, 0, 0, .46], [.9, .12, .6, 14, 2, -.3, .38], [.75, .98, .7, 12, 4, .3, .38], [.05, .92, .5, 17, 1, .14, .42]];   // x, y, radius, period (s), phase, step along the scale, lightness
+    const FLIP = { units:[0, 0], rain:[1, 0], list:[0, 1], search:[1, 0], refresh:[1, 1], layers:[0, 1] }[C];   // same reading, a different arrangement per card
+    let want = { k:"temp", f:.55 }, cols = null, running = false;
+    function tint(k, v) { const S = SC[k]; want = { k, f:clamp((v - S.lo) / (S.hi - S.lo)) }; if (!running) { running = true; requestAnimationFrame(flowDraw); } }
+    function flowDraw(now) {
+      const t = STILL ? 0 : now / 1000, { k, f } = want, cw = Math.ceil(flow.clientWidth / 4), ch = Math.ceil(flow.clientHeight / 4);
+      if (flow.width !== cw || flow.height !== ch) { flow.width = cw; flow.height = ch; }
+      const goal = [glow(colorAt(k, f), wx && !wx.day ? .12 : .2),
+        ...BLOBS.map(b => glow(colorAt(k, f + b[5] + Math.sin(t * Math.PI / b[3] + b[4]) * .08), b[6]))];
+      cols = goal.map((c, i) => cols && !STILL ? mix(cols[i], c, .05) : c);
+      const m = Math.max(cw, ch);
+      fl.fillStyle = rgba(cols[0], 1); fl.fillRect(0, 0, cw, ch);
+      BLOBS.forEach(([x, y, rad, p, ph], i) => {
+        x = FLIP[0] ? 1 - x : x; y = FLIP[1] ? 1 - y : y;
+        const cx = (x + Math.sin(t * 2 * Math.PI / p + ph) * .14) * cw, cy = (y + Math.cos(t * 2 * Math.PI / (p * 1.3) + ph) * .14) * ch;
+        const g = fl.createRadialGradient(cx, cy, 0, cx, cy, rad * m * (1 + Math.sin(t * 4 / p + ph) * .1));
+        g.addColorStop(0, rgba(cols[i + 1], .95)); g.addColorStop(.55, rgba(cols[i + 1], .45)); g.addColorStop(1, rgba(cols[i + 1], 0));
+        fl.globalCompositeOperation = i ? "screen" : "source-over"; fl.fillStyle = g; fl.fillRect(0, 0, cw, ch);   // overlaps brighten instead of going muddy
+      });
+      fl.globalCompositeOperation = "source-over";
+      const v = fl.createRadialGradient(cw / 2, ch * .45, m * .2, cw / 2, ch * .45, m * .8);   // keep white type legible on the bright colours
+      v.addColorStop(0, "rgba(6,10,24,.08)"); v.addColorStop(1, "rgba(6,10,24,.34)");
+      fl.fillStyle = v; fl.fillRect(0, 0, cw, ch);
+      if (STILL) running = false; else requestAnimationFrame(flowDraw);
+    }
+    tint("temp", 60);
 
     // ---- units: the knob carries the temperature; heat makes it drip, cold frosts it
     if (C === "units") {
@@ -253,7 +293,7 @@
       const show = () => {
         const c = unit() === "C"; track.setAttribute("aria-checked", c); track.setAttribute("aria-label", c ? "Showing Celsius; switch to Fahrenheit" : "Showing Fahrenheit; switch to Celsius");
         if (!wx) return;
-        $("kt").textContent = deg(wx.t); $("ksub").textContent = `Feels like ${deg(wx.feels)}`;
+        tint("temp", wx.t); $("kt").textContent = deg(wx.t); $("ksub").textContent = `Feels like ${deg(wx.feels)}`;
         const m = Material.fromWeather({ t:wx.t });
         knob.classList.toggle("hot", m.heat > .1); knob.style.setProperty("--reach", `${r(4 + m.heat * 22)}px`);
         knob.classList.toggle("cold", m.cold > .05); Material.rime(rime, m.cold, 4);
@@ -272,7 +312,7 @@
       const set = v => { v = clamp(Math.round(v / 10) * 10, 0, 100); if (v === level) return; slosh += (v - level) * .15; level = v;
         localStorage.setItem("wx-rain-alert", v); tube.setAttribute("aria-valuenow", v); tube.setAttribute("aria-valuetext", `${v} percent`); info(); };
       const info = () => {
-        $("rv").textContent = `${level}%`;
+        $("rv").textContent = `${level}%`; tint("rain", level);
         const armed = wx && wx.pp >= level && level > 0;
         $("rs").textContent = wx ? (armed ? `WILL ALERT · ${r(wx.pp)}%` : `12 H MAX ${r(wx.pp)}%`) : "12 H MAX —";
         tube.classList.toggle("armed", !!armed);
@@ -325,8 +365,11 @@
           ["rain", "Chance of rain", `${r(wx.pp)}%`, `Most likely in the next 12 hours. ${wx.mm > 0 ? `${wx.mm} mm in the last hour leaves ink stains.` : "Rain would leave ink stains and beads."}`, { wet:m.wet, bead:m.bead }, m.bead > .3 ? "beading" : "dry"],
           ["wind", "Wind", `${r(wx.ws)} mph`, `Gusts to ${r(wx.wg)} mph. Wind streaks the glass and, on the home screen, lifts the whole panel.`, { streaks:wx.ws }, wx.ws > 12 ? "gusting" : "a breath"] ];
       };
+      const tintRow = () => wx && ({ feels:() => tint("temp", wx.feels), rh:() => tint("rh", wx.rh), uv:() => tint("uv", Math.max(wx.uv, wx.uvMax)),
+        rain:() => tint("rain", wx.pp), wind:() => tint("wind", wx.ws) }[open] || (() => tint("temp", wx.t)))();
       const render = () => {
         if (!wx) return;
+        tintRow();
         $("rows").innerHTML = rowsOf().map(([k, name, v, more, , tag]) => `<li><button class="row" type="button" data-k="${k}" aria-expanded="${k === open}" aria-controls="m-${k}">${I[k]}<span>${name}</span><span class="v">${v}</span>${chev}</button>
           <div class="more" id="m-${k}" role="region" aria-label="${name}"><div><div class="in"><p>${more}</p><div class="swatch"><canvas aria-hidden="true"></canvas><span>${tag}</span></div></div></div></div></li>`).join("");
         const R = rowsOf();
@@ -339,7 +382,7 @@
           g.globalAlpha = 1; });
       };
       $("rows").addEventListener("click", e => { const b = e.target.closest(".row"); if (!b) return; const k = b.dataset.k;
-        open = open === k ? "" : k; document.querySelectorAll(".row").forEach(x => x.setAttribute("aria-expanded", x.dataset.k === open)); });
+        open = open === k ? "" : k; document.querySelectorAll(".row").forEach(x => x.setAttribute("aria-expanded", x.dataset.k === open)); tintRow(); });
       subs.push(render); render();
     }
 
@@ -377,17 +420,19 @@
       function paint() {
         $("found").innerHTML = items.map((x, i) => `<li role="option" id="o${i}" aria-selected="${i === picked}"><span>${x.name}</span><small>${[x.admin1, x.country].filter(Boolean).join(", ")}</small><b>${x.t != null ? deg(x.t) : ""}</b></li>`).join("");
         q.setAttribute("aria-activedescendant", picked >= 0 ? `o${picked}` : "");
+        tintCity();
       }
+      const tintCity = () => { const x = items[picked] ?? items[0], t = x?.t ?? wx?.t; if (t != null) tint("temp", t); };
       $("found").addEventListener("click", e => { const li = e.target.closest("li"); if (!li) return; picked = +li.id.slice(1); paint(); });
       q.addEventListener("keydown", e => { const k = { ArrowDown:1, ArrowUp:-1 }[e.key]; if (k && items.length) { e.preventDefault(); picked = (picked + k + items.length) % items.length; paint(); } });
       new ResizeObserver(drawFog).observe(fog);
-      subs.push(() => items.length && paint());
+      subs.push(() => items.length ? paint() : tintCity());
     }
 
     // ---- refresh: press and the drop gives; let go and it splashes and fetches again
     if (C === "refresh") {
       const drop = $("drop"), rings = drop.querySelectorAll("i");
-      const tell = () => { $("when").innerHTML = wx ? `<b>${deg(wx.t)}</b>Updated ${stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" })}` : "<b>--°</b>Offline"; };
+      const tell = () => { if (wx) tint("temp", wx.t); $("when").innerHTML = wx ? `<b>${deg(wx.t)}</b>Updated ${stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" })}` : "<b>--°</b>Offline"; };
       drop.addEventListener("pointerdown", () => drop.classList.add("press"));
       ["pointerleave", "pointercancel"].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove("press")));
       drop.addEventListener("click", () => {
@@ -402,11 +447,8 @@
     // ---- layers: pick a map layer; the legend shows where the reading here sits on that layer's scale
     if (C === "layers") {
       const L = [
-        ["temp", "Temp", "linear-gradient(0deg,#5b4bd8,#3d9be9,#57d1c9,#e6d85c,#f29b3c,#e0493a)", -10, 110, () => wx.t, v => deg(v)],
-        ["rain", "Rain", "linear-gradient(0deg,rgba(255,255,255,.15),#7cc4ff,#2f6fe0,#6a3fd1)", 0, 100, () => wx.pp, v => `${r(v)}%`],
-        ["wind", "Wind", "linear-gradient(0deg,#cfe8ff,#7fd3b5,#e9d36b,#e5873f,#c7413a)", 0, 50, () => wx.ws, v => `${r(v)} mph`],
-        ["uv", "UV", "linear-gradient(0deg,#4caf50,#e8d84a,#f39a2e,#e2453a,#9b4fd0)", 0, 11, () => wx.uv, v => `${r(v)}`],
-        ["rh", "Humidity", "linear-gradient(0deg,#e8d9a8,#9ccfb6,#4aa3c9,#2c5da8)", 0, 100, () => wx.rh, v => `${r(v)}%`] ];
+        ["temp", "Temp", () => wx.t, v => deg(v)], ["rain", "Rain", () => wx.pp, v => `${r(v)}%`], ["wind", "Wind", () => wx.ws, v => `${r(v)} mph`],
+        ["uv", "UV", () => wx.uv, v => `${r(v)}`], ["rh", "Humidity", () => wx.rh, v => `${r(v)}%`] ].map(([k, name, get, fmt]) => [k, name, `linear-gradient(0deg,${SC[k].c.join(",")})`, SC[k].lo, SC[k].hi, get, fmt]);
       let sel = Math.max(0, L.findIndex(x => x[0] === localStorage.getItem("wx-layer"))), hi = sel;
       const pick = $("pick"), menu = $("menu");
       const legend = () => {
@@ -414,7 +456,7 @@
         $("pname").textContent = name; $("lbar").style.background = grad;
         $("lhi").textContent = fmt(hiV); $("llo").textContent = fmt(lo);
         if (!wx) return;
-        const v = get(), y = 100 * (1 - clamp((v - lo) / (hiV - lo)));
+        const v = get(), y = 100 * (1 - clamp((v - lo) / (hiV - lo))); tint(L[sel][0], v);
         $("lpin").style.top = `${y}%`; $("lnow").textContent = fmt(v); $("lnow").style.top = `${y}%`;
       };
       const list = () => { menu.innerHTML = L.map(([k, name, grad], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><i class="sw" style="background:${grad}"></i>${name}<i class="dot"></i></li>`).join(""); };
