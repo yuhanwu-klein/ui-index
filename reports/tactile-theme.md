@@ -158,3 +158,51 @@ The character and landmark image files (`weather-*.webp/png`, `landmark-*.webp`)
 - At 375 px there is no horizontal overflow, and city cards fit.
 - City cards are legible at 16°F under frost.
 - Nothing was checked on a real device.
+
+## Abstract art on discs, Apple Weather's own tones
+
+The user gave four references: Capsule's circle crops, the 485-X calculator, a record-sleeve player and an audio editor. They asked for the style and colour to be unified around them, with real images generated in Figma where wanted.
+
+- **First pass (not shipped).** A light "paper and ink" system: off-white surfaces, black type and controls, pale tint blocks, a lime signal and photographic condition discs.
+- **User feedback on that pass:**
+  - the photographs were "too normal"; the user wanted them more abstract, stream-of-consciousness and artistic;
+  - every other panel should go back to Apple's original tones;
+  - the corroded wear looked dated.
+- **This version.** What the references taught is kept: images cropped to circles that turn like records. Everything else returns to Apple Weather.
+
+### Rules (weather-look.js; tokens and primitives in weather-look.css)
+
+1. **Apple Weather's own tones.**
+   - Every surface sits on the sky of its weather (`flow` / `sky`): blue on a clear day, grey-blue under cloud, slate in rain, navy at night. The sky drifts slowly.
+   - On the home screen the sky follows the hour under the lens.
+   - Type is white. Panels are blue-tinted glass (`.glass`).
+   - Controls are white: the °F/°C knob, the refresh drop, the value tags and the chosen radio.
+2. **Colour beyond the sky comes only from a reading.** It appears in the legend, the 10-day bars and the lens, as in Apple Weather.
+3. **Art, always on a disc.** Each of nine abstract paintings (`photo-*.jpg`) shows one condition as a turning disc, in the home header and on each city card:
+   - sunny: molten orange on cobalt;
+   - clear night: indigo with silver flecks and a violet crescent;
+   - partly cloudy: gesso clouds and crayon;
+   - cloudy: lilac and slate washes;
+   - fog: milky haze;
+   - drizzle: stippled teal;
+   - rain: ultramarine runs;
+   - snow: marbled impasto dots;
+   - thunder: violet torn by acid yellow.
+
+   Small sizes keep the flat glyphs.
+4. **No wear on the panels.** The lichen, stains, bleaching and beads painted by `weather-material.js` are gone from every surface. The "Today" list now explains each reading plainly instead of showing material swatches. These tactile behaviours stay:
+   - the lens melts and frosts;
+   - the knob drips and rimes;
+   - the tube sloshes;
+   - the search field fogs and wipes;
+   - the drop splashes.
+
+**Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (nodes 7:2–7:10). They are downscaled to 400 px JPEG, 19–108 KB each. They are generated art, not photographs.
+
+**Checked**
+- The board was checked at 1440 px.
+- At 375 px there is no horizontal overflow, and the city names clear their discs and temperatures.
+- Scrubbing the home dial into the night turns the sky navy and the disc to the night painting.
+- The layer menu marks the chosen row, and the "Today" rows expand with the new text.
+- No console errors on the home screen or the components.
+- Nothing was checked on a real device, and motion was only checked in single frames.

@@ -1,0 +1,24 @@
+/* 触感 Tactile · tokens and primitives shared by every Weather surface. The rules are in weather-look.js. */
+:root {
+  --sky:#3d78c0;                                       /* until the weather is known */
+  --glass:rgba(12,32,68,.2); --glass-edge:rgba(255,255,255,.14);   /* Apple Weather's tinted panels */
+  --fg:#fff; --fg-2:rgba(255,255,255,.62); --fg-3:rgba(255,255,255,.3); --line:rgba(255,255,255,.2);
+  --spring:cubic-bezier(.3,1.6,.45,1);
+  --sans:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+/* a panel: blue-tinted glass over the sky */
+.glass { background:var(--glass); box-shadow:inset 0 0 0 .5px var(--glass-edge); backdrop-filter:blur(24px) saturate(1.2); -webkit-backdrop-filter:blur(24px) saturate(1.2); }
+/* small uppercase label, as on Apple Weather's panels */
+.micro { font-size:11px; font-weight:500; letter-spacing:.03em; text-transform:uppercase; color:var(--fg-2); }
+/* a painting cropped to a disc, turning like a record */
+.disc { display:block; border-radius:50%; background:var(--glass) center / cover no-repeat; }
+.disc.spin { animation:disc-turn 48s linear infinite; }
+@keyframes disc-turn { to { transform:rotate(360deg); } }
+/* the value tag over a scrubber */
+.tip { display:inline-block; padding:2px 7px; border-radius:7px; background:#fff; color:#10233f; font-variant-numeric:tabular-nums; }
+/* radio: an empty ring; chosen, a filled white dot */
+.radio { flex:none; width:16px; height:16px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--fg-3); display:grid; place-items:center; }
+.radio.on { box-shadow:inset 0 0 0 1.5px #fff; }
+.radio.on::after { content:""; width:8px; height:8px; border-radius:50%; background:#fff; }
+@media (prefers-reduced-motion: reduce) { .disc.spin { animation:none; } }

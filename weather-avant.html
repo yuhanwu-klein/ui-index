@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Weather · Avant</title>
+  <link rel="stylesheet" href="weather-look.css">
   <style>
+    /* 触感 Tactile in Apple Weather's tones (weather-look.js / .css): the hour's sky drifting behind everything,
+       white type, blue-tinted glass panels, the condition as an abstract painting on a turning disc. */
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
-    body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
-    .screen { position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:#fff; background:#1c2a44; }
-    /* The surface is the colour of the hour's temperature, flowing (weather-look.js); scrub the dial and it follows. */
-    .bg { position:absolute; inset:0; width:100%; height:100%; }
+    body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+    .screen { position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:var(--fg); background:var(--sky); }
 
     /* Status bar + Dynamic Island */
     .framed .island { display:none; } /* the device frame brings its own Dynamic Island */
@@ -18,123 +19,117 @@
     .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; letter-spacing:-.01em; z-index:4; }
     .status .icons { display:flex; align-items:center; gap:6px; }
 
-    .scroll { position:absolute; inset:0; padding:94px 16px 110px; overflow-y:auto; scrollbar-width:none; }
+    .scroll { position:absolute; inset:0; padding:0 16px 110px; overflow-y:auto; scrollbar-width:none; }
     .scroll::-webkit-scrollbar { display:none; }
 
-    /* Header */
-    .head { text-align:center; text-shadow:0 1px 6px rgba(0,10,30,.22); }
-    .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
-    /* where the place came from, as Apple's "MY LOCATION" line; tap to ask for the precise location */
-    .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 2px; padding:2px 8px; border:0; border-radius:10px; background:none; color:inherit; font:inherit;
-      font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.85; cursor:pointer; text-shadow:inherit; }
+    /* The sky of the hour under the lens, behind the whole screen; scrub the dial and it follows. */
+    .screen > .bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .head { position:relative; padding:84px 0 8px; text-align:center; text-shadow:0 1px 8px rgba(0,20,50,.18); }
+    .head .place { margin:0; font-size:34px; font-weight:400; letter-spacing:.005em; line-height:1.15; }
+    /* where the place came from; tap to ask for the precise location */
+    .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 4px; padding:2px 8px; border:0; border-radius:10px; background:none; font:inherit; font-size:10px; cursor:pointer; }
     .head .mine:disabled { cursor:default; }
-    .head .mine:focus-visible { outline:2px solid rgba(255,255,255,.7); }
-    .head .offline { display:block; font-size:12px; font-weight:600; letter-spacing:.02em; opacity:.7; }
-    .head .temp { margin:0; padding-left:26px; font-size:100px; font-weight:200; line-height:1.02; letter-spacing:-.02em; }
+    .head .mine:focus-visible { outline:1.5px solid var(--fg); }
+    .head .offline { display:block; margin-top:2px; font-size:10px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; color:var(--fg-2); }
+    .head .disc { width:132px; height:132px; margin:14px auto 6px; box-shadow:0 10px 30px rgba(0,16,40,.3); }
+    .head .temp { margin:0; padding-left:22px; font-size:88px; font-weight:200; line-height:1.02; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
     .head .temp em { font-style:normal; }
-    .head .cond,.head .hl { margin:0; font-size:20px; font-weight:500; line-height:1.3; }
-    .head .cond { opacity:.92; }
-    .head .hl { display:flex; align-items:center; justify-content:center; gap:8px; min-height:26px; }
-    .back { border:0; border-radius:99px; padding:2px 10px; background:rgba(255,255,255,.22); color:#fff; font:600 13px/1.4 inherit; font-family:inherit; cursor:pointer; text-shadow:none; }
+    .head .cond,.head .hl { margin:0; font-size:17px; font-weight:400; line-height:1.35; }
+    .head .hl { display:flex; align-items:center; justify-content:center; gap:8px; min-height:26px; color:var(--fg-2); }
+    .back { border:0; border-radius:99px; padding:3px 12px; background:rgba(255,255,255,.22); color:#fff; font:500 12px/1.4 var(--sans); cursor:pointer; }
 
-    /* Cards */
-    .card { position:relative; isolation:isolate; overflow:hidden; margin-top:16px; border-radius:16px; background:rgba(8,12,28,.18); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-    /* 触感 Tactile: the weather has been at the glass (weather-material.js). Damp leaves lichen, rain leaves ink and beads
-       of condensation, sun leaves it faded, cold grows rime from the rim. Stains show at half strength, beads and frost in full. */
-    .card > .mat { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    /* Cards: Apple Weather's blue-tinted glass panels (.glass). */
+    .card { position:relative; overflow:hidden; margin-top:12px; border-radius:18px; }
     .card + .card { margin-top:10px; }
-    .summary { margin:0; padding:11px 16px 10px; font-size:15px; line-height:1.33; }
-    .rule { height:.5px; margin:0 16px; background:rgba(255,255,255,.3); }
+    .summary { margin:0; padding:2px 16px 12px; font-size:15px; line-height:1.38; }
+    .rule { height:.5px; margin:0 16px; background:var(--line); }
     /* Hour dial: every forecast hour at true scale, one hour = 52px. The hour under the lens drives the header. */
     .hourly { position:relative; padding:4px 0 34px; }
     .dial { position:relative; z-index:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; outline:none; padding-bottom:40px; }   /* room for the hours to fall away */
     .dial::-webkit-scrollbar { display:none; }
     .dial.drag { scroll-snap-type:none; cursor:grabbing; }
-    .dial:focus-visible + .lens, .dial:focus-visible ~ .lens { outline:2px solid rgba(255,255,255,.7); }
+    .dial:focus-visible + .lens, .dial:focus-visible ~ .lens { outline:1.5px solid var(--fg); }
     .dial .pad { flex:0 0 calc(50% - 26px); }
     .lens { position:absolute; left:50%; top:6px; bottom:71px; width:52px; margin-left:-26px; border-radius:14px; pointer-events:none;
       transform-origin:50% 0; transition:transform .5s cubic-bezier(.3,1.8,.4,1); }   /* springs back after a fast turn: the lens is jelly */
     /* The lens is drawn, not boxed, so heat can melt it: its lower edge sags and drips (heat of the hour under it). */
     .lens .melt { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
     .lens .melt path, .lens .melt .drop { fill:var(--lens, rgba(255,255,255,.14)); transition:fill .3s; }
-    .lens .melt .gloss { fill:rgba(255,255,255,.55); }
+    .lens .melt .gloss { fill:rgba(255,255,255,.5); }
     .lens .rime { position:absolute; inset:0; width:100%; height:100%; border-radius:14px; }
-    .hour { flex:0 0 52px; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; gap:11px; padding:8px 0 0; border:0; background:none; color:inherit; font:inherit; font-size:15px; font-weight:500; cursor:pointer; transform-origin:50% 0; -webkit-tap-highlight-color:transparent; }
-    .hour.past { opacity:.5; }
+    .hour { flex:0 0 52px; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; gap:11px; padding:8px 0 0; border:0; background:none; color:inherit; font:inherit; font-size:15px; cursor:pointer; transform-origin:50% 0; -webkit-tap-highlight-color:transparent; }
+    .hour.past { opacity:.45; }
+    /* the hour under the lens wears the white tag */
+    .hour[aria-pressed="true"] .t { padding:1px 6px; border-radius:6px; background:#fff; color:#10233f; }
     /* sundial ruler: one strip under the dial; ticks swell under the lens and shrink toward the edges */
     .ruler { position:absolute; left:0; right:0; bottom:4px; width:100%; height:28px; pointer-events:none; }
-    .hour .t { font-size:14px; font-weight:600; }
-    .hour .v { font-size:20px; font-weight:500; padding-left:5px; font-variant-numeric:tabular-nums; }
-    /* Instrument details: a white index, specs set in mono, scales on every bar. */
-    :root { --index:#fff; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
-    .index { position:absolute; left:50%; bottom:4px; width:2px; height:27px; margin-left:-1px; border-radius:1px; background:var(--index); z-index:2; pointer-events:none; }
-    .label .spec { margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.04em; color:rgba(255,255,255,.45); }
-
-    .label { display:flex; align-items:center; gap:6px; padding:11px 16px 9px; color:rgba(255,255,255,.65); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+    .hour .t { font-size:12px; font-weight:500; letter-spacing:.02em; }
+    .hour .v { font-size:20px; font-weight:400; padding-left:5px; font-variant-numeric:tabular-nums; }
+    .index { position:absolute; left:50%; bottom:4px; width:1.5px; height:27px; margin-left:-.75px; background:var(--fg); z-index:2; pointer-events:none; }
+    .label { display:flex; align-items:center; gap:6px; padding:12px 16px 8px; }
+    .label .spec { margin-left:auto; }
     .days { margin:0 16px; }
     .wind { display:grid; grid-template-columns:1fr 108px; align-items:center; gap:14px; padding:0 16px 12px; }
     .wind dl { margin:0; font-size:15px; }
-    .wind .row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:.5px solid rgba(255,255,255,.3); }
-    .wind dt { color:rgba(255,255,255,.62); }
-    .wind dd { margin:0; font-weight:500; font-variant-numeric:tabular-nums; }
-    .wind .wname { margin:7px 0 0; font-size:13px; color:rgba(255,255,255,.62); }
+    .wind .row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:.5px solid var(--line); }
+    .wind dt { color:var(--fg-2); }
+    .wind dd { margin:0; font-variant-numeric:tabular-nums; }
+    .wind .wname { margin:7px 0 0; font-size:13px; color:var(--fg-2); }
     /* Air streaks cross the wind card in the wind's own direction. */
-    #windcard { position:relative; overflow:hidden; }
     #windcard .air { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .vane { display:block; width:108px; height:108px; }
     .day { width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
     .day:disabled { cursor:default; }
-    .day:focus-visible { outline:2px solid rgba(255,255,255,.7); outline-offset:-2px; border-radius:8px; }
-    .day { display:grid; grid-template-columns:64px 30px 44px 1fr 44px; align-items:center; height:52px; border-top:.5px solid rgba(255,255,255,.3); font-size:20px; font-weight:500; }
-    .day .lo { color:rgba(255,255,255,.62); text-align:right; padding-right:8px; }
+    .day:focus-visible { outline:1.5px solid var(--fg); outline-offset:-2px; border-radius:8px; }
+    .day { display:grid; grid-template-columns:64px 30px 44px 1fr 44px; align-items:center; height:50px; border-top:.5px solid var(--line); font-size:18px; }
+    .day .lo { color:var(--fg-2); text-align:right; padding-right:8px; }
     .day .lo, .day .hi { font-variant-numeric:tabular-nums; }
-    .range .tk { position:absolute; top:-3px; width:1px; height:10px; margin-left:-.5px; background:rgba(255,255,255,.2); }
+    .range .tk { position:absolute; top:-3px; width:1px; height:10px; margin-left:-.5px; background:var(--line); }
     .day .hi { text-align:right; }
-    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,0,0,.22); }
-    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,#94d9a3,#e7d84f,#f3a33a); }
-    .range .now { position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,0,0,.3); }
+    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,16,40,.22); }
+    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; }
+    .range .now { position:absolute; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,16,40,.45); }
     /* Bottom toolbar */
-    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(8,12,28,.3); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:.5px solid rgba(255,255,255,.22); }
+    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(12,32,68,.22); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-top:.5px solid var(--glass-edge); }
     .dots { display:flex; align-items:center; gap:8px; margin-top:7px; }
-    .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.45); }
-    /* Film grain over the sky. */
-    .grain { position:absolute; inset:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .dots i { width:7px; height:7px; border-radius:50%; background:var(--fg-3); }
     .dots i.drop { width:7px; height:7px; border-radius:50% 0 50% 50%; transform:rotate(-45deg); }
-    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:#fff; }
+    .home-bar { position:absolute; bottom:8px; left:50%; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:var(--fg); }
   </style>
 </head>
 <body>
   <div class="screen" role="region" aria-label="Weather app home screen">
-    <canvas class="bg" id="bg" aria-hidden="true"></canvas>
     <div class="island"></div>
     <div class="status">
       <span>9:41</span>
       <span class="icons" aria-hidden="true">
-        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
-        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.85 5.7 2.25l1.1-1.15A9.7 9.7 0 0 0 8 1 9.7 9.7 0 0 0 1.2 3.7l1.1 1.15A8.1 8.1 0 0 1 8 2.6Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.15A6.5 6.5 0 0 0 8 4.2a6.5 6.5 0 0 0-4.5 1.75L4.6 7.1A4.9 4.9 0 0 1 8 5.8Zm0 3.2c.5 0 .9.2 1.2.45L8 10.8 6.8 9.45C7.1 9.2 7.5 9 8 9Z" fill="#fff"/></svg>
-        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="#fff" fill-opacity=".45"/></svg>
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.85 5.7 2.25l1.1-1.15A9.7 9.7 0 0 0 8 1 9.7 9.7 0 0 0 1.2 3.7l1.1 1.15A8.1 8.1 0 0 1 8 2.6Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.15A6.5 6.5 0 0 0 8 4.2a6.5 6.5 0 0 0-4.5 1.75L4.6 7.1A4.9 4.9 0 0 1 8 5.8Zm0 3.2c.5 0 .9.2 1.2.45L8 10.8 6.8 9.45C7.1 9.2 7.5 9 8 9Z" fill="currentColor"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2" fill="currentColor"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" fill-opacity=".45"/></svg>
       </span>
     </div>
 
+    <canvas class="bg" id="bg" aria-hidden="true"></canvas>
     <div class="scroll">
       <header class="head">
-        <button class="mine" id="mine" type="button">Locating…</button>
+        <button class="mine micro" id="mine" type="button">Locating…</button>
         <p class="place" id="place">Cupertino</p>
+        <span class="disc spin" id="disc" role="img" aria-label=""></span>
         <p class="temp"><em id="tv">72°</em></p>
         <p class="cond" id="cond">Mostly Sunny</p>
         <p class="hl" id="hl">H:78°&nbsp;&nbsp;L:56°</p>
       </header>
 
-      <section class="card">
-        <div class="label"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="4.5" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9.5" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="5" r="1" fill="currentColor"/></svg>Surface<span class="spec" id="surf">RH — · UV — · RAIN —</span></div>
+      <section class="card glass">
+        <div class="label micro"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="4.5" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9.5" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="5" r="1" fill="currentColor"/></svg>Surface<span class="spec micro" id="surf">RH — · UV — · RAIN —</span></div>
         <p class="summary" id="summary">Sunny all day. Wind gusts up to 9 mph, enough to lift a linen collar.</p>
         <div class="rule"></div>
         <div class="hourly"><div class="dial" id="dial" tabindex="0" aria-label="Hourly forecast. Drag, scroll or use the arrow keys to move through time."></div><div class="lens" id="lens"><svg class="melt" aria-hidden="true"><path/><g class="drops"></g></svg><canvas class="rime" aria-hidden="true"></canvas></div><svg class="ruler" id="ruler" aria-hidden="true"></svg><div class="index"></div></div>
       </section>
 
-      <section class="card" id="windcard">
+      <section class="card glass" id="windcard">
         <canvas class="air" id="air" aria-hidden="true"></canvas>
-        <div class="label"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M1 4.5h8.2a2 2 0 1 0-2-2M1 8h11a2 2 0 1 1-2 2M1 11.2h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Wind<span class="spec">AT 10 M · MPH</span></div>
+        <div class="label micro"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M1 4.5h8.2a2 2 0 1 0-2-2M1 8h11a2 2 0 1 1-2 2M1 11.2h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Wind<span class="spec micro">AT 10 M · MPH</span></div>
         <div class="wind">
           <div>
             <dl>
@@ -148,18 +143,17 @@
         </div>
       </section>
 
-      <section class="card">
-        <div class="label"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast<span class="spec">AT 2 M · °F</span></div>
+      <section class="card glass">
+        <div class="label micro"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast<span class="spec micro">AT 2 M · °F</span></div>
         <div class="days" id="days"></div>
       </section>
     </div>
 
     <nav class="toolbar" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 6.5 9 4l8 2.5L23 4v15.5L17 22l-8-2.5L3 22Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v15.5M17 6.5V22" stroke="#fff" stroke-width="1.6"/></svg>
-      <span class="dots"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9.5.5 5.6 9.5 4.6 5.4.5 4.4Z" fill="#fff"/></svg><i class="drop"></i></span>
-      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 7h13M9 13h13M9 19h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.4" fill="#fff"/><circle cx="4.5" cy="13" r="1.4" fill="#fff"/><circle cx="4.5" cy="19" r="1.4" fill="#fff"/></svg>
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 6.5 9 4l8 2.5L23 4v15.5L17 22l-8-2.5L3 22Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v15.5M17 6.5V22" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="dots"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9.5.5 5.6 9.5 4.6 5.4.5 4.4Z" fill="currentColor"/></svg><i class="drop"></i></span>
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 7h13M9 13h13M9 19h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.4" fill="currentColor"/><circle cx="4.5" cy="13" r="1.4" fill="currentColor"/><circle cx="4.5" cy="19" r="1.4" fill="currentColor"/></svg>
     </nav>
-    <div class="grain"></div>
     <div class="home-bar"></div>
 
     <svg width="0" height="0" style="position:absolute">
@@ -200,10 +194,10 @@
     $("vane").innerHTML = (() => { let s = "";
       for (let a = 0; a < 360; a += 5) { const big = a % 90 === 0, mid = a % 30 === 0, rad = (a - 90) * Math.PI / 180, r1 = big ? 42 : mid ? 45 : 47;
         if (big) continue;   // the letters sit where the cardinal ticks would be
-        s += `<line class="rt" data-a="${a}" x1="${(54 + r1 * Math.cos(rad)).toFixed(1)}" y1="${(54 + r1 * Math.sin(rad)).toFixed(1)}" x2="${(54 + 51 * Math.cos(rad)).toFixed(1)}" y2="${(54 + 51 * Math.sin(rad)).toFixed(1)}" stroke="#fff" stroke-opacity="${mid ? .7 : .3}" stroke-width="${mid ? 1.2 : .8}"/>`; }
-      s += [["N",54,13],["E",96,58],["S",54,101],["W",12,58]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" fill-opacity=".75">${l}</text>`).join("");
-      s += `<g id="needle"><path d="M54 16 49.5 25h9Z" fill="#fff"/><path d="M54 24v62" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="54" cy="89" r="3" fill="none" stroke="#fff" stroke-width="2"/></g>`;
-      s += `<g id="hub"><circle cx="54" cy="54" r="19" fill="#fff" fill-opacity=".16"/><text id="vs" x="54" y="55" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text><text x="54" y="66" text-anchor="middle" font-size="9" font-weight="600" fill="#fff" fill-opacity=".7">mph</text></g>`;
+        s += `<line class="rt" data-a="${a}" x1="${(54 + r1 * Math.cos(rad)).toFixed(1)}" y1="${(54 + r1 * Math.sin(rad)).toFixed(1)}" x2="${(54 + 51 * Math.cos(rad)).toFixed(1)}" y2="${(54 + 51 * Math.sin(rad)).toFixed(1)}" stroke="currentColor" stroke-opacity="${mid ? .7 : .3}" stroke-width="${mid ? 1.2 : .8}"/>`; }
+      s += [["N",54,13],["E",96,58],["S",54,101],["W",12,58]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" fill-opacity=".75">${l}</text>`).join("");
+      s += `<g id="needle"><path d="M54 16 49.5 25h9Z" fill="currentColor"/><path d="M54 24v62" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="54" cy="89" r="3" fill="none" stroke="currentColor" stroke-width="2"/></g>`;
+      s += `<g id="hub"><circle cx="54" cy="54" r="19" fill="currentColor" fill-opacity=".06"/><text id="vs" x="54" y="55" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor">9</text><text x="54" y="66" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" fill-opacity=".7">mph</text></g>`;
       return s; })();
     // The needle is a damped spring that never quite settles. Its flutter gets faster and wider with the wind,
     // and gusts arrive as beats: a kick to the needle, a pulse of the hub, and a flash that runs round the ring
@@ -242,7 +236,7 @@
         if (q.life >= 1) { streaks.splice(i, 1); continue; }
         const along = (q.life - .5) * span, across = (q.u - .5) * (Math.abs(dy) * Wc + Math.abs(dx) * Hc + 40), wob = Math.sin(q.life * 9 + q.w * 6) * 3;
         const cx = Wc / 2 + dx * along - dy * (across + wob), cy = Hc / 2 + dy * along + dx * (across + wob), L = (q.fast ? 34 : 14) + ws * 1.4;
-        ax.strokeStyle = `rgba(255,255,255,${((q.fast ? .32 : .16) * Math.sin(Math.PI * q.life)).toFixed(3)})`; ax.lineWidth = q.fast ? 1.4 : 1;
+        ax.strokeStyle = `rgba(255,255,255,${((q.fast ? .45 : .2) * Math.sin(Math.PI * q.life)).toFixed(3)})`; ax.lineWidth = q.fast ? 1.4 : 1;
         ax.beginPath(); ax.moveTo(cx - dx * L, cy - dy * L); ax.lineTo(cx, cy); ax.stroke(); }
       for (const [l, a, o] of RING) l.setAttribute("stroke-opacity", (o + (1 - o) * Math.sqrt(p) * Math.max(0, Math.cos((a - front) * Math.PI / 180)) ** 4).toFixed(2));
       requestAnimationFrame(spin);
@@ -260,8 +254,9 @@
     function preview(i) {
       if (i === picked) return; picked = i;
       const h = data.hours[i], t = r(h.t), w = when(i);
-      roll(t); flow.tint("temp", h.t, !h.day);
+      roll(t); flow.sky(h.c, h.day);
       $("cond").textContent = text(h.c, h.day);
+      const ph = Look.photo(h.c, h.day); if ($("disc").dataset.src !== ph) { $("disc").dataset.src = ph; $("disc").style.backgroundImage = `url(${ph})`; $("disc").setAttribute("aria-label", `Painting: ${text(h.c, h.day)}`); }
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
       const ht = Material.fromWeather({ t:h.t }).heat;
       $("lens").style.setProperty("--lens", w || ht > .1 ? Look.color("temp", t, ((64 + ht * 80) / 255).toFixed(2)) : "");
@@ -269,16 +264,7 @@
       dial.children[i + 1].setAttribute("aria-pressed", "true");
       wind(h); surface(h); lensState(h);
     }
-    // The cards' material follows the hour under the lens: scrub into the rain and the mould comes up.
-    const MATS = [...document.querySelectorAll(".card")].map((c, n) => { const m = document.createElement("canvas"); m.className = "mat"; m.setAttribute("aria-hidden", "true"); c.prepend(m); return [m, n + 1]; });
-    let surfKey = "", surfRAF = 0;
-    function surface(h) {
-      const st = Material.fromWeather({ rh:h.rh ?? 60, pp:h.pp ?? 0, mm:h.mm ?? 0, uv:h.uv ?? 0, code:h.c, t:h.t });
-      $("surf").textContent = `RH ${r(h.rh ?? 60)}% · UV ${(h.uv ?? 0).toFixed(0)} · RAIN ${r(h.pp ?? 0)}%`;
-      const key = [st.damp, st.wet, st.sun, st.cold, st.bead].map(v => v.toFixed(2)).join();
-      if (key === surfKey) return; surfKey = key;
-      cancelAnimationFrame(surfRAF); surfRAF = requestAnimationFrame(() => MATS.forEach(([m, seed]) => Material.paint(m, { ...st, seed, glaze:Look.GLAZE })));
-    }
+    function surface(h) { $("surf").textContent = `RH ${r(h.rh ?? 60)}% · UV ${(h.uv ?? 0).toFixed(0)} · RAIN ${r(h.pp ?? 0)}%`; }
     // The lens answers the hour's temperature. Hot: its lower edge sags and drips, a drop falls now and then.
     // Cold: rime grows on it and its rim turns icy. Turned fast, it squashes and springs back.
     const lens = $("lens"), meltPath = lens.querySelector("path"), drops = lens.querySelector(".drops"), rimeC = lens.querySelector(".rime");
@@ -325,8 +311,8 @@
         const x = c + q / 4 * W - s; if (x < -2 || x > Wd + 2) continue;
         const env = Math.exp(-(((x - c) / sig) ** 2)), hr = q % 4 === 0, h = hr ? data.hours[q / 4] : null, H = h ? +h.time.slice(11, 13) : -1, mid = H === 0 && q / 4 !== data.nowIdx;
         const len = mid ? 26 : hr ? (H % 6 ? 6 : 9) + 15 * env : 3 + 9 * env, op = mid ? .85 : hr ? .4 + .55 * env : .18 + .5 * env;
-        out += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${len.toFixed(1)}" stroke="#fff" stroke-opacity="${op.toFixed(2)}" stroke-width="${mid || (hr && env > .5) ? 1.4 : 1}"/>`;
-        if (mid) out += `<text x="${(x + 4).toFixed(1)}" y="20" font-size="10" font-weight="600" letter-spacing=".5" fill="#fff" fill-opacity=".75">${new Date(h.time.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { weekday:"short" }).toUpperCase()}</text>`;
+        out += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${len.toFixed(1)}" stroke="currentColor" stroke-opacity="${op.toFixed(2)}" stroke-width="${mid || (hr && env > .5) ? 1.4 : 1}"/>`;
+        if (mid) out += `<text x="${(x + 4).toFixed(1)}" y="20" font-size="10" font-weight="600" letter-spacing=".5" fill="currentColor" fill-opacity=".75">${new Date(h.time.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { weekday:"short" }).toUpperCase()}</text>`;
       }
       $("ruler").innerHTML = out;
     }
