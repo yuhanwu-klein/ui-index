@@ -1,0 +1,65 @@
+# 触感 Tactile: a weather-worn theme for the Weather redesign
+
+Researched 10 Dec 2026 on Are.na (search API and channel contents, read directly unless tagged). This applies to `weather-avant.html` (home, slot 04), `weather-cities.html` (city list, slot 01) and `weather-material.js`.
+
+**Conclusion.** The Are.na collections that deal with "tactile" UI agree on one thing: a surface feels touchable when it behaves like a material. It responds to force, it holds traces of what happened to it, and it changes with conditions instead of staying a fixed picture. The Tactile theme keeps the existing Apple Weather glass layout and lets the live weather act on that glass: it stains, beads, frosts and melts. The hour lens also behaves like something soft under the finger.
+
+## Cases
+
+| Case (Are.na) | What the source shows | Link |
+| --- | --- | --- |
+| "✒ Tactile UI" channel / *Solid Glass* by @ortega_ailine | Solid blocks from far away. Up close they show fine highlights, thin borders and soft shadows. Glass you can still read on. | are.na/block/52875884 |
+| "Tactile design" (kosta.fyi) | "Tactile, layered, quiet product UI" | are.na/block/52728166 |
+| @_yihui, `.card:active` | On press, a card scales and blurs slightly. Pressing is a physical event. | are.na/block/30497353 |
+| "– tactile ui" channel | Teenage Engineering TX-6, Braun, Sony, the iPod and Nizo cameras: hardware whose controls give under the hand. | are.na/channel/tactile-ui-hbobtyn5zbo |
+| "Bring back the bezels" | "Towards a skeuomorphism of the soul": an argument for material cues in software. | are.na/block/34361013 |
+| Rozi Zhu, *Ferrofluid Type* / *Ferrofluid Motion* | Letterforms made of liquid that respond to a magnetic field. Form follows a force. | are.na/block/23944700 |
+| Taisuke Koyama, *Melting Rainbows* | Photographs of colour that melts and bleeds. | are.na/channel/taisuke-koyama-melting-rainbows |
+| Yehwan Song, *The way we touch each other in 2020* | Web interfaces that respond to touch as bodily contact. | are.na/block/21941203 |
+| *Electric Brine* (archivesites.org) | "Flowing, seeping, leaking, cascading": liquid as a structure for a publication. | are.na/block/16713394 |
+| "⎉ Relief (embossed/haptic)" and "Design that is haptic" channels | Embossing, concrete casts and xerox texture: surfaces that keep the mark of making. | are.na/channel/r-elief-embossed-haptic |
+
+## Shared patterns
+
+1. **Material keeps a record.** Stains, embossing, casts and xerox grain keep traces of time and handling. Seen in Relief, Design that is haptic, and the fashion reference the user supplied.
+2. **Form follows a force.** Ferrofluid follows a field and Melting Rainbows follows heat, so the shape shows what is acting on it. Seen in Rozi Zhu and Koyama.
+3. **Pressing is physical.** A press scales, squashes or blurs, then springs back. Seen in @_yihui and the hardware in "– tactile ui".
+4. **It must stay readable.** Solid Glass exists because liquid glass with a lot of text gets hard to read. Texture belongs at the edges and in the material, not over the words. Seen in Solid Glass and kosta.fyi.
+
+## Adopt, adapt, reject
+
+| Source structure | From | What this product does | Why |
+| --- | --- | --- | --- |
+| Material keeps a record | Pattern 1 | **Adopt.** Humidity grows lichen, rain leaves ink stains and condensation beads, UV bleaches, and freezing air grows rime from the rim. All of it is driven by live data, and on the home screen by the hour under the lens. | The weather is what touches the glass. That is the app's one job, made visible. |
+| Form follows a force | Pattern 2 (Koyama, ferrofluid) | **Adapt.** Heat melts the hour lens (the colour chip): its lower edge sags, drips hang, and every few seconds a drop lets go. It starts at about 45°F and is full at 85°F. Below 40°F the lens frosts instead and its rim turns icy. | The lens is the one element under your finger, so the temperature acts on it. |
+| Pressing is physical | Pattern 3 (@_yihui, hardware) | **Adopt.** The lens squashes and skews with how fast you turn the dial, then springs back with an overshoot. A pressed city card gives (scales to .965 × .95) and springs back. | Turning time should feel like it has resistance. |
+| Readable glass | Pattern 4 (Solid Glass) | **Adopt.** Stains show at half strength and creep in from the edges. On glass, the sun wash is lighter than on paper. Frost is thinned so the type survives freezing hours. | The data is still the point. |
+| Full bone or paper cards | Round 8 | **Reject.** The user preferred the original glass look ("UI 风格还是跟之前是一套的"). | The style stays Apple Weather. Only the material changes. |
+| Melting city cards | Pattern 2 | **Reject for now.** The cards' sky gradients would need a drawn shape like the lens. No city is warm enough today to show it. | It would be speculative. Revisit with summer data. |
+
+## What changed in the build
+
+- **`weather-material.js`**
+  - `frost` (rime haze, plus feathered crystals with 60° branches) and `beads` (condensation with a shadow rim, a refracted edge, a highlight and run trails).
+  - `glaze` now takes a strength value, so stains are set to 0.5 while frost and beads draw at full strength.
+  - `fromWeather` now also returns `cold`, `bead` and `heat` from temperature, rain chance and humidity.
+  - `Material.rime()` draws frost alone, for the lens.
+- **`weather-avant.html`**
+  - The lens is now drawn as an SVG path, so it can melt.
+  - It frosts with a rime canvas when cold.
+  - It squashes with dial speed.
+  - Its tint strengthens with heat.
+  - Card stains are at 0.5 instead of 0.22.
+- **`weather-cities.html`**
+  - Stains are at 0.5.
+  - Beijing (20°F) frosts.
+  - Rainy or saturated cities bead.
+  - Cards squash when pressed.
+
+## Checked
+
+- Both pages ran with live data in headless Chrome. Beijing showed rime, and the lens tint at 53°F showed a first sag.
+- Forced states were rendered side by side:
+  - 92°F with rain on the stains: the lens melted with three drips, and beads, mould and ink showed.
+  - 18°F with hard sun: the lens frosted with an icy rim, the stains were bleached, and the type stayed readable after thinning.
+- **Not covered.** The drip and drop animation and the jelly squash were only checked in code and a single frame; screenshots don't show motion. No real-device touch test was done.
