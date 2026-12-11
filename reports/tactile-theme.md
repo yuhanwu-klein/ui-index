@@ -192,12 +192,7 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
 
    The discs no longer turn; the reference crops are still.
    Small sizes keep the flat glyphs.
-4. **No wear on the panels.** The lichen, stains, bleaching and beads painted by `weather-material.js` are gone from every surface. The "Today" list now explains each reading plainly instead of showing material swatches. These tactile behaviours stay:
-   - the lens melts and frosts;
-   - the knob drips and rimes;
-   - the tube sloshes;
-   - the search field fogs and wipes;
-   - the drop splashes.
+4. **No wear on the panels.** The lichen, stains, bleaching and beads painted by `weather-material.js` are gone from every surface. The "Today" list now explains each reading plainly instead of showing material swatches. On the home screen the lens still melts and frosts. The kit components dropped their tactile effects later (see "Product-grade components").
 
 **Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (drizzle 8:7; the rest 9:2–9:9). The model drew its own circle with a thin white or black rim, so each is cropped about 5% in from every edge before being downscaled to 400 px JPEG, 12–45 KB each. They are AI-generated, not real photographs, and show no people.
 
@@ -209,3 +204,29 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
 - The layer menu marks the chosen row, and the "Today" rows expand with the new text.
 - No console errors on the home screen or the components.
 - Nothing was checked on a real device, and motion was only checked in single frames.
+
+## Product-grade components (`weather-kit.html`)
+
+The user pointed at the units switch, whose knob dripped below the track, and asked for the components to be more product-grade. Each one is now a standard iOS control in the same sky and glass:
+
+| Slot | Before | Now |
+| --- | --- | --- |
+| 02 Units | Pill switch; the knob carried the temperature, dripped when hot and frosted when cold | The temperature and "Feels like" sit above a °F / °C segmented control; arrow keys move between the two |
+| 03 Rain alert | Glass tube with sloshing water, bubbles and a dashed marker | A Control Center–style slider with a white fill. The line for the most likely rain in the next 12 hours takes that reading's colour. On a card under 150 px tall it lies flat, with the value beside the title |
+| 05 Today | Rows about 38 px tall | Rows up to 44 px tall, values and chevrons in secondary white |
+| 06 Search | A fogged field you wiped clear by typing | A plain search field with a clear button. The hint now reads "Type at least two letters" |
+| 07 Update | A white drop that squashed and splashed | The temperature and time above a white "Refresh" button whose arrow turns while it loads |
+| 08 Map layer | Radio rings on the right of each menu row | A checkmark on the chosen row, as in iOS pull-down menus. On a short card the scale lies flat beside the reading, and the open menu scrolls inside the card |
+
+`weather-material.js` is no longer loaded by the kit; the home screen still uses it for the lens. The `.radio` style left `weather-look.css` with it.
+
+**Checked**
+- At 1440 px, all six components were checked on the board.
+- At 375 px there is no overflow in any component; rain and map layer use their flat layouts.
+- Units: choosing °C converts the reading, and the arrow keys switch units.
+- Rain: the arrow keys and dragging (vertical, and horizontal on a short card) set the level.
+- Search: "Tokyo" returns three cities, and the clear button empties the field and keeps focus.
+- Refresh: the button shows "Updating" with a turning arrow, then the new time.
+- Map layer: choosing a layer from the menu works.
+- No console errors.
+- Not checked: a real device, or VoiceOver.
