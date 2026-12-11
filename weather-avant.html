@@ -6,12 +6,12 @@
   <title>Weather · Avant</title>
   <link rel="stylesheet" href="weather-look.css">
   <style>
-    /* 触感 Tactile in Apple Weather's tones (weather-look.js / .css): the hour's sky drifting behind everything,
-       white type, blue-tinted glass panels, the condition as an abstract painting on a turning disc. */
+    /* 编年 Chronology (weather-look.js / .css): one flat field in the colour of the hour's weather, white type,
+       panels divided by hairlines, every hour a cell, and the sun's real shadow on the temperature and the disc. */
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
     body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
-    .screen { position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:var(--fg); background:var(--sky); }
+    .screen { --field:var(--sky); position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:var(--fg); background:var(--field); transition:background .6s; }
 
     /* Status bar + Dynamic Island */
     .framed .island { display:none; } /* the device frame brings its own Dynamic Island */
@@ -22,25 +22,26 @@
     .scroll { position:absolute; inset:0; padding:0 16px 110px; overflow-y:auto; scrollbar-width:none; }
     .scroll::-webkit-scrollbar { display:none; }
 
-    /* The sky of the hour under the lens, behind the whole screen; scrub the dial and it follows. */
+    /* The field of the hour under the lens, behind the whole screen; scrub the dial and it follows. */
     .screen > .bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    .head { position:relative; padding:84px 0 8px; text-align:center; text-shadow:0 1px 8px rgba(0,20,50,.18); }
+    .head { position:relative; padding:84px 0 14px; text-align:center; }
     .head .place { margin:0; font-size:34px; font-weight:400; letter-spacing:.005em; line-height:1.15; }
     /* where the place came from; tap to ask for the precise location */
     .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 4px; padding:2px 8px; border:0; border-radius:10px; background:none; font:inherit; font-size:10px; cursor:pointer; }
     .head .mine:disabled { cursor:default; }
     .head .mine:focus-visible { outline:1.5px solid var(--fg); }
     .head .offline { display:block; margin-top:2px; font-size:10px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; color:var(--fg-2); }
-    .head .disc { width:132px; height:132px; margin:14px auto 6px; box-shadow:0 10px 30px rgba(0,16,40,.3); }
+    /* the disc and the temperature cast the sun's shadow for this place at the hour under the lens */
+    .head .disc { width:132px; height:132px; margin:14px auto 10px; font-size:132px; transition:box-shadow .4s; }
     .head .temp { margin:0; padding-left:22px; font-size:88px; font-weight:200; line-height:1.02; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
     .head .temp em { font-style:normal; }
     .head .cond,.head .hl { margin:0; font-size:17px; font-weight:400; line-height:1.35; }
     .head .hl { display:flex; align-items:center; justify-content:center; gap:8px; min-height:26px; color:var(--fg-2); }
-    .back { border:0; border-radius:99px; padding:3px 12px; background:rgba(255,255,255,.22); color:#fff; font:500 12px/1.4 var(--sans); cursor:pointer; }
+    .back { border:0; border-radius:2px; padding:3px 10px; background:#fff; color:#10233f; font:600 12px/1.4 var(--sans); cursor:pointer; }
 
-    /* Cards: Apple Weather's blue-tinted glass panels (.glass). */
-    .card { position:relative; overflow:hidden; margin-top:12px; border-radius:18px; }
-    .card + .card { margin-top:10px; }
+    /* Panels: no box, a hairline above each (.glass). */
+    .card { position:relative; overflow:hidden; margin-top:6px; }
+    .card + .card { margin-top:18px; }
     .summary { margin:0; padding:2px 16px 12px; font-size:15px; line-height:1.38; }
     .rule { height:.5px; margin:0 16px; background:var(--line); }
     /* Hour dial: every forecast hour at true scale, one hour = 52px. The hour under the lens drives the header. */
@@ -50,17 +51,14 @@
     .dial.drag { scroll-snap-type:none; cursor:grabbing; }
     .dial:focus-visible + .lens, .dial:focus-visible ~ .lens { outline:1.5px solid var(--fg); }
     .dial .pad { flex:0 0 calc(50% - 26px); }
-    .lens { position:absolute; left:50%; top:6px; bottom:71px; width:52px; margin-left:-26px; border-radius:14px; pointer-events:none;
-      transform-origin:50% 0; transition:transform .5s cubic-bezier(.3,1.8,.4,1); }   /* springs back after a fast turn: the lens is jelly */
-    /* The lens is drawn, not boxed, so heat can melt it: its lower edge sags and drips (heat of the hour under it). */
-    .lens .melt { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
-    .lens .melt path, .lens .melt .drop { fill:var(--lens, rgba(255,255,255,.14)); transition:fill .3s; }
-    .lens .melt .gloss { fill:rgba(255,255,255,.5); }
-    .lens .rime { position:absolute; inset:0; width:100%; height:100%; border-radius:14px; }
+    /* the lens: the hour's cell, outlined, its foot in that hour's temperature colour */
+    .lens { position:absolute; left:50%; top:6px; bottom:71px; width:52px; margin-left:-26px; pointer-events:none;
+      box-shadow:inset 0 0 0 1.5px var(--fg); }
+    .lens::after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px; background:var(--lens, transparent); transition:background .3s; }
     .hour { flex:0 0 52px; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; gap:11px; padding:8px 0 0; border:0; background:none; color:inherit; font:inherit; font-size:15px; cursor:pointer; transform-origin:50% 0; -webkit-tap-highlight-color:transparent; }
     .hour.past { opacity:.45; }
     /* the hour under the lens wears the white tag */
-    .hour[aria-pressed="true"] .t { padding:1px 6px; border-radius:6px; background:#fff; color:#10233f; }
+    .hour[aria-pressed="true"] .t { padding:1px 5px; border-radius:2px; background:#fff; color:#10233f; }
     /* sundial ruler: one strip under the dial; ticks swell under the lens and shrink toward the edges */
     .ruler { position:absolute; left:0; right:0; bottom:4px; width:100%; height:28px; pointer-events:none; }
     .hour .t { font-size:12px; font-weight:500; letter-spacing:.02em; }
@@ -68,7 +66,7 @@
     .index { position:absolute; left:50%; bottom:4px; width:1.5px; height:27px; margin-left:-.75px; background:var(--fg); z-index:2; pointer-events:none; }
     .label { display:flex; align-items:center; gap:6px; padding:12px 16px 8px; }
     .label .spec { margin-left:auto; }
-    .days { margin:0 16px; }
+    .days { margin:0 16px 8px; }
     .wind { display:grid; grid-template-columns:1fr 108px; align-items:center; gap:14px; padding:0 16px 12px; }
     .wind dl { margin:0; font-size:15px; }
     .wind .row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:.5px solid var(--line); }
@@ -78,19 +76,22 @@
     /* Air streaks cross the wind card in the wind's own direction. */
     #windcard .air { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .vane { display:block; width:108px; height:108px; }
-    .day { width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+    /* 10 days × 24 hours: one row per day, one equal cell per hour on the temperature scale (Peabody's chronology).
+       An hour with a 50 % chance of rain or more carries a white corner; this hour is outlined. */
+    .day { width:100%; display:grid; grid-template-columns:46px 22px 30px 1fr 30px; align-items:center; gap:6px; height:34px; padding:0; border:0;
+      background:none; color:inherit; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
     .day:disabled { cursor:default; }
-    .day:focus-visible { outline:1.5px solid var(--fg); outline-offset:-2px; border-radius:8px; }
-    .day { display:grid; grid-template-columns:64px 30px 44px 1fr 44px; align-items:center; height:50px; border-top:.5px solid var(--line); font-size:18px; }
-    .day .lo { color:var(--fg-2); text-align:right; padding-right:8px; }
+    .day:focus-visible { outline:2px solid var(--fg); outline-offset:-1px; }
+    .day .lo { color:var(--fg-2); text-align:right; }
     .day .lo, .day .hi { font-variant-numeric:tabular-nums; }
-    .range .tk { position:absolute; top:-3px; width:1px; height:10px; margin-left:-.5px; background:var(--line); }
     .day .hi { text-align:right; }
-    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,16,40,.22); }
-    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; }
-    .range .now { position:absolute; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,16,40,.45); }
+    .day .hrs { display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; height:22px; }
+    .day .hrs .cell { aspect-ratio:auto; height:100%; }
+    .day .hrs .cell.wet { background-image:linear-gradient(135deg, transparent 55%, rgba(255,255,255,.9) 55%) !important; }
+    .days .hours { display:grid; grid-template-columns:46px 22px 30px 1fr 30px; gap:6px; margin-top:4px; font-size:10px; color:var(--fg-3); }
+    .days .hours span:nth-child(4) { display:flex; justify-content:space-between; }
     /* Bottom toolbar */
-    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(12,32,68,.22); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-top:.5px solid var(--glass-edge); }
+    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:var(--field); border-top:1px solid var(--line); transition:background .6s; }
     .dots { display:flex; align-items:center; gap:8px; margin-top:7px; }
     .dots i { width:7px; height:7px; border-radius:50%; background:var(--fg-3); }
     .dots i.drop { width:7px; height:7px; border-radius:50% 0 50% 50%; transform:rotate(-45deg); }
@@ -124,7 +125,7 @@
         <div class="label micro"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="4.5" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9.5" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="4.5" cy="5" r="1" fill="currentColor"/></svg>Surface<span class="spec micro" id="surf">RH — · UV — · RAIN —</span></div>
         <p class="summary" id="summary">Sunny all day. Wind gusts up to 9 mph, enough to lift a linen collar.</p>
         <div class="rule"></div>
-        <div class="hourly"><div class="dial" id="dial" tabindex="0" aria-label="Hourly forecast. Drag, scroll or use the arrow keys to move through time."></div><div class="lens" id="lens"><svg class="melt" aria-hidden="true"><path/><g class="drops"></g></svg><canvas class="rime" aria-hidden="true"></canvas></div><svg class="ruler" id="ruler" aria-hidden="true"></svg><div class="index"></div></div>
+        <div class="hourly"><div class="dial" id="dial" tabindex="0" aria-label="Hourly forecast. Drag, scroll or use the arrow keys to move through time."></div><div class="lens" id="lens"></div><svg class="ruler" id="ruler" aria-hidden="true"></svg><div class="index"></div></div>
       </section>
 
       <section class="card glass" id="windcard">
@@ -144,7 +145,7 @@
       </section>
 
       <section class="card glass">
-        <div class="label micro"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast<span class="spec micro">AT 2 M · °F</span></div>
+        <div class="label micro"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect x=".75" y="1.75" width="11.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M.75 4.75h11.5M3.75.5v2.5M9.25.5v2.5" stroke="currentColor" stroke-width="1.3"/></svg>10-Day Forecast<span class="spec micro">Hour by hour · °F</span></div>
         <div class="days" id="days"></div>
       </section>
     </div>
@@ -164,7 +165,6 @@
   </div>
 
   <script src="weather-look.js"></script>
-  <script src="weather-material.js"></script>
   <script src="weather-here.js"></script>
   <script>
     if (new URLSearchParams(location.search).has("frame")) document.documentElement.classList.add("framed");
@@ -178,6 +178,7 @@
     // The weather, said through clothes.
     const wear = (t, c) => c >= 51 && c < 95 ? "bring the trench" : t >= 80 ? "linen and little else" : t >= 68 ? "enough to lift a linen collar" : t >= 55 ? "a light knit will do" : t >= 45 ? "wear the wool coat" : "layer up, then layer again";
     const flow = Look.flow($("bg"));
+    let here = { lat:37.323, lon:-122.032 };   // where the sun is reckoned from: Cupertino until the browser answers
     const hourLabel = iso => { const h = +iso.slice(11, 13); return `${h % 12 || 12}${h < 12 ? "AM" : "PM"}`; };
 
     // The big number rolls to its new value instead of jumping.
@@ -258,49 +259,16 @@
       $("cond").textContent = text(h.c, h.day);
       const ph = Look.photo(h.c, h.day); if ($("disc").dataset.src !== ph) { $("disc").dataset.src = ph; $("disc").style.backgroundImage = `url(${ph})`; $("disc").setAttribute("aria-label", `Photo: ${text(h.c, h.day)}`); }
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
-      const ht = Material.fromWeather({ t:h.t }).heat;
-      $("lens").style.setProperty("--lens", w || ht > .1 ? Look.color("temp", t, ((64 + ht * 80) / 255).toFixed(2)) : "");
+      $("lens").style.setProperty("--lens", Look.color("temp", t));
+      document.querySelector(".screen").style.setProperty("--field", Look.field(h.c, h.day));
+      // the sun's shadow for this place at this hour (hour times are local; the offset makes them absolute)
+      const sun = Look.sun(here.lat, here.lon, Date.parse(h.time.slice(0, 16) + "Z") - data.off * 1000), sh = Look.shade(h.c, h.day);
+      $("tv").parentNode.style.textShadow = Look.cast(sun, sh); $("disc").style.boxShadow = Look.cast(sun, sh, { box:true, max:.1 });
       dial.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
       dial.children[i + 1].setAttribute("aria-pressed", "true");
-      wind(h); surface(h); lensState(h);
+      wind(h); surface(h);
     }
     function surface(h) { $("surf").textContent = `RH ${r(h.rh ?? 60)}% · UV ${(h.uv ?? 0).toFixed(0)} · RAIN ${r(h.pp ?? 0)}%`; }
-    // The lens answers the hour's temperature. Hot: its lower edge sags and drips, a drop falls now and then.
-    // Cold: rime grows on it and its rim turns icy. Turned fast, it squashes and springs back.
-    const lens = $("lens"), meltPath = lens.querySelector("path"), drops = lens.querySelector(".drops"), rimeC = lens.querySelector(".rime");
-    const DRIPS = [[27, 9, 1, 0, 3.1], [13, 6, .75, .41, 3.9], [40, 7, .6, .73, 3.5]];   // centre x, width, reach, phase, seconds per drop
-    let heat = 0, chill = -1, meltRAF = 0;
-    function lensDraw(now) {
-      const w = 52, H = lens.clientHeight, r = 14, rb = r * (1 - heat * .75), sag = heat * 5, yb = x => H + sag * Math.sin(Math.PI * x / w);
-      let d = `M0 ${r}A${r} ${r} 0 0 1 ${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${(H - rb).toFixed(1)}Q${w} ${H} ${w - rb} ${yb(w - rb).toFixed(1)}`, dr = "";
-      const live = DRIPS.filter((_, i) => heat > [.08, .35, .6][i]).sort((a, b) => b[0] - a[0]);
-      for (const [cx, dw, reach, ph, per] of live) {
-        const hw = dw * (.6 + heat * .4) / 2, p = (now / 1000 / per + ph) % 1, grow = p < .82 ? p / .82 : 1 - (p - .82) / .18 * .45;
-        const L = heat * (6 + 26 * reach) * (.45 + .55 * grow * grow), y = yb(cx), f = (n, k = 1) => (n).toFixed(1);
-        d += `L${f(cx + hw)} ${f(y)}C${f(cx + hw * .4)} ${f(y + L * .4)} ${f(cx + hw * 1.05)} ${f(y + L * .7)} ${f(cx + hw * .9)} ${f(y + L * .9)}`
-          + `A${f(hw * .9)} ${f(hw * .9)} 0 0 1 ${f(cx - hw * .9)} ${f(y + L * .9)}C${f(cx - hw * 1.05)} ${f(y + L * .7)} ${f(cx - hw * .4)} ${f(y + L * .4)} ${f(cx - hw)} ${f(y)}`;
-        dr += `<ellipse class="gloss" cx="${f(cx - hw * .35)}" cy="${f(y + L * .86)}" rx="${f(hw * .22)}" ry="${f(hw * .32)}"/>`;
-        if (heat > .3 && p > .82) { const q = (p - .82) / .18;            // a drop lets go and falls
-          dr += `<circle class="drop" cx="${cx}" cy="${f(y + L + 2 + q * q * 60)}" r="${f(hw * .85)}" opacity="${(1 - q).toFixed(2)}"/>`; }
-      }
-      d += `L${rb} ${yb(rb).toFixed(1)}Q0 ${H} 0 ${(H - rb).toFixed(1)}Z`;
-      meltPath.setAttribute("d", d); drops.innerHTML = dr;
-      meltPath.style.stroke = chill > 0 ? `rgba(240,250,255,${(.25 + chill * .5).toFixed(2)})` : ""; meltPath.style.strokeWidth = chill > 0 ? 1 : 0;
-    }
-    function lensTick(now) { lensDraw(now); meltRAF = heat > .08 && !STILL ? requestAnimationFrame(lensTick) : 0; }
-    function lensState(h) {
-      const st = Material.fromWeather({ t:h.t });
-      heat = st.heat; if (!meltRAF) lensTick(performance.now());
-      if (Math.abs(st.cold - chill) > .04) { chill = st.cold; Material.rime(rimeC, chill, 7); }
-    }
-    let lastS = 0, lastT = 0, jelly = 0;
-    function squish() {
-      if (STILL) return;
-      const now = performance.now(), v = (dial.scrollLeft - lastS) / Math.max(8, now - lastT); lastS = dial.scrollLeft; lastT = now;
-      const k = Math.min(.24, Math.abs(v) * .12);
-      lens.style.transform = `skewX(${Math.max(-12, Math.min(12, -v * 7)).toFixed(1)}deg) scale(${(1 + k).toFixed(3)},${(1 - k * .55).toFixed(3)})`;
-      clearTimeout(jelly); jelly = setTimeout(() => lens.style.transform = "", 90);
-    }
     const go = (i, smooth) => dial.scrollTo({ left:Math.max(0, Math.min(data.hours.length - 1, i)) * W, behavior:smooth && !STILL ? "smooth" : "auto" });
     // Hours sit on a hill: level under the lens, falling away fast two hours out, flat again at the edges.
     // The ruler is redrawn as the dial turns: quarter-hour ticks under a bell-shaped envelope centred on the lens,
@@ -325,7 +293,7 @@
         el.style.opacity = ((1 - k * .5) * (i < data.nowIdx ? .5 : 1)).toFixed(2); }
     }
     let raf = 0;
-    dial.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; curve(); squish(); preview(Math.max(0, Math.min(data.hours.length - 1, Math.round(dial.scrollLeft / W)))); }); }, { passive:true });
+    dial.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; curve(); preview(Math.max(0, Math.min(data.hours.length - 1, Math.round(dial.scrollLeft / W)))); }); }, { passive:true });
     dial.addEventListener("click", e => { const b = e.target.closest(".hour"); if (b && !dial.dataset.moved) go(+b.dataset.i, true); });
     dial.addEventListener("keydown", e => { const k = { ArrowLeft:-1, ArrowRight:1 }[e.key];
       if (k) { e.preventDefault(); go(picked + k, true); } else if (e.key === "Home") { e.preventDefault(); go(data.nowIdx, true); } });
@@ -352,15 +320,13 @@
       dial.innerHTML = `<span class="pad"></span>` + d.hours.map((h, i) => {
         const off = i - d.nowIdx;
         return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${Look.glyph(h.c, h.day)}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
-      const MIN = Math.min(...d.days.map(x => x.lo)), MAX = Math.max(...d.days.map(x => x.hi));
-      const pct = v => (v - MIN) / (MAX - MIN) * 100;
-      const ticks = Array.from({ length:Math.floor(MAX / 10) - Math.ceil(MIN / 10) + 1 }, (_, i) => `<i class="tk" style="left:${pct((Math.ceil(MIN / 10) + i) * 10)}%"></i>`).join("");
       $("days").innerHTML = d.days.map((x, i) => `
-        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`}><span>${x.name}</span>${Look.glyph(x.c)}
+        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`} aria-label="${x.name}, high ${r(x.hi)}, low ${r(x.lo)}"><span>${x.name}</span>${Look.glyph(x.c)}
           <span class="lo">${r(x.lo)}°</span>
-          <span class="range">${ticks}<span class="fill" style="left:${pct(x.lo)}%;right:${100 - pct(x.hi)}%;background:linear-gradient(90deg,${Look.color("temp", x.lo)},${Look.color("temp", x.hi)})"></span>${i === 0 ? `<span class="now" style="left:${pct(d.now.t)}%"></span>` : ""}</span>
+          <span class="hrs" aria-hidden="true">${Look.cells("temp", x.temps, i === 0 ? d.nowH : -1)}</span>
           <span class="hi">${r(x.hi)}°</span>
-        </button>`).join("");
+        </button>`).join("") + `<div class="hours" aria-hidden="true"><span></span><span></span><span></span><span><i>12A</i><i>6A</i><i>12P</i><i>6P</i><i>12A</i></span><span></span></div>`;
+      $("days").querySelectorAll(".day").forEach((b, i) => b.querySelectorAll(".cell").forEach((c, j) => { if ((d.days[i].pp[j] ?? 0) >= 50) c.classList.add("wet"); }));
       const start = Math.max(0, Math.min(d.hours.length - 1, d.nowIdx + rel));
       dial.scrollLeft = start * W; preview(start); curve();
       document.querySelector(".screen").setAttribute("aria-label", `Weather in ${$("place").textContent}: ${now} degrees, ${text(d.now.c, d.now.day)}`);
@@ -374,8 +340,10 @@
           c:i >= 28 && i < 34 ? 61 : i >= 24 && i < 28 ? 3 : H >= 12 && H < 15 ? 2 : 0, day:H >= 7 && H < 17 ? 1 : 0, ws:7 + 4 * Math.sin(i / 5), wd:265 + 20 * Math.sin(i / 7), wg:12 + 6 * Math.sin(i / 4),
           rh:i >= 24 && i < 34 ? 92 : 58 + 18 * Math.cos((H - 5) / 24 * 2 * Math.PI), pp:i >= 26 && i < 34 ? 80 : 5, mm:i >= 28 && i < 34 ? 1.6 : 0, uv:Math.max(0, 8 * Math.sin((H - 6) / 13 * Math.PI)) }); }
       hours[4] = { ...hours[4], t:72, c:1 };
-      return { nowIdx:4, now:{ t:72, c:1, gust:9, day:1 }, hours,
-        days:[["Today",0,56,78,4],["Fri",61,55,70,33],["Sat",0,57,80],["Sun",0,58,82],["Mon",2,57,79],["Tue",0,55,77],["Wed",0,54,75]].map(([name, c, lo, hi, at]) => ({ name, c, lo, hi, at })) };
+      const temps = (lo, hi) => Array.from({ length:24 }, (_, H) => lo + (hi - lo) * (1 - Math.cos(((H - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
+      return { nowIdx:4, nowH:9, off:-new Date().getTimezoneOffset() * 60, now:{ t:72, c:1, gust:9, day:1 }, hours,
+        days:[["Today",0,56,78,4],["Fri",61,55,70,33],["Sat",0,57,80],["Sun",0,58,82],["Mon",2,57,79],["Tue",0,55,77],["Wed",0,54,75]].map(([name, c, lo, hi, at]) =>
+          ({ name, c, lo, hi, at, temps:temps(lo, hi), pp:Array.from({ length:24 }, (_, H) => c >= 51 && H >= 16 ? 80 : 5) })) };
     })();
     render(SAMPLE);
 
@@ -384,6 +352,7 @@
     $("mine").addEventListener("click", () => Here.ask());
     let asked = 0, live = false, at = "";
     function load(p) {
+    here = p;
     $("mine").innerHTML = (p.src === "gps" ? ARROW : "") + SRC[p.src]; $("mine").disabled = p.src === "gps";
     if (`${p.lat},${p.lon}` === at && live) return;                   // same place, only the source changed
     at = `${p.lat},${p.lon}`;
@@ -399,12 +368,13 @@
       const hour = i => i === k ? { t:cur.temperature_2m, c:cur.weather_code, day:cur.is_day, time:cur.time, ws:cur.wind_speed_10m, wd:cur.wind_direction_10m, wg:cur.wind_gusts_10m, ...air(i) }
         : { t:H.temperature_2m[i], c:H.weather_code[i], day:H.is_day[i], time:H.time[i], ws:H.wind_speed_10m[i], wd:H.wind_direction_10m[i], wg:H.wind_gusts_10m[i], ...air(i) };
       render({
-        nowIdx:k - k0,
+        nowIdx:k - k0, nowH:+cur.time.slice(11, 13), off:j.utc_offset_seconds,
         now:{ t:cur.temperature_2m, c:cur.weather_code, gust:cur.wind_gusts_10m, day:cur.is_day },
         next:H.time.slice(k + 1, k + 13).map((time, i) => ({ time, c:H.weather_code[k + 1 + i] })),
         hours:H.time.slice(k0).map((_, i) => hour(k0 + i)),
         days:D.time.map((t, i) => { const at = i ? H.time.indexOf(`${t}T14:00`) - k0 : k - k0;
-          return { name:i ? new Date(t + "T12:00").toLocaleDateString("en-US", { weekday:"short" }) : "Today", c:D.weather_code[i], lo:D.temperature_2m_min[i], hi:D.temperature_2m_max[i], at:at >= 0 ? at : null }; })
+          return { name:i ? new Date(t + "T12:00").toLocaleDateString("en-US", { weekday:"short" }) : "Today", c:D.weather_code[i], lo:D.temperature_2m_min[i], hi:D.temperature_2m_max[i], at:at >= 0 ? at : null,
+            temps:H.temperature_2m.slice(i * 24, i * 24 + 24), pp:H.precipitation_probability.slice(i * 24, i * 24 + 24) }; })
       });
     }).catch(() => { if (ticket === asked) $("place").innerHTML = `${p.name}<small class="offline">Offline · ${live ? "earlier forecast" : "sample forecast"}</small>`; });
     }

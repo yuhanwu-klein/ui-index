@@ -1,13 +1,14 @@
-/* 触感 Tactile · the look every Weather surface shares (home screen, city list, components). Tokens and
-   primitives live in weather-look.css.
+/* 编年 Chronology · the look every Weather surface shares (home screen, city list, components). Tokens and
+   primitives live in weather-look.css. Built from Are.na references (reports/tactile-theme.md).
 
-   1. Apple Weather's own tones. Every surface sits on the sky of its weather (flow / sky): blue on a clear day,
-      grey-blue under cloud, slate in rain, navy at night. The sky drifts slowly. White type; panels are blue-tinted glass.
-   2. Colour beyond the sky comes only from a reading: each quantity has one scale (SC), drawn saturated in legends
-      and range bars, as Apple Weather does.
-   3. Art, always cropped to a disc: a flash-lit still-life photo of the condition (photo), objects only, no people, held still.
-      Small sizes use the flat glyph family instead (glyph), drawn in currentColor.
-   4. No wear on the panels. Only the tactile behaviours stay: the lens melts and frosts, the knob drips, the tube sloshes. */
+   1. Flat planes. Each surface is one flat field in the colour of its weather (field / flow): blue on a clear day,
+      grey-blue under cloud, slate in rain, navy at night. No glass, blur, gradient or drop shadow; hairlines divide.
+   2. Hours are cells. A reading over time is a row of equal square cells, each in that reading's colour on its one
+      scale (SC). Colour beyond the field comes only from a reading.
+   3. The only shadow is the sun's (sun / cast): big numerals and discs cast one hard shadow away from the sun's real
+      azimuth for that place and hour, longer when the sun is low, none at night.
+   4. Art, always cropped to a disc: a flash-lit still-life photo of the condition (photo), objects only, no people, held still.
+      Small sizes use the flat glyph family instead (glyph), drawn in currentColor. */
 (() => {
   const SC = {
     temp:{ lo:-10, hi:110, c:["#5b4bd8", "#3d9be9", "#57d1c9", "#e6d85c", "#f29b3c", "#e0493a"] },   // °F
@@ -31,36 +32,42 @@
     "drizzle":["#4f6278", "#8496aa", "#18212d", "#36434f"], "rain":["#40536a", "#71849a", "#121a25", "#2e3a48"],
     "snow":["#62809f", "#a2b5ca", "#22304a", "#4a5a72"], "thunder":["#2c3046", "#55586f", "#101120", "#2a2b40"] };
   const skyOf = (c, day = 1) => { const p = SKY[artOf(c, day)]; return (day || p.length < 4 ? p.slice(0, 2) : p.slice(2)).map(hex); };
-  const sky = (c, day = 1) => { const [t, b] = skyOf(c, day); return `linear-gradient(180deg,${rgba(t, 1)},${rgba(b, 1)})`; };
+  const fieldOf = (c, day = 1) => { const [t, b] = skyOf(c, day); return mix(t, b, .3); };
+  const field = (c, day = 1) => rgba(fieldOf(c, day), 1);                          // the flat plane, as CSS
+  const shade = (c, day = 1) => rgba(mix(fieldOf(c, day), [0, 8, 24], .38), 1);    // what the sun's shadow looks like on it
 
-  // ---- flow: the sky, drifting. Soft lighter and darker blobs wander over the gradient; a new sky eases in.
-  // One animation loop serves every sky on the page; a sky whose canvas has left the page is dropped.
-  const BLOBS = [[.25, .3, .8, 11, 0, .1], [.9, .15, .6, 14, 2, -.1], [.75, .95, .7, 12, 4, .08], [.05, .9, .5, 17, 1, -.08]];   // x, y, radius, period s, phase, lighter (+) or darker (-)
-  const meshes = new Set(); let looping = false;
-  function loop(now) {
-    meshes.forEach(m => m.cv.isConnected ? m.draw(now) : meshes.delete(m));
-    looping = meshes.size > 0 && !STILL; if (looping) requestAnimationFrame(loop);
+  // ---- flow: the flat field behind a surface. A new weather's colour eases in; nothing else moves.
+  function flow(cv) {
+    const g = cv.getContext("2d"); let want = fieldOf(0), col = null, raf = 0;
+    const draw = () => { col = col && !STILL ? mix(col, want, .12) : want;
+      if (cv.width !== 2) { cv.width = 2; cv.height = 2; }
+      g.fillStyle = rgba(col, 1); g.fillRect(0, 0, 2, 2);
+      raf = col.some((v, i) => Math.abs(v - want[i]) > .5) ? requestAnimationFrame(draw) : 0; };
+    return { sky(c, day = 1) { want = fieldOf(c, day); if (!raf) draw(); } };
   }
-  function flow(cv, { flip = [0, 0], scale = 4 } = {}) {
-    const g = cv.getContext("2d"); let want = skyOf(0), cols = null;
-    const m = { cv,
-      sky(c, day = 1) { want = skyOf(c, day); meshes.add(m);
-        if (STILL) m.draw(0); else if (!looping) { looping = true; requestAnimationFrame(loop); } },
-      draw(now) {
-        const t = STILL ? 0 : now / 1000, cw = Math.ceil(cv.clientWidth / scale) || 1, ch = Math.ceil(cv.clientHeight / scale) || 1;
-        if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-        cols = want.map((c, i) => cols && !STILL ? mix(cols[i], c, .05) : c);
-        const [top, bot] = cols, M = Math.max(cw, ch), base = g.createLinearGradient(0, 0, 0, ch);
-        base.addColorStop(0, rgba(top, 1)); base.addColorStop(1, rgba(bot, 1)); g.fillStyle = base; g.fillRect(0, 0, cw, ch);
-        BLOBS.forEach(([x, y, rad, p, ph, lift]) => {
-          x = flip[0] ? 1 - x : x; y = flip[1] ? 1 - y : y;
-          const cx = (x + Math.sin(t * 2 * Math.PI / p + ph) * .14) * cw, cy = (y + Math.cos(t * 2 * Math.PI / (p * 1.3) + ph) * .14) * ch;
-          const c = mix(mix(top, bot, y), lift > 0 ? [255, 255, 255] : [0, 0, 0], Math.abs(lift));
-          const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad * M * (1 + Math.sin(t * 4 / p + ph) * .1));
-          gr.addColorStop(0, rgba(c, .7)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
-        });
-      } };
-    return m;
+
+  // ---- sun: where the sun stands for a place and moment (degrees; azimuth from north, clockwise). Low-precision
+  // solar position, good to a fraction of a degree, which is plenty for a shadow.
+  function sun(lat, lon, when = Date.now()) {
+    const R = Math.PI / 180, d = +when / 864e5 - 10957.5;                         // days since J2000
+    const g = (357.529 + .98560028 * d) * R, q = 280.459 + .98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, e = (23.439 - 3.6e-7 * d) * R;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const H = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * R - ra, f = lat * R;
+    const el = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) / R + 180;
+    return { az:(az % 360 + 360) % 360, el:el / R };
+  }
+  // ---- cast: the sun's shadow, map north up. A long hard shadow of stacked offsets for text (CSS text-shadow), one
+  // offset copy for a disc (CSS box-shadow). The length is in em of the element casting it.
+  function cast(s, colour, { max = .24, box = false } = {}) {
+    if (!s || s.el <= 0) return "none";
+    const k = Math.min(1, 1 / Math.tan(Math.max(s.el, 6) * Math.PI / 180) / 3.2) * max, a = (s.az + 180) * Math.PI / 180;
+    const dx = Math.sin(a), dy = -Math.cos(a);
+    if (box) return `${(dx * k).toFixed(3)}em ${(dy * k).toFixed(3)}em 0 ${colour}`;
+    const n = Math.max(1, Math.round(k / .008)), out = [];
+    for (let i = 1; i <= n; i++) out.push(`${(dx * k * i / n).toFixed(3)}em ${(dy * k * i / n).toFixed(3)}em 0 ${colour}`);
+    return out.join(",");
   }
 
   // ---- glyphs: one flat family in currentColor, 26 × 26.
@@ -85,5 +92,8 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
 
-  window.Look = { SC, frac, color, ramp, flow, sky, glyph, iconOf, photo, STILL };
+  // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
+  const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
+
+  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, STILL };
 })();

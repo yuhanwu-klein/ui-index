@@ -230,3 +230,53 @@ The user pointed at the units switch, whose knob dripped below the track, and as
 - Map layer: choosing a layer from the menu works.
 - No console errors.
 - Not checked: a real device, or VoiceOver.
+
+## 编年 Chronology: the Are.na directions, built (`weather-look.js`, all three pages)
+
+**Brief (11 Dec 2026).** The user asked to build from the ten Are.na directions in `reports/arena-directions.html` and to make the board more interesting. The Apple Weather layout may go, as long as the result is interesting, unified and premium. The still-life condition photos on discs stay, with no people.
+
+**Conclusion.** Four of the ten cases share one idea: information drawn as plain geometry at true scale, with nothing decorative added. The board now follows that idea. Each hour is a coloured cell. Surfaces are flat planes. The only shadow anywhere is the real sun's.
+
+### What the cases share
+
+| # | Case (Are.na) | What the source shows | Pattern |
+| --- | --- | --- | --- |
+| 10 | Peabody, *Polish-American System of Chronology* (1850), are.na/block/11442714 | A strict grid of equal cells, colour-coded so a whole period reads at a glance | equal cells, colour as data |
+| 08 | Anton Stankowski, geometric compositions, are.na/block/6168593 | Flat colour planes divided by proportion; no texture, no shading | flat planes, proportion |
+| 09 | Sparks, *The Histomap* (1931), are.na/block/11442601 | Time as one continuous coloured band | colour as data along time |
+| 07 | Josh Worth, *If the Moon Were Only 1 Pixel*, are.na/block/1350803 | True scale is the whole point; the distance itself is the content | true scale |
+| 01 | Gnomon*, are.na/block/12634833 | A typeface whose shadow follows the viewer's real time of day | light tells time |
+| 04 | Wave lift diagram, are.na/block/23464955 | Air drawn as a few thin lines | air as line |
+
+The first four cases are the shared pattern: equal units, flat colour, no ornament. The last two are anecdotes, used as one signature each.
+
+### Adopt, adapt, reject
+
+| Source structure | From | What the board does with it | Why |
+| --- | --- | --- | --- |
+| Equal colour-coded cells | 10, 09, 07 | **Adopt.** One hour is one square cell in its reading's colour. The 10-day forecast becomes a 10 × 24 grid; each city carries today's 24 hours; the rain alert is ten 10 % cells; the layer legend is a column of cells | The forecast's real unit is the hour; equal cells show a whole week at a glance |
+| Flat planes | 08 | **Adopt.** Each surface is one flat field in the colour of its weather. The glass blur, drifting blobs, gradients and drop shadows go; panels are divided by hairlines | One material across every surface keeps it unified |
+| A shadow that follows real time | 01 | **Adapt.** Big numerals and the photo discs cast one hard shadow, pointing away from the sun's real azimuth for that place and hour (map north up), longer when the sun is low, none at night. On the home screen it follows the hour you scrub to | The only depth on the board means something |
+| Air as line | 04 | **Keep.** The wind card keeps its thin streaks and the Tower of the Winds vane, now on a flat field | Already line-drawn |
+| Histomap's widening river | 09 | **Reject for now.** The hourly dial stays a dial, so scrubbing still drives the header | A second time axis beside the grid would repeat it |
+| Sunrise/sunset takeover, wind chime sound | 02, 05 | **Reject.** | Rare events and sound can't be judged on a static board |
+| Melting, frosting lens | earlier Tactile theme | **Remove.** The lens is a plain white frame | The kit dropped its tactile effects; one surface keeping them breaks the system |
+
+### Rules (weather-look.js)
+1. **Flat planes.** One flat field per surface, in its weather's colour. No glass, blur, gradient or drop shadow. Panels are split by hairlines.
+2. **Hours are cells.** Any reading over time is a row of equal square cells, coloured on that reading's scale (`SC`). The current hour is outlined in white.
+3. **The only shadow is the sun's** (`Look.sun`, `Look.cast`).
+4. **Art on a disc.** The still-life photos stay; the disc casts the same sun shadow.
+
+`weather-material.js` is no longer loaded by any page. It is kept, not deleted.
+
+**Checked**
+- The board was checked at 1440 px.
+- At 375 px nothing overflows. Fixing this exposed a rule-order bug on the short rain card: its value stayed at 22 px and pushed past the card's edge.
+- Home, sun shadow: scrubbing to noon gives a short shadow pointing north. At 3 PM it is longer and points northeast. At 11 PM there is none and the field turns navy.
+- The 10-day grid outlines this hour on today's row. Hours with a 50 % chance of rain or more get a white corner. That case was not seen live, because the forecast during the check had no rain.
+- Cities: the night cities cast no shadow. Each day strip outlines that city's local hour.
+- Rain alert: the arrow keys and dragging fill the cells in 10 % steps.
+- Map layer: switching layers redraws the 12 legend cells.
+- No console errors.
+- Not checked: a real device. The shadow assumes map north is up on the screen.

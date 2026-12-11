@@ -14,28 +14,25 @@
       height:100vh; overflow-y:auto; scrollbar-width:none; }
     body::-webkit-scrollbar { display:none; }
 
-    /* The city list from the Weather app, in its own tones (weather-look.js / .css): each card is the drifting sky of
-       that city's weather, with an abstract painting of the condition on a turning disc. */
-    .list { display:grid; gap:.625rem; padding:.75rem 0; margin:0; list-style:none; }
-    .city { position:relative; height:7.25rem; border-radius:1.25rem; padding:.85rem 1rem .8rem 7.4rem; overflow:hidden; color:var(--fg);
-      display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; isolation:isolate; text-shadow:0 1px 6px rgba(0,20,50,.2); }
-    .city .disc { position:absolute; left:.85rem; top:50%; width:5.6rem; height:5.6rem; margin-top:-2.8rem; box-shadow:0 .4rem 1rem rgba(0,16,40,.28); }
-    .city .where { margin:0; font-size:1.5rem; font-weight:600; letter-spacing:.005em; }
-    .city .sub { font-size:.625rem; }
-    .city .sub .rd { font-family:var(--mono); letter-spacing:.02em; }
-    .city .temp { grid-column:2; grid-row:1 / 3; align-self:start; margin-top:-.2rem; font-size:3rem; font-weight:200; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
-    .city .cond { grid-row:3; display:flex; align-items:center; gap:.35rem; font-size:.8125rem; }
-    .city .cond svg { width:1.05rem; height:1.05rem; }
-    .city .hl { grid-column:2; grid-row:3; font-size:.8125rem; color:var(--fg-2); font-variant-numeric:tabular-nums; }
-    .city .hl b { font-weight:400; margin-right:.1rem; }
-    .sky, .sky canvas { position:absolute; inset:0; width:100%; height:100%; }
-    .sky { z-index:-1; background:var(--sky); }
+    /* The city list in 编年 Chronology (weather-look.js / .css): each card is one flat field in the colour of that
+       city's weather, a still-life photo on a disc, and today's 24 hours as a row of cells. The temperature and the
+       disc cast the sun's real shadow for that city at this moment. */
+    .list { display:grid; gap:.5rem; padding:.75rem 0; margin:0; list-style:none; }
+    .city { position:relative; height:7.25rem; border-radius:.5rem; padding:.85rem 1rem .85rem 7.4rem; overflow:hidden; color:var(--fg);
+      display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; column-gap:.5rem; }
+    .city .disc { position:absolute; left:.85rem; top:50%; width:5.6rem; height:5.6rem; margin-top:-2.8rem; font-size:5.6rem; }
+    .city .where { margin:0; font-size:1.375rem; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .city .sub { display:flex; align-items:center; gap:.3rem; margin-top:.15rem; font-size:.75rem; color:var(--fg-2); white-space:nowrap; }
+    .city .sub svg { width:.95rem; height:.95rem; flex:none; color:var(--fg); }
+    .city .temp { grid-column:2; grid-row:1; margin-top:-.25rem; font-size:2.75rem; font-weight:200; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .city .hl { grid-column:2; grid-row:2; align-self:start; margin-top:.2rem; text-align:right; font-size:.75rem; color:var(--fg-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    /* today, hour by hour: 24 equal cells on the temperature scale; this hour outlined */
+    .city .day { grid-column:1 / 3; grid-row:3; display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; }
     /* My location carries the location arrow after its name. */
     .city.me .where::after { content:""; display:inline-block; width:.6rem; height:.6rem; margin-left:.35rem; vertical-align:.1rem; background:currentColor; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
-    .city:focus-visible { outline:1.5px solid var(--fg); outline-offset:-2px; }
-    /* pressed, a card gives like something soft and springs back */
-    .city { transition:transform .5s cubic-bezier(.3,1.7,.4,1); -webkit-tap-highlight-color:transparent; }
-    .city:active { transform:scale(.965,.95); transition-duration:.12s; }
+    .city:focus-visible { outline:2px solid var(--fg); outline-offset:-3px; }
+    .city { transition:transform .2s ease-out; -webkit-tap-highlight-color:transparent; }
+    .city:active { transform:scale(.985); }
     @media (prefers-reduced-motion: reduce) { .city, .city:active { transition:none; transform:none; } }
   </style>
 </head>
@@ -51,9 +48,9 @@
       { name:"Chongqing", lat:29.5630, lon:106.5516 },
       { name:"Wuxi",      lat:31.4912, lon:120.3119 },
     ];
-    // Shown until live data arrives, or if it never does: [temp, code, is_day, hi, lo, utc offset in hours]
-    // [temp, code, is_day, hi, lo, utc offset h, humidity %, rain mm, uv index]
-    const SAMPLE = [[64,0,0,79,52,-8,48,0,0],[46,3,1,50,41,8,82,0,2],[27,3,1,27,19,8,30,0,2],[54,3,1,57,52,8,88,.4,1],[43,3,1,48,39,8,76,0,2]];
+    // Shown until live data arrives, or if it never does: [temp, code, is_day, hi, lo, utc offset h, 24 hourly temps]
+    const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
+    const SAMPLE = [[64,0,0,79,52,-8],[46,3,1,50,41,8],[27,3,1,27,19,8],[54,3,1,57,52,8],[43,3,1,48,39,8]].map(x => [...x, day(x[4], x[3])]);
 
     const TEXT = { 0:["Sunny","Clear"], 1:["Mostly Sunny","Mostly Clear"], 2:["Partly Cloudy"], 3:["Cloudy"], 45:["Foggy"], 48:["Foggy"], 51:["Drizzle"], 53:["Drizzle"], 55:["Drizzle"],
       56:["Freezing Drizzle"], 57:["Freezing Drizzle"], 61:["Light Rain"], 63:["Rain"], 65:["Heavy Rain"], 66:["Freezing Rain"], 67:["Freezing Rain"], 71:["Light Snow"], 73:["Snow"],
@@ -61,19 +58,19 @@
     const text = (c, day) => { const t = TEXT[c] || ["Cloudy"]; return t[day ? 0 : 1] || t[0]; };
     const localTime = off => { const d = new Date(Date.now() + off * 3600e3); let h = d.getUTCHours(); const m = String(d.getUTCMinutes()).padStart(2, "0"), ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; return `${h}:${m} ${ap}`; };
 
+    const hourAt = off => new Date(Date.now() + off * 3600e3).getUTCHours();
     function render(rows) {
-      document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, rh, mm, uv], i) => {
-        const city = CITIES[i], label = text(c, day);
-        return `<li class="city${city.me ? " me" : ""}" tabindex="0" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
-          <div class="sky" aria-hidden="true"><canvas class="flow"></canvas></div>
-          <span class="disc" style="background-image:url(${Look.photo(c, day)})" aria-hidden="true"></span>
-          <div><p class="where">${city.name}</p><span class="sub micro">${city.me ? "My Location" : localTime(off)} · <span class="rd">RH${Math.round(rh)} UV${Math.round(uv)}</span></span></div>
-          <span class="temp">${Math.round(t)}°</span>
-          <span class="cond">${Look.glyph(c, day)}${label}</span>
-          <span class="hl"><b>H:</b>${Math.round(hi)}° <b>L:</b>${Math.round(lo)}°</span>
+      document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours], i) => {
+        const city = CITIES[i], label = text(c, day), s = Look.sun(city.lat, city.lon), sh = Look.shade(c, day);
+        return `<li class="city${city.me ? " me" : ""}" tabindex="0" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
+          <span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>
+          <p class="where">${city.name}</p>
+          <span class="temp" style="text-shadow:${Look.cast(s, sh)}">${Math.round(t)}°</span>
+          <span class="sub">${Look.glyph(c, day)}${label} · ${city.me ? "My Location" : localTime(off)}</span>
+          <span class="hl">H:${Math.round(hi)}° L:${Math.round(lo)}°</span>
+          <span class="day" aria-hidden="true">${Look.cells("temp", hours, hourAt(off))}</span>
         </li>`;
       }).join("");
-      document.querySelectorAll(".sky .flow").forEach((cv, i) => Look.flow(cv, { flip:[i % 2, (i >> 1) % 2] }).sky(rows[i][1], rows[i][2]));
     }
     render(SAMPLE);
 
@@ -81,11 +78,11 @@
     function load() {
     const ticket = ++asked;
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c => c.lat).join(",")}&longitude=${CITIES.map(c => c.lon).join(",")}`
-      + `&current=temperature_2m,weather_code,is_day,relative_humidity_2m,precipitation&daily=temperature_2m_max,temperature_2m_min,uv_index_max&forecast_days=1&temperature_unit=fahrenheit&timezone=auto`;
+      + `&current=temperature_2m,weather_code,is_day&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&temperature_unit=fahrenheit&timezone=auto`;
     fetch(url).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
       const a = Array.isArray(d) ? d : [d]; if (a.length !== CITIES.length || ticket !== asked) return;
       render(a.map(x => [x.current.temperature_2m, x.current.weather_code, x.current.is_day, x.daily.temperature_2m_max[0], x.daily.temperature_2m_min[0], x.utc_offset_seconds / 3600,
-        x.current.relative_humidity_2m, x.current.precipitation, (x.daily.uv_index_max[0] ?? 0) * (x.current.is_day ? .8 : .35)]));   // night keeps some of the day's sun damage
+        x.hourly.temperature_2m.slice(0, 24)]));
     }).catch(() => {});
     }
     let at = "";
