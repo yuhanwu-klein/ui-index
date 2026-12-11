@@ -199,7 +199,7 @@ The user gave four references: Capsule's circle crops, the 485-X calculator, a r
    - the search field fogs and wipes;
    - the drop splashes.
 
-**Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (drizzle 8:7; the rest 9:2–9:9). They are downscaled to 400 px JPEG, 21–66 KB each. They are AI-generated, not real photographs, and show no people.
+**Images.** Nine Figma AI generations (gpt-image-2.5-flare), in the user's "Weather illustrations" file (drizzle 8:7; the rest 9:2–9:9). The model drew its own circle with a thin white or black rim, so each is cropped about 5% in from every edge before being downscaled to 400 px JPEG, 12–45 KB each. They are AI-generated, not real photographs, and show no people.
 
 **Checked**
 - The board was checked at 1440 px.
