@@ -24,7 +24,7 @@
     .flow { z-index:-2; }
     section { position:absolute; inset:0; padding:12px 14px; box-sizing:border-box; display:flex; flex-direction:column; }
     section:not(.on) { display:none; }
-    .cap { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.72; white-space:nowrap; }
+    .cap { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.65; white-space:nowrap; }
     .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.03em; opacity:.75; }
     button { font:inherit; color:inherit; }
     :focus-visible { outline:2px solid rgba(255,255,255,.85); outline-offset:2px; }
@@ -148,6 +148,7 @@
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
+  <script src="weather-look.js"></script>
   <script src="weather-material.js"></script>
   <script src="weather-here.js"></script>
 </head>
@@ -190,7 +191,7 @@
   <section class="refresh" data-c="refresh">
     <p class="cap">Update</p>
     <button class="drop" id="drop" type="button" aria-label="Refresh the forecast">
-      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1.5C9 7 4 12.2 4 18.3a8 8 0 0 0 16 0C20 12.2 15 7 12 1.5Z" fill="#fff"/><path d="M8.2 19.5a4 4 0 0 0 3.2 3.6" stroke="#8fb6dc" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1.5C9 7 4 12.2 4 18.3a8 8 0 0 0 16 0C20 12.2 15 7 12 1.5Z" fill="#fff"/><path d="M8.2 19.5a4 4 0 0 0 3.2 3.6" stroke="#000" stroke-opacity=".22" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
       <i></i><i></i>
     </button>
     <p class="when" id="when" aria-live="polite"><b>--°</b>Updating…</p>
@@ -209,13 +210,6 @@
     document.querySelector(`section[data-c="${C}"]`)?.classList.add("on");
     const $ = id => document.getElementById(id), r = Math.round, STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-    // Map-layer scales, shared by the layer legend and the colour under every card.
-    const SC = {
-      temp:{ lo:-10, hi:110, c:["#5b4bd8","#3d9be9","#57d1c9","#e6d85c","#f29b3c","#e0493a"] },
-      rain:{ lo:0, hi:100, c:["#a9c9e6","#7cc4ff","#2f6fe0","#6a3fd1"] },
-      wind:{ lo:0, hi:50, c:["#cfe8ff","#7fd3b5","#e9d36b","#e5873f","#c7413a"] },
-      uv:{ lo:0, hi:11, c:["#4caf50","#e8d84a","#f39a2e","#e2453a","#9b4fd0"] },
-      rh:{ lo:0, hi:100, c:["#e8d9a8","#9ccfb6","#4aa3c9","#2c5da8"] } };
 
     // Units are shared by every component through localStorage; the others follow a switch as it happens.
     const unit = () => localStorage.getItem("wx-unit") === "C" ? "C" : "F";
@@ -243,48 +237,13 @@
     const mat = document.querySelector(".mat");
     function surface() {
       if (!wx) return;
-      Material.paint(mat, { ...Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), seed:{ units:3, rain:5, list:7, search:9, refresh:11, layers:13 }[C], glaze:.3 });
+      Material.paint(mat, { ...Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), seed:{ units:3, rain:5, list:7, search:9, refresh:11, layers:13 }[C], glaze:Look.GLAZE });
     }
     new ResizeObserver(surface).observe(document.body);
 
-    // The colour underneath flows: soft blobs drawn from the card's own reading on its scale, drifting and
-    // breathing along it; a new reading (or a drag, a layer, an open row) eases the whole mesh to new colours.
-    const flow = document.querySelector(".flow"), fl = flow.getContext("2d");
-    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-    const rgba = (c, a) => `rgba(${c.map(r).join(",")},${a})`;
-    const colorAt = (k, f) => { const s = SC[k].c, x = clamp(f) * (s.length - 1), i = Math.min(s.length - 2, Math.floor(x)); return mix(hex(s[i]), hex(s[i + 1]), x - i); };
-    // The scales are tuned for a legend; under a card they are pushed to full, glowing colour at a chosen lightness.
-    function glow(c, L) {
-      const [R, G, B] = c.map(x => x / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn;
-      const h = d === 0 ? 0 : mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
-      const S = d === 0 ? 0 : Math.max(.78, d / (1 - Math.abs(mx + mn - 1))), q = (1 - Math.abs(2 * L - 1)) * S, X = q * (1 - Math.abs(h % 2 - 1)), m0 = L - q / 2;
-      return [[q, X, 0], [X, q, 0], [0, q, X], [0, X, q], [X, 0, q], [q, 0, X]][Math.floor(h) % 6].map(v => (v + m0) * 255);
-    }
-    const BLOBS = [[.25, .32, .8, 11, 0, 0, .46], [.9, .12, .6, 14, 2, -.3, .38], [.75, .98, .7, 12, 4, .3, .38], [.05, .92, .5, 17, 1, .14, .42]];   // x, y, radius, period (s), phase, step along the scale, lightness
-    const FLIP = { units:[0, 0], rain:[1, 0], list:[0, 1], search:[1, 0], refresh:[1, 1], layers:[0, 1] }[C];   // same reading, a different arrangement per card
-    let want = { k:"temp", f:.55 }, cols = null, running = false;
-    function tint(k, v) { const S = SC[k]; want = { k, f:clamp((v - S.lo) / (S.hi - S.lo)) }; if (!running) { running = true; requestAnimationFrame(flowDraw); } }
-    function flowDraw(now) {
-      const t = STILL ? 0 : now / 1000, { k, f } = want, cw = Math.ceil(flow.clientWidth / 4), ch = Math.ceil(flow.clientHeight / 4);
-      if (flow.width !== cw || flow.height !== ch) { flow.width = cw; flow.height = ch; }
-      const goal = [glow(colorAt(k, f), wx && !wx.day ? .12 : .2),
-        ...BLOBS.map(b => glow(colorAt(k, f + b[5] + Math.sin(t * Math.PI / b[3] + b[4]) * .08), b[6]))];
-      cols = goal.map((c, i) => cols && !STILL ? mix(cols[i], c, .05) : c);
-      const m = Math.max(cw, ch);
-      fl.fillStyle = rgba(cols[0], 1); fl.fillRect(0, 0, cw, ch);
-      BLOBS.forEach(([x, y, rad, p, ph], i) => {
-        x = FLIP[0] ? 1 - x : x; y = FLIP[1] ? 1 - y : y;
-        const cx = (x + Math.sin(t * 2 * Math.PI / p + ph) * .14) * cw, cy = (y + Math.cos(t * 2 * Math.PI / (p * 1.3) + ph) * .14) * ch;
-        const g = fl.createRadialGradient(cx, cy, 0, cx, cy, rad * m * (1 + Math.sin(t * 4 / p + ph) * .1));
-        g.addColorStop(0, rgba(cols[i + 1], .95)); g.addColorStop(.55, rgba(cols[i + 1], .45)); g.addColorStop(1, rgba(cols[i + 1], 0));
-        fl.globalCompositeOperation = i ? "screen" : "source-over"; fl.fillStyle = g; fl.fillRect(0, 0, cw, ch);   // overlaps brighten instead of going muddy
-      });
-      fl.globalCompositeOperation = "source-over";
-      const v = fl.createRadialGradient(cw / 2, ch * .45, m * .2, cw / 2, ch * .45, m * .8);   // keep white type legible on the bright colours
-      v.addColorStop(0, "rgba(6,10,24,.08)"); v.addColorStop(1, "rgba(6,10,24,.34)");
-      fl.fillStyle = v; fl.fillRect(0, 0, cw, ch);
-      if (STILL) running = false; else requestAnimationFrame(flowDraw);
-    }
+    // The colour underneath flows (weather-look.js): the card's own reading on its scale; same reading, a different arrangement per card.
+    const mesh = Look.flow(document.querySelector(".flow"), { flip:{ units:[0, 0], rain:[1, 0], list:[0, 1], search:[1, 0], refresh:[1, 1], layers:[0, 1] }[C] });
+    const tint = (k, v) => mesh.tint(k, v, !!wx && !wx.day);
     tint("temp", 60);
 
     // ---- units: the knob carries the temperature; heat makes it drip, cold frosts it
@@ -333,7 +292,7 @@
         if (cv.width !== r(w * dpr)) { cv.width = r(w * dpr); cv.height = r(h * dpr); }
         g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
         const y0 = h * (1 - shown / 100), amp = 1.2 + Math.abs(slosh) * .6 + Math.abs(vel) * .03;
-        const grad = g.createLinearGradient(0, y0, 0, h); grad.addColorStop(0, "rgba(170,215,255,.75)"); grad.addColorStop(1, "rgba(60,130,210,.8)");
+        const grad = g.createLinearGradient(0, y0, 0, h); grad.addColorStop(0, "rgba(255,255,255,.6)"); grad.addColorStop(1, "rgba(255,255,255,.28)");
         g.fillStyle = grad; g.beginPath(); g.moveTo(0, h);
         for (let x = 0; x <= w; x += 2) g.lineTo(x, y0 + Math.sin(x / w * Math.PI * 2 + now / 260) * amp + Math.sin(x / w * Math.PI + now / 410) * slosh);
         g.lineTo(w, h); g.closePath(); g.fill();
@@ -448,7 +407,7 @@
     if (C === "layers") {
       const L = [
         ["temp", "Temp", () => wx.t, v => deg(v)], ["rain", "Rain", () => wx.pp, v => `${r(v)}%`], ["wind", "Wind", () => wx.ws, v => `${r(v)} mph`],
-        ["uv", "UV", () => wx.uv, v => `${r(v)}`], ["rh", "Humidity", () => wx.rh, v => `${r(v)}%`] ].map(([k, name, get, fmt]) => [k, name, `linear-gradient(0deg,${SC[k].c.join(",")})`, SC[k].lo, SC[k].hi, get, fmt]);
+        ["uv", "UV", () => wx.uv, v => `${r(v)}`], ["rh", "Humidity", () => wx.rh, v => `${r(v)}%`] ].map(([k, name, get, fmt]) => [k, name, Look.ramp(k), Look.SC[k].lo, Look.SC[k].hi, get, fmt]);
       let sel = Math.max(0, L.findIndex(x => x[0] === localStorage.getItem("wx-layer"))), hi = sel;
       const pick = $("pick"), menu = $("menu");
       const legend = () => {

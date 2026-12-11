@@ -107,3 +107,54 @@ The user pointed to two references, the Ai OS widget concept and a sheet of Live
 - The board was checked at 1440 px.
 - There were no console errors.
 - Reduced motion draws one still frame. This was checked in code only.
+
+## One visual system across the whole UI
+
+The user said the set did not read as one complete visual system. They asked for the visual rules to be unified, and allowed animations and icons that felt too cute or cartoonish to be removed. The audit found three languages on one board:
+- the home screen used a landscape photo over a sky gradient, glass characters with faces, and an eye that blinked and followed the pointer;
+- the city list used sky gradients, drifting clouds and stars, and swaying landmark characters;
+- the components used the new flowing colour.
+
+Each surface also had its own temperature palette and its own blue-tinted glass. The orange accent and the pink riso shadow added further colours that carried no data.
+
+### Rules (in `weather-look.js`, loaded by all three pages)
+
+1. **Colour comes only from a reading.** Each quantity has one scale: temperature, rain, wind, UV and humidity. That same scale draws:
+   - the map legend;
+   - the 10-day range bars;
+   - the melting lens;
+   - every surface.
+2. **Surfaces are the flowing mesh of that colour.** This applies to each city card (that city's temperature), to the home screen (the hour under the lens, so scrubbing recolours the screen) and to each component (its own reading). Night deepens the base. Pale colours get a deeper scrim so white type holds.
+3. **Type and glyphs are white.** There is one flat glyph family: sun, moon, cloud, rain, snow, fog and thunder. The glyphs have no faces and no colours of their own. The index line and the wind needle are white.
+4. **Glass is neutral.** Panels on a surface use dark glass, and controls use white glass. The blue-tinted panel, toolbar and hub colours are gone.
+5. **One material strength.** The Tactile wear uses `Look.GLAZE` (0.3) everywhere. Frost and beads stay at full strength.
+6. **Captions are one style.** They are set uppercase, semibold, with 0.06em tracking at 65% white. Mono is used only for raw readings.
+
+### Removed as too cute or off-system
+- The glass weather characters in the home header, now the condition word.
+- The landmark characters and their sway on city cards.
+- The coloured condition images.
+- The eye on the Now icon and its pointer tracking.
+- The blinking dot on the 10-day bar.
+- The wind card's lean and its cloth-like row ripple. The needle and air streaks stay.
+- The Cupertino landscape photo. It showed Cupertino wherever the viewer was.
+- The sky gradients, clouds and stars.
+- The pink riso misregistration.
+
+### Kept
+- The melting and jelly lens.
+- The dripping and frosted knob.
+- The sloshing water.
+- The fogged search field.
+- The splash on refresh.
+
+The user asked for these behaviours. They are the Tactile theme's physical responses to heat, cold and water, not mascots.
+
+The character and landmark image files (`weather-*.webp/png`, `landmark-*.webp`) are no longer used by any page. They are still in the repository.
+
+**Checked**
+- All eight frames load the shared module, have their mesh, and show no character images (pane check).
+- The board was checked at 1440 px.
+- At 375 px there is no horizontal overflow, and city cards fit.
+- City cards are legible at 16°F under frost.
+- Nothing was checked on a real device.

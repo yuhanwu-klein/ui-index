@@ -8,10 +8,9 @@
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
     body { min-height:100vh; display:grid; place-items:center; background:#e9e9e6; font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
-    .screen { position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:#fff; background:linear-gradient(180deg,#2b68b0 0%,#3f82c7 38%,#6ea5d9 72%,#8db9e2 100%); transition:background 600ms ease; }
-    .screen.cloud { background:linear-gradient(180deg,#56697f 0%,#6d8197 40%,#8a9cb0 75%,#a3b2c3 100%); }
-    .screen.rain { background:linear-gradient(180deg,#3a4859 0%,#4d5d70 40%,#647588 75%,#7b8b9c 100%); }
-    .screen.night { background:linear-gradient(180deg,#0a1529 0%,#14264a 45%,#22396a 80%,#2d4778 100%); }
+    .screen { position:relative; width:390px; height:clamp(844px,100vh,874px); flex:none; overflow:hidden; color:#fff; background:#1c2a44; }
+    /* The surface is the colour of the hour's temperature, flowing (weather-look.js); scrub the dial and it follows. */
+    .bg { position:absolute; inset:0; width:100%; height:100%; }
 
     /* Status bar + Dynamic Island */
     .framed .island { display:none; } /* the device frame brings its own Dynamic Island */
@@ -19,12 +18,11 @@
     .status { position:absolute; inset:0 0 auto; height:54px; display:flex; align-items:center; justify-content:space-between; padding:4px 30px 0 52px; font-size:17px; font-weight:600; letter-spacing:-.01em; z-index:4; }
     .status .icons { display:flex; align-items:center; gap:6px; }
 
-    .photo { position:absolute; inset:0 0 auto; height:420px; background:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/StevensCreekReservoir.jpg/1280px-StevensCreekReservoir.jpg") center 40% / cover; filter:brightness(.6) saturate(1.05) contrast(1.05); -webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%); mask-image:linear-gradient(180deg,#000 45%,transparent 100%); }
     .scroll { position:absolute; inset:0; padding:94px 16px 110px; overflow-y:auto; scrollbar-width:none; }
     .scroll::-webkit-scrollbar { display:none; }
 
     /* Header */
-    .head { text-align:center; text-shadow:0 1px 6px rgba(0,40,90,.18); }
+    .head { text-align:center; text-shadow:0 1px 6px rgba(0,10,30,.22); }
     .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
     /* where the place came from, as Apple's "MY LOCATION" line; tap to ask for the precise location */
     .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 2px; padding:2px 8px; border:0; border-radius:10px; background:none; color:inherit; font:inherit;
@@ -36,22 +34,11 @@
     .head .temp em { font-style:normal; }
     .head .cond,.head .hl { margin:0; font-size:20px; font-weight:500; line-height:1.3; }
     .head .cond { opacity:.92; }
-    /* illustrated condition, replaces the word */
-    .fig { position:relative; display:block; width:92px; height:92px; margin:-8px auto -6px; }
-    .fig > img, .fig > .frost { position:absolute; left:0; top:0; width:100%; height:100%; }
-    .fig > img { filter:brightness(1.28) contrast(.9) saturate(1.05); }   /* lighter tints, still clearly coloured */
-    /* The character glows in its own colours: a blurred, brightened copy of the same animation sits behind it. */
-    .fig > .halo { filter:blur(10px) saturate(1.8) brightness(1.7); opacity:.9; transform:scale(1.12); pointer-events:none; }
-    .fig > .still { left:15.6%; top:7.4%; width:68.75%; height:68.75%; }   /* the still is a crop of the full animated frame */
-    /* Frosted glass: the photo behind is blurred and brightened inside the character's own silhouette,
-       then the tinted, semi-transparent character sits on top. */
-    .fig > .frost { -webkit-backdrop-filter:blur(7px) saturate(2) brightness(1.8); backdrop-filter:blur(7px) saturate(2) brightness(1.8);
-      -webkit-mask:var(--m) center / 100% 100% no-repeat; mask:var(--m) center / 100% 100% no-repeat; }
     .head .hl { display:flex; align-items:center; justify-content:center; gap:8px; min-height:26px; }
     .back { border:0; border-radius:99px; padding:2px 10px; background:rgba(255,255,255,.22); color:#fff; font:600 13px/1.4 inherit; font-family:inherit; cursor:pointer; text-shadow:none; }
 
     /* Cards */
-    .card { position:relative; isolation:isolate; overflow:hidden; margin-top:16px; border-radius:16px; background:rgba(18,64,120,.22); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    .card { position:relative; isolation:isolate; overflow:hidden; margin-top:16px; border-radius:16px; background:rgba(8,12,28,.18); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
     /* 触感 Tactile: the weather has been at the glass (weather-material.js). Damp leaves lichen, rain leaves ink and beads
        of condensation, sun leaves it faded, cold grows rime from the rim. Stains show at half strength, beads and frost in full. */
     .card > .mat { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
@@ -78,12 +65,12 @@
     .ruler { position:absolute; left:0; right:0; bottom:4px; width:100%; height:28px; pointer-events:none; }
     .hour .t { font-size:14px; font-weight:600; }
     .hour .v { font-size:20px; font-weight:500; padding-left:5px; font-variant-numeric:tabular-nums; }
-    /* Instrument details: a single orange index colour, specs set in mono, scales on every bar. */
-    :root { --index:#ff6a2b; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
+    /* Instrument details: a white index, specs set in mono, scales on every bar. */
+    :root { --index:#fff; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
     .index { position:absolute; left:50%; bottom:4px; width:2px; height:27px; margin-left:-1px; border-radius:1px; background:var(--index); z-index:2; pointer-events:none; }
     .label .spec { margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.04em; color:rgba(255,255,255,.45); }
 
-    .label { display:flex; align-items:center; gap:6px; padding:11px 16px 9px; color:rgba(255,255,255,.62); font-size:12.5px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+    .label { display:flex; align-items:center; gap:6px; padding:11px 16px 9px; color:rgba(255,255,255,.65); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
     .days { margin:0 16px; }
     .wind { display:grid; grid-template-columns:1fr 108px; align-items:center; gap:14px; padding:0 16px 12px; }
     .wind dl { margin:0; font-size:15px; }
@@ -91,9 +78,8 @@
     .wind dt { color:rgba(255,255,255,.62); }
     .wind dd { margin:0; font-weight:500; font-variant-numeric:tabular-nums; }
     .wind .wname { margin:7px 0 0; font-size:13px; color:rgba(255,255,255,.62); }
-    /* The whole wind card is in the weather: it leans, its rows ripple after it like cloth, and air streaks across it. */
-    #windcard { position:relative; overflow:hidden; transform-origin:50% 100%; will-change:transform; }
-    #windcard .blow { will-change:transform; }
+    /* Air streaks cross the wind card in the wind's own direction. */
+    #windcard { position:relative; overflow:hidden; }
     #windcard .air { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .vane { display:block; width:108px; height:108px; }
     .day { width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
@@ -104,15 +90,11 @@
     .day .lo, .day .hi { font-variant-numeric:tabular-nums; }
     .range .tk { position:absolute; top:-3px; width:1px; height:10px; margin-left:-.5px; background:rgba(255,255,255,.2); }
     .day .hi { text-align:right; }
-    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,30,70,.28); }
-    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,#94d9a3,#e7d84f,#f3a33a); box-shadow:1px -1px 0 rgba(255,72,176,.55); } /* riso misregistration */
-    .range .now { position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(18,64,120,.45); }
-    .range .now::after { content:""; position:absolute; left:2.5px; top:2.5px; width:3px; height:3px; border-radius:50%; background:#0b1b30; animation:blink 5s infinite; }
-    @keyframes blink { 0%,90%,98%,100% { transform:scaleY(1); } 94% { transform:scaleY(0); } }
-    @media (prefers-reduced-motion: reduce) { .range .now::after { animation:none; } }
-
+    .range { position:relative; height:4px; margin:0 6px; border-radius:2px; background:rgba(0,0,0,.22); }
+    .range .fill { position:absolute; top:0; bottom:0; border-radius:2px; background:linear-gradient(90deg,#94d9a3,#e7d84f,#f3a33a); }
+    .range .now { position:absolute; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,0,0,.3); }
     /* Bottom toolbar */
-    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(30,80,140,.42); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:.5px solid rgba(255,255,255,.22); }
+    .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:rgba(8,12,28,.3); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:.5px solid rgba(255,255,255,.22); }
     .dots { display:flex; align-items:center; gap:8px; margin-top:7px; }
     .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.45); }
     /* Film grain over the sky. */
@@ -123,6 +105,7 @@
 </head>
 <body>
   <div class="screen" role="region" aria-label="Weather app home screen">
+    <canvas class="bg" id="bg" aria-hidden="true"></canvas>
     <div class="island"></div>
     <div class="status">
       <span>9:41</span>
@@ -133,8 +116,6 @@
       </span>
     </div>
 
-    <!-- Photo: Stevens Creek Reservoir, Cupertino, by Elf, CC BY-SA 3.0, via Wikimedia Commons -->
-    <div class="photo" role="img" aria-label="Stevens Creek Reservoir, Cupertino" title="Stevens Creek Reservoir, Cupertino. Photo by Elf, CC BY-SA 3.0, Wikimedia Commons"></div>
     <div class="scroll">
       <header class="head">
         <button class="mine" id="mine" type="button">Locating…</button>
@@ -153,17 +134,17 @@
 
       <section class="card" id="windcard">
         <canvas class="air" id="air" aria-hidden="true"></canvas>
-        <div class="label blow"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M1 4.5h8.2a2 2 0 1 0-2-2M1 8h11a2 2 0 1 1-2 2M1 11.2h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Wind<span class="spec">AT 10 M · MPH</span></div>
+        <div class="label"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M1 4.5h8.2a2 2 0 1 0-2-2M1 8h11a2 2 0 1 1-2 2M1 11.2h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Wind<span class="spec">AT 10 M · MPH</span></div>
         <div class="wind">
           <div>
             <dl>
-              <div class="row blow"><dt>Wind</dt><dd id="ws">9 mph</dd></div>
-              <div class="row blow"><dt>Gusts</dt><dd id="wg">14 mph</dd></div>
-              <div class="row blow"><dt>Direction</dt><dd id="wd">280° W</dd></div>
+              <div class="row"><dt>Wind</dt><dd id="ws">9 mph</dd></div>
+              <div class="row"><dt>Gusts</dt><dd id="wg">14 mph</dd></div>
+              <div class="row"><dt>Direction</dt><dd id="wd">280° W</dd></div>
             </dl>
-            <p class="wname blow" id="wname">Zephyros, the west wind</p>
+            <p class="wname" id="wname">Zephyros, the west wind</p>
           </div>
-          <svg class="vane blow" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg>
+          <svg class="vane" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg>
         </div>
       </section>
 
@@ -183,22 +164,12 @@
 
     <svg width="0" height="0" style="position:absolute">
       <defs>
-        <g id="sun"><circle cx="13" cy="13" r="5.2" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.4M13 21.1v2.4M2.5 13h2.4M21.1 13h2.4M5.6 5.6l1.7 1.7M18.7 18.7l1.7 1.7M5.6 20.4l1.7-1.7M18.7 7.3l1.7-1.7"/></g></g>
-        <g id="partly"><circle cx="10" cy="10" r="4.4" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v1.9M1.8 10h1.9M4.2 4.2l1.3 1.3M15.8 4.2l-1.3 1.3"/></g><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
         <filter id="wobble" x="-5%" y="-5%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.03" numOctaves="1" seed="3"><animate attributeName="baseFrequency" dur="16s" values="0.01 0.03;0.014 0.042;0.01 0.03" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
-        <path id="cloudP" d="M7 20h12.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.5 1.6A3.7 3.7 0 0 0 7 20Z" fill="#fff"/>
-        <g id="cloud"><use href="#cloudP"/></g>
-        <g id="moon"><path d="M15 4.5a8.5 8.5 0 1 0 7 13A7.2 7.2 0 0 1 15 4.5Z" fill="#fff"/></g>
-        <g id="partly-night"><path d="M10.5 3a6 6 0 1 0 5 9.3A5 5 0 0 1 10.5 3Z" fill="#fff" opacity=".9"/><path d="M8.5 22.5h11a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1.4 3.3 3.3 0 0 0-.9 6.6Z" fill="#fff"/></g>
-        <g id="rain"><use href="#cloudP" transform="translate(0 -3)"/><path d="M9.5 20.5l-1 3M13.5 20.5l-1 3M17.5 20.5l-1 3" stroke="#5ac8fa" stroke-width="1.8" stroke-linecap="round"/></g>
-        <g id="drizzle"><use href="#cloudP" transform="translate(0 -3)"/><g fill="#5ac8fa"><circle cx="9.5" cy="21.5" r="1"/><circle cx="13.5" cy="22.5" r="1"/><circle cx="17.5" cy="21.5" r="1"/></g></g>
-        <g id="snow"><use href="#cloudP" transform="translate(0 -3)"/><g fill="#fff"><circle cx="9.5" cy="21.5" r="1.2"/><circle cx="13.5" cy="23" r="1.2"/><circle cx="17.5" cy="21.5" r="1.2"/></g></g>
-        <g id="fog"><path d="M5 10h16M3.5 14h19M6 18h14" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></g>
-        <g id="thunder"><use href="#cloudP" transform="translate(0 -3)"/><path d="M13.5 17.5 10.8 22h3l-1.6 3.6" fill="none" stroke="#ffd60a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
       </defs>
     </svg>
   </div>
 
+  <script src="weather-look.js"></script>
   <script src="weather-material.js"></script>
   <script src="weather-here.js"></script>
   <script>
@@ -208,43 +179,13 @@
 
     const $ = id => document.getElementById(id), r = Math.round;
     const TEXT = { 0:["Sunny","Clear"], 1:["Mostly Sunny","Mostly Clear"], 2:["Partly Cloudy"], 3:["Cloudy"], 45:["Foggy"], 48:["Foggy"], 51:["Drizzle"], 53:["Drizzle"], 55:["Drizzle"], 56:["Freezing Drizzle"], 57:["Freezing Drizzle"], 61:["Light Rain"], 63:["Rain"], 65:["Heavy Rain"], 66:["Freezing Rain"], 67:["Freezing Rain"], 71:["Light Snow"], 73:["Snow"], 75:["Heavy Snow"], 77:["Snow"], 80:["Showers"], 81:["Showers"], 82:["Heavy Showers"], 85:["Snow Showers"], 86:["Snow Showers"], 95:["Thunderstorms"], 96:["Thunderstorms"], 99:["Thunderstorms"] };
-    // Illustrated labels: every condition label maps to an animated GIF; the word stays as alt text.
-    const ART = Object.fromEntries(Object.entries({
-      "sunny": ["Sunny", "Mostly Sunny"],
-      "clear-night": ["Clear", "Mostly Clear"],
-      "partly-cloudy": ["Partly Cloudy"],
-      "cloudy": ["Cloudy"],
-      "fog": ["Foggy"],
-      "drizzle": ["Drizzle", "Freezing Drizzle"],
-      "rain": ["Light Rain", "Rain", "Heavy Rain", "Freezing Rain", "Showers", "Heavy Showers"],
-      "snow": ["Light Snow", "Snow", "Heavy Snow", "Snow Showers"],
-      "thunder": ["Thunderstorms"],
-    }).flatMap(([file, labels]) => labels.map(l => [l, `weather-${file}.webp`])));
     const text = (c, day = 1) => { const t = TEXT[c] || ["Cloudy"]; return t[day ? 0 : 1] || t[0]; };
-    const icon = (c, day = 1) => c <= 1 ? (day ? "sun" : "moon") : c === 2 ? (day ? "partly" : "partly-night") : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : (c >= 71 && c <= 77) || c >= 85 && c <= 86 ? "snow" : c >= 95 ? "thunder" : "rain";
-    const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;   // a still replaces the header GIF
-    const sky = (c, day) => !day ? "night" : c <= 1 ? "" : c <= 48 ? "cloud" : "rain";
+    const STILL = Look.STILL;
     // The weather, said through clothes.
     const wear = (t, c) => c >= 51 && c < 95 ? "bring the trench" : t >= 80 ? "linen and little else" : t >= 68 ? "enough to lift a linen collar" : t >= 55 ? "a light knit will do" : t >= 45 ? "wear the wool coat" : "layer up, then layer again";
-    // Range bar colours follow temperature, like the real app, mixed from Riso inks:
-    // Cornflower, Aqua, Mint, Yellow, Sunflower, Orange, Fluorescent Pink (light inks, so they read on the blue glass).
-    const STOPS = [[30,"#62a8e5"],[45,"#5ec8e5"],[56,"#82d8d5"],[66,"#ffe800"],[76,"#ffb511"],[86,"#ff6c2f"],[96,"#ff48b0"]];
-    const tint = t => { for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) return STOPS[i - 1][0] + (STOPS[i][0] - STOPS[i - 1][0]) / 2 > t ? STOPS[i - 1][1] : STOPS[i][1]; return STOPS[STOPS.length - 1][1]; };
-    // "Now" always has an eye: on the sun, in the cloud, on the moon.
-    const EYE = { sun:[13,13,"#ffd60a"], moon:[11.5,13.5,"#fff"], fog:[13,14,"#fff"] };
-    const eye = name => { const [x, y, lid] = EYE[name] || [14, 14.5, "#fff"];
-      return `<circle cx="${x}" cy="${y}" r="2.4" fill="#2b5f9e"/><circle class="pupil" cx="${x}" cy="${y}" r="1.1" fill="#0b1b30"/><ellipse cx="${x}" cy="${y}" rx="2.7" ry="0" fill="${lid}"><animate attributeName="ry" dur="5s" repeatCount="indefinite" keyTimes="0;.9;.94;.98;1" values="0;0;2.7;0;0"/></ellipse>`; };
-    const svg = (name, extra = "") => `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><use href="#${name}"/>${extra}</svg>`;
+    const flow = Look.flow($("bg"));
     const hourLabel = iso => { const h = +iso.slice(11, 13); return `${h % 12 || 12}${h < 12 ? "AM" : "PM"}`; };
 
-    let lastArt = null;
-    function figure(c, day) {
-      const label = text(c, day), art = ART[label];
-      if (art === lastArt && art) return null; lastArt = art;   // same character: leave the GIF running
-      if (!art) return label;
-      const src = STILL ? art.replace(".webp", ".png") : art, cls = STILL ? ' class="still"' : "";
-      return `<span class="fig"><img class="halo${STILL ? " still" : ""}" src="${src}" alt="" aria-hidden="true"><i class="frost${STILL ? " still" : ""}" style="--m:url(${src})"></i><img${cls} src="${src}" alt="${label}"></span>`;
-    }
     // The big number rolls to its new value instead of jumping.
     let shown = null, rolling = 0;
     function roll(to) {
@@ -254,11 +195,6 @@
         $("tv").textContent = r(from + (to - from) * e) + "°"; if (k < 1) rolling = requestAnimationFrame(step); };
       rolling = requestAnimationFrame(step);
     }
-    // The eye on the Now icon follows the finger (or the pointer) around the screen.
-    document.addEventListener("pointermove", e => { if (STILL) return;
-      document.querySelectorAll(".pupil").forEach(p => { const b = p.ownerSVGElement.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), m = Math.hypot(dx, dy) || 1;
-        p.setAttribute("transform", `translate(${(dx / m * .9).toFixed(2)} ${(dy / m * .9).toFixed(2)})`); }); });
-
     // ---- Wind vane. The eight winds carry the names carved on the Tower of the Winds in Athens.
     const WINDS = [["N","Boreas","north"],["NE","Kaikias","northeast"],["E","Apeliotes","east"],["SE","Euros","southeast"],["S","Notos","south"],["SW","Lips","southwest"],["W","Zephyros","west"],["NW","Skiron","northwest"]];
     $("vane").innerHTML = (() => { let s = "";
@@ -266,17 +202,15 @@
         if (big) continue;   // the letters sit where the cardinal ticks would be
         s += `<line class="rt" data-a="${a}" x1="${(54 + r1 * Math.cos(rad)).toFixed(1)}" y1="${(54 + r1 * Math.sin(rad)).toFixed(1)}" x2="${(54 + 51 * Math.cos(rad)).toFixed(1)}" y2="${(54 + 51 * Math.sin(rad)).toFixed(1)}" stroke="#fff" stroke-opacity="${mid ? .7 : .3}" stroke-width="${mid ? 1.2 : .8}"/>`; }
       s += [["N",54,13],["E",96,58],["S",54,101],["W",12,58]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" fill-opacity=".75">${l}</text>`).join("");
-      s += `<g id="needle"><path d="M54 16 49.5 25h9Z" fill="#ff6a2b"/><path d="M54 24v62" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="54" cy="89" r="3" fill="none" stroke="#fff" stroke-width="2"/></g>`;
-      s += `<g id="hub"><circle cx="54" cy="54" r="19" fill="#2a5d97"/><text id="vs" x="54" y="55" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text><text x="54" y="66" text-anchor="middle" font-size="9" font-weight="600" fill="#fff" fill-opacity=".7">mph</text></g>`;
+      s += `<g id="needle"><path d="M54 16 49.5 25h9Z" fill="#fff"/><path d="M54 24v62" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="54" cy="89" r="3" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+      s += `<g id="hub"><circle cx="54" cy="54" r="19" fill="#fff" fill-opacity=".16"/><text id="vs" x="54" y="55" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text><text x="54" y="66" text-anchor="middle" font-size="9" font-weight="600" fill="#fff" fill-opacity=".7">mph</text></g>`;
       return s; })();
     // The needle is a damped spring that never quite settles. Its flutter gets faster and wider with the wind,
     // and gusts arrive as beats: a kick to the needle, a pulse of the hub, and a flash that runs round the ring
     // from upwind to downwind. More wind, more often, harder.
     const vane = { a:100, v:0, to:100, ws:7, wg:12, t:0, beat:0, pulse:0, side:1 };
-    // The card is one spring pushed by the wind; each row replays the card's motion a beat later, so a gust
-    // travels through the panel like a ripple through cloth. Air streaks cross it in the wind's own direction.
-    const card = $("windcard"), air = $("air"), ax = air.getContext("2d"), BLOW = [...card.querySelectorAll(".blow")];
-    const sway = { x:0, v:0, hist:[] }, streaks = [];
+    // Air streaks cross the card in the wind's own direction.
+    const card = $("windcard"), air = $("air"), ax = air.getContext("2d"), streaks = [];
     function gustStreaks(n, fast) { for (let i = 0; i < n; i++) streaks.push({ u:Math.random(), w:Math.random(), life:0, fast }); }
     const RING = [...$("vane").querySelectorAll(".rt")].map(l => [l, +l.dataset.a, +l.getAttribute("stroke-opacity")]);
     const drawVane = () => $("needle").setAttribute("transform", `rotate(${vane.a.toFixed(2)} 54 54)`);
@@ -292,21 +226,12 @@
       const ws = vane.ws, g = Math.max(0, vane.wg - ws), T = now / 1000, f = 1 + ws / 6;
       const hunt = (Math.sin(T * 2.4 * f) * .6 + Math.sin(T * 5.3 * f + 1) * .4) * Math.min(32, 1.5 + ws * .9 + g * 1.4);
       if (now - vane.beat > Math.max(420, 1900 - ws * 75 - g * 40)) { vane.beat = now; vane.side = -vane.side; vane.v += vane.side * (40 + ws * 6 + g * 14); vane.pulse = 1;
-        sway.v += 30 + ws * 7 + g * 9; gustStreaks(Math.round(3 + (ws + g) / 4), true); }
+        gustStreaks(Math.round(3 + (ws + g) / 4), true); }
       vane.pulse *= Math.exp(-dt * 4.5);
       vane.v += ((vane.to + hunt - vane.a) * 70 - vane.v * 9) * dt; vane.a += vane.v * dt; drawVane();
       const p = vane.pulse, front = vane.a + 180 * p;           // the flash starts upwind and runs to the arrow
       $("hub").setAttribute("transform", `translate(54 54) scale(${(1 + .14 * p * Math.min(1, .3 + (ws + g) / 14)).toFixed(3)}) translate(-54 -54)`);
-      // panel: lean with the wind, flutter, and take each gust; rows follow 70 ms apart
-      const rad = (vane.to % 360) * Math.PI / 180, dx = Math.sin(rad), dy = -Math.cos(rad), hx = Math.abs(dx) < .35 ? (dx < 0 ? -.35 : .35) : dx;
-      const lean = Math.min(9, ws * .3), flut = (Math.sin(T * 3.1 * f) * .6 + Math.sin(T * 7.7 * f + 2) * .4) * (.4 + ws * .1 + g * .12);
-      sway.v += ((lean + flut - sway.x) * 60 - sway.v * 6) * dt; sway.x += sway.v * dt;
-      sway.hist.push([now, 14 * Math.tanh(sway.x / 14)]);   // soft limit, so a storm never throws text off the card while (sway.hist.length && now - sway.hist[0][0] > 600) sway.hist.shift();
-      const at = t => { for (let i = sway.hist.length - 1; i >= 0; i--) if (sway.hist[i][0] <= t) return sway.hist[i][1]; return sway.hist[0][1]; };
-      const sx = 14 * Math.tanh(sway.x / 14);
-      card.style.transform = `translate(${(sx * hx * .35).toFixed(2)}px,${(sx * dy * .12).toFixed(2)}px) skewX(${(-sx * hx * .22).toFixed(2)}deg)`;
-      BLOW.forEach((el, i) => { const x = at(now - 70 * (i + 1)) * (1 + i * .08);
-        el.style.transform = `translate(${(x * hx * .7).toFixed(2)}px,${(x * dy * .25).toFixed(2)}px) rotate(${(x * hx * (el === BLOW[BLOW.length - 1] ? .5 : .12)).toFixed(2)}deg)`; });
+      const rad = (vane.to % 360) * Math.PI / 180, dx = Math.sin(rad), dy = -Math.cos(rad);
       // air: thin streaks moving downwind, more and faster with the wind
       const Wc = card.clientWidth, Hc = card.clientHeight, dpr = devicePixelRatio || 1;
       if (air.width !== Math.round(Wc * dpr) || air.height !== Math.round(Hc * dpr)) { air.width = Math.round(Wc * dpr); air.height = Math.round(Hc * dpr); }
@@ -334,12 +259,12 @@
     }
     function preview(i) {
       if (i === picked) return; picked = i;
-      const h = data.hours[i], t = r(h.t), w = when(i), fig = figure(h.c, h.day);
-      roll(t);
-      if (fig != null) $("cond").innerHTML = fig;
+      const h = data.hours[i], t = r(h.t), w = when(i);
+      roll(t); flow.tint("temp", h.t, !h.day);
+      $("cond").textContent = text(h.c, h.day);
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
       const ht = Material.fromWeather({ t:h.t }).heat;
-      $("lens").style.setProperty("--lens", w || ht > .1 ? tint(t) + Math.round(64 + ht * 80).toString(16) : "");
+      $("lens").style.setProperty("--lens", w || ht > .1 ? Look.color("temp", t, ((64 + ht * 80) / 255).toFixed(2)) : "");
       dial.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
       dial.children[i + 1].setAttribute("aria-pressed", "true");
       wind(h); surface(h); lensState(h);
@@ -352,7 +277,7 @@
       $("surf").textContent = `RH ${r(h.rh ?? 60)}% · UV ${(h.uv ?? 0).toFixed(0)} · RAIN ${r(h.pp ?? 0)}%`;
       const key = [st.damp, st.wet, st.sun, st.cold, st.bead].map(v => v.toFixed(2)).join();
       if (key === surfKey) return; surfKey = key;
-      cancelAnimationFrame(surfRAF); surfRAF = requestAnimationFrame(() => MATS.forEach(([m, seed]) => Material.paint(m, { ...st, seed, glaze:.5 })));
+      cancelAnimationFrame(surfRAF); surfRAF = requestAnimationFrame(() => MATS.forEach(([m, seed]) => Material.paint(m, { ...st, seed, glaze:Look.GLAZE })));
     }
     // The lens answers the hour's temperature. Hot: its lower edge sags and drips, a drop falls now and then.
     // Cold: rime grows on it and its rim turns icy. Turned fast, it squashes and springs back.
@@ -433,22 +358,21 @@
 
     function render(d) {
       const rel = data ? picked - data.nowIdx : 0;
-      data = d; picked = -1; lastArt = null;
+      data = d; picked = -1;
       const now = r(d.now.t);
-      document.querySelector(".screen").className = "screen " + sky(d.now.c, d.now.day);
       const wet = d.now.c < 51 && (d.next || []).find(h => h.c >= 51);
       const lead = wet ? `${text(wet.c)} expected around ${hourLabel(wet.time)}.` : `${text(d.now.c, d.now.day)} conditions will continue.`;
       $("summary").textContent = `${lead} Wind gusts up to ${r(d.now.gust)} mph; ${wear(now, wet ? wet.c : d.now.c)}.`;
       dial.innerHTML = `<span class="pad"></span>` + d.hours.map((h, i) => {
-        const n = icon(h.c, h.day), off = i - d.nowIdx;
-        return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${svg(n, off ? "" : eye(n))}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
+        const off = i - d.nowIdx;
+        return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${Look.glyph(h.c, h.day)}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
       const MIN = Math.min(...d.days.map(x => x.lo)), MAX = Math.max(...d.days.map(x => x.hi));
       const pct = v => (v - MIN) / (MAX - MIN) * 100;
       const ticks = Array.from({ length:Math.floor(MAX / 10) - Math.ceil(MIN / 10) + 1 }, (_, i) => `<i class="tk" style="left:${pct((Math.ceil(MIN / 10) + i) * 10)}%"></i>`).join("");
       $("days").innerHTML = d.days.map((x, i) => `
-        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`}><span>${x.name}</span>${svg(icon(x.c))}
+        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`}><span>${x.name}</span>${Look.glyph(x.c)}
           <span class="lo">${r(x.lo)}°</span>
-          <span class="range">${ticks}<span class="fill" style="left:${pct(x.lo)}%;right:${100 - pct(x.hi)}%;background:linear-gradient(90deg,${tint(x.lo)},${tint(x.hi)})"></span>${i === 0 ? `<span class="now" style="left:${pct(d.now.t)}%"></span>` : ""}</span>
+          <span class="range">${ticks}<span class="fill" style="left:${pct(x.lo)}%;right:${100 - pct(x.hi)}%;background:linear-gradient(90deg,${Look.color("temp", x.lo)},${Look.color("temp", x.hi)})"></span>${i === 0 ? `<span class="now" style="left:${pct(d.now.t)}%"></span>` : ""}</span>
           <span class="hi">${r(x.hi)}°</span>
         </button>`).join("");
       const start = Math.max(0, Math.min(d.hours.length - 1, d.nowIdx + rel));

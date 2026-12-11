@@ -13,60 +13,33 @@
       height:100vh; overflow-y:auto; scrollbar-width:none; }
     body::-webkit-scrollbar { display:none; }
 
-    /* The city list from the Weather app: one card per place, the card's own sky shows its weather. */
-    .list { display:grid; gap:1.6rem; padding:1.6rem 0 .75rem; margin:0; list-style:none; }
-    .city { position:relative; height:7.75rem; border-radius:1.25rem; padding:.85rem 1rem .8rem 8.5rem;
-      display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; text-shadow:0 1px 4px rgba(0,20,50,.25); isolation:isolate; }
-    /* The city is named by its landmark: a glass character from the same family as the weather symbols,
-       too big for its card, so it stands up out of it and sways. The word is demoted to a small line. */
-    .city .where { margin:0; font-size:1rem; font-weight:600; }
-    .lm { position:absolute; left:.5rem; bottom:.55rem; width:7.6rem; height:8.9rem; pointer-events:none; transform-origin:50% 100%;
-      animation:sway 3.4s ease-in-out infinite alternate; }
-    .lm > * { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:50% 100%; }
-    .lm > img { filter:brightness(1.18) contrast(.94) saturate(1.1); }
-    .lm > .halo { filter:blur(.7rem) saturate(1.8) brightness(1.7); opacity:.85; transform:scale(1.08); transform-origin:50% 100%; }
-    .lm > .frost { -webkit-backdrop-filter:blur(7px) saturate(2) brightness(1.8); backdrop-filter:blur(7px) saturate(2) brightness(1.8);
-      -webkit-mask:var(--m) 50% 100% / contain no-repeat; mask:var(--m) 50% 100% / contain no-repeat; }
-    @keyframes sway { from { transform:rotate(-2.2deg) translateY(0); } to { transform:rotate(2.2deg) translateY(-.25rem); } }
-    .city .sub { font-size:.8125rem; font-weight:600; opacity:.7; white-space:nowrap; }
+    /* The city list from the Weather app: one card per place. Its surface is the colour of its temperature (weather-look.js),
+       worn by its weather (weather-material.js); type and glyphs are white. */
+    .list { display:grid; gap:.75rem; padding:.75rem 0; margin:0; list-style:none; }
+    .city { position:relative; height:7.25rem; border-radius:1.25rem; padding:.8rem 1rem .75rem; overflow:hidden;
+      display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr auto; text-shadow:0 1px 4px rgba(0,10,30,.25); isolation:isolate; }
+    .city .where { margin:0; font-size:1.375rem; font-weight:600; letter-spacing:-.01em; }
+    .city .sub { font-size:.8125rem; font-weight:600; opacity:.72; white-space:nowrap; }
     .city .sub .rd { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:.6875rem; font-weight:500; letter-spacing:.03em; }
-    .city .temp { grid-column:2; grid-row:1 / 3; align-self:start; margin-top:-.35rem; font-size:3.25rem; font-weight:300; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-    .city .cond { grid-row:3; display:flex; align-items:center; gap:.3rem; font-size:.875rem; font-weight:500; opacity:.92; }
-    .city .cond img { width:1.5rem; height:1.5rem; margin:-.3rem 0 -.3rem -.15rem; filter:saturate(1.3) brightness(1.15); }
+    .city .temp { grid-column:2; grid-row:1 / 3; align-self:start; margin-top:-.3rem; font-size:3.25rem; font-weight:300; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .city .cond { grid-row:3; display:flex; align-items:center; gap:.35rem; font-size:.875rem; font-weight:500; }
+    .city .cond svg { width:1.15rem; height:1.15rem; }
     .city .hl { grid-column:2; grid-row:3; font-size:.875rem; font-weight:500; font-variant-numeric:tabular-nums; }
     .city .hl b { font-weight:500; opacity:.72; margin-right:.1rem; }
-
-    /* Skies. Gradients first, then drifting cloud banks or a field of stars on top. */
-    /* Skies. Gradients first, then drifting cloud banks or a field of stars on top. */
-    .sky { position:absolute; inset:0; z-index:-1; overflow:hidden; border-radius:inherit; }
-    .day-clear   .sky { background:linear-gradient(180deg,#2f7fd6,#6fb0ea); }
-    .night-clear .sky { background:linear-gradient(180deg,#1d2240,#3b3f63); }
-    .day-partly  .sky { background:linear-gradient(180deg,#5b9ad8,#a8c8e6); }
-    .day-cloudy  .sky { background:linear-gradient(180deg,#8aa2b7,#b6c6d3); }   /* a shade deeper than the real app, so white type holds */
-    .night-cloudy .sky { background:linear-gradient(180deg,#2b3244,#4c5466); }
-    .overcast    .sky { background:linear-gradient(180deg,#575d66,#8b9199); }
-    .wet         .sky { background:linear-gradient(180deg,#4a5666,#76828f); }
-    .sky .cl { position:absolute; border-radius:50%; background:rgba(255,255,255,.55); filter:blur(.9rem); animation:drift 28s ease-in-out infinite alternate; }
-    .overcast .sky .cl, .wet .sky .cl { background:rgba(40,46,56,.45); }
-    .night-cloudy .sky .cl { background:rgba(150,160,180,.25); }
-    @keyframes drift { to { transform:translateX(2.5rem); } }
-    .sky .stars { position:absolute; left:0; top:0; width:1px; height:1px; border-radius:50%; animation:twinkle 4s ease-in-out infinite alternate; }
-    @keyframes twinkle { to { opacity:.55; } }
-    /* 触感 Tactile: the city's weather has been at the card (weather-material.js). Lichen where it is damp, ink and beads
-       of condensation where it rains, fading where the sun is strong, rime where it is freezing. */
-    .sky canvas { position:absolute; inset:0; width:100%; height:100%; }
-    /* My location: the only card that looks back. Its condition character blinks like the home screen's. */
-    .city.me .where::after { content:""; display:inline-block; width:.65rem; height:.65rem; margin-left:.3rem; vertical-align:.05rem; background:#fff; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
+    .sky, .sky canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .sky { z-index:-1; background:#1c2a44; }
+    /* My location carries the location arrow after its name. */
+    .city.me .where::after { content:""; display:inline-block; width:.65rem; height:.65rem; margin-left:.35rem; vertical-align:.1rem; background:#fff; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
     .city:focus-visible { outline:2px solid #fff; outline-offset:-2px; }
     /* pressed, a card gives like something soft and springs back */
     .city { transition:transform .5s cubic-bezier(.3,1.7,.4,1); -webkit-tap-highlight-color:transparent; }
     .city:active { transform:scale(.965,.95); transition-duration:.12s; }
     @media (prefers-reduced-motion: reduce) { .city, .city:active { transition:none; transform:none; } }
-    @media (prefers-reduced-motion: reduce) { .sky .cl, .sky .stars, .lm { animation:none; } }
   </style>
 </head>
 <body>
   <ul class="list" id="list" aria-label="Saved cities"></ul>
+  <script src="weather-look.js"></script>
   <script src="weather-material.js"></script>
   <script src="weather-here.js"></script>
   <script>
@@ -85,46 +58,27 @@
       56:["Freezing Drizzle"], 57:["Freezing Drizzle"], 61:["Light Rain"], 63:["Rain"], 65:["Heavy Rain"], 66:["Freezing Rain"], 67:["Freezing Rain"], 71:["Light Snow"], 73:["Snow"],
       75:["Heavy Snow"], 77:["Snow"], 80:["Showers"], 81:["Showers"], 82:["Heavy Showers"], 85:["Snow Showers"], 86:["Snow Showers"], 95:["Thunderstorms"], 96:["Thunderstorms"], 99:["Thunderstorms"] };
     const text = (c, day) => { const t = TEXT[c] || ["Cloudy"]; return t[day ? 0 : 1] || t[0]; };
-    const art = (c, day) => c <= 1 ? (day ? "sunny" : "clear-night") : c === 2 ? "partly-cloudy" : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 57 ? "drizzle"
-      : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
-    const skyOf = (c, day) => c <= 1 ? (day ? "day-clear" : "night-clear") : !day ? "night-cloudy" : c === 2 ? "day-partly" : c === 3 ? "day-cloudy" : c <= 48 ? "overcast" : "wet";
-    const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // A seeded scatter, so each card keeps the same clouds and stars on every render.
-    const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-    function sky(kind, seed) {
-      const r = rnd(seed + 7);
-      if (kind === "night-clear") {
-        const dots = Array.from({ length:46 }, () => `${(r() * 24).toFixed(2)}rem ${(r() * 7).toFixed(2)}rem 0 ${r() < .15 ? ".06rem" : "0"} rgba(255,255,255,${(.35 + r() * .6).toFixed(2)})`).join(",");
-        return `<i class="stars" style="box-shadow:${dots}"></i>`;
-      }
-      if (kind === "day-clear") return "";
-      return Array.from({ length:kind === "day-partly" ? 3 : 5 }, (_, i) =>
-        `<i class="cl" style="left:${(r() * 20 - 3).toFixed(1)}rem;top:${(r() * 5 - 1.5).toFixed(1)}rem;width:${(6 + r() * 8).toFixed(1)}rem;height:${(2 + r() * 2.5).toFixed(1)}rem;animation-delay:-${(r() * 28).toFixed(1)}s"></i>`).join("");
-    }
     const localTime = off => { const d = new Date(Date.now() + off * 3600e3); let h = d.getUTCHours(); const m = String(d.getUTCMinutes()).padStart(2, "0"), ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; return `${h}:${m} ${ap}`; };
 
     function render(rows) {
       document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, rh, mm, uv], i) => {
-        const city = CITIES[i], a0 = art(c, day), lm = LANDMARKS.includes(city.name) ? `landmark-${city.name.toLowerCase()}.webp` : `weather-${a0}.webp`, kind = skyOf(c, day), label = text(c, day), a = art(c, day), src = `weather-${a}.${STILL ? "png" : "webp"}`;
-        return `<li class="city ${kind}${city.me ? " me" : ""}" tabindex="0" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
-          <div class="sky" aria-hidden="true">${sky(kind, i + 1)}<canvas data-k="${kind}" data-rh="${rh}" data-mm="${mm}" data-uv="${uv}" data-c="${c}" data-t="${t}"></canvas></div>
-          <span class="lm" aria-hidden="true" style="animation-delay:-${(i * 1.3).toFixed(1)}s"><img class="halo" src="${lm}" alt=""><i class="frost" style="--m:url(${lm})"></i><img src="${lm}" alt=""></span>
+        const city = CITIES[i], label = text(c, day);
+        return `<li class="city${city.me ? " me" : ""}" tabindex="0" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
+          <div class="sky" aria-hidden="true"><canvas class="flow"></canvas><canvas class="mat" data-rh="${rh}" data-mm="${mm}" data-uv="${uv}" data-c="${c}" data-t="${t}"></canvas></div>
           <div><p class="where">${city.name}</p><span class="sub">${city.me ? "My Location" : localTime(off)} · <span class="rd">RH${Math.round(rh)} UV${Math.round(uv)}</span></span></div>
           <span class="temp">${Math.round(t)}°</span>
-          <span class="cond"><img src="${src}" alt="">${label}</span>
+          <span class="cond">${Look.glyph(c, day)}${label}</span>
           <span class="hl"><b>H:</b>${Math.round(hi)}° <b>L:</b>${Math.round(lo)}°</span>
         </li>`;
       }).join("");
+      document.querySelectorAll(".sky .flow").forEach((cv, i) => Look.flow(cv, { flip:[i % 2, (i >> 1) % 2] }).tint("temp", rows[i][0], !rows[i][2]));
       stain();
     }
     function stain() {
-      document.querySelectorAll(".sky canvas").forEach((cv, i) => { const d = cv.dataset;
-        Material.paint(cv, { ...Material.fromWeather({ rh:+d.rh, mm:+d.mm, uv:+d.uv, code:+d.c, t:+d.t }), seed:i + 11, glaze:.5 }); });
+      document.querySelectorAll(".sky .mat").forEach((cv, i) => { const d = cv.dataset;
+        Material.paint(cv, { ...Material.fromWeather({ rh:+d.rh, mm:+d.mm, uv:+d.uv, code:+d.c, t:+d.t }), seed:i + 11, glaze:Look.GLAZE }); });
     }
     new ResizeObserver(stain).observe(document.body);
-    // My Location is wherever the device is. A city we drew a landmark for keeps it; anywhere else, its weather character stands in.
-    const LANDMARKS = ["Cupertino", "Shanghai", "Beijing", "Chongqing", "Wuxi"];
     render(SAMPLE);
 
     let asked = 0;
