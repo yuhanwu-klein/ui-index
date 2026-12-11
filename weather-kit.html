@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather · Tactile components</title>
+  <!--
+    Small Weather components in the 触感 Tactile theme, one per page: weather-kit.html?c=units | rain | list | search | refresh | layers.
+    Each one restates a component from the earlier weeks in the Weather app's own terms:
+      units   – Week 3 appearance toggle   -> °F / °C switch; the knob carries the temperature and melts or frosts with it
+      rain    – Week 4 glass slider        -> a glass tube you fill to set the rain-chance alert, sloshing as it moves
+      list    – Week 5 expanding list      -> today's conditions; each row opens to show what that reading does to the glass
+      search  – Week 10 text input         -> a fogged field you wipe clear by typing; live city results
+      refresh – Week 8 playful buttons     -> press and it gives like a water drop, release and it splashes and reloads
+      layers  – Week 6 dropdown menu       -> map layer picker with a live legend
+    All of them sit on the same surface as the home screen cards: the sky of the current weather, worn by it (weather-material.js).
+  -->
+  <style>
+    html,body { margin:0; height:100%; }
+    body { position:relative; overflow:hidden; color:#fff; font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased; text-shadow:0 1px 4px rgba(0,20,50,.25); border-radius:18px; isolation:isolate;
+      background:linear-gradient(180deg,#5b86b5,#8fb0cf); transition:background .6s; -webkit-tap-highlight-color:transparent; user-select:none; }
+    body.day-clear    { background:linear-gradient(180deg,#2f7fd6,#6fb0ea); }
+    body.night-clear  { background:linear-gradient(180deg,#1d2240,#3b3f63); }
+    body.day-partly   { background:linear-gradient(180deg,#5b9ad8,#a8c8e6); }
+    body.day-cloudy   { background:linear-gradient(180deg,#8aa2b7,#b6c6d3); }
+    body.night-cloudy { background:linear-gradient(180deg,#2b3244,#4c5466); }
+    body.overcast     { background:linear-gradient(180deg,#575d66,#8b9199); }
+    body.wet          { background:linear-gradient(180deg,#4a5666,#76828f); }
+    .mat { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    section { position:absolute; inset:0; padding:12px 14px; box-sizing:border-box; display:flex; flex-direction:column; }
+    section:not(.on) { display:none; }
+    .cap { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.72; white-space:nowrap; }
+    .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.03em; opacity:.75; }
+    button { font:inherit; color:inherit; }
+    :focus-visible { outline:2px solid rgba(255,255,255,.85); outline-offset:2px; }
+    /* everything that moves springs: a little overshoot, as if it had weight */
+    :root { --spring:cubic-bezier(.3,1.6,.45,1); }
+
+    /* ---- units: °F / °C */
+    .units { align-items:center; justify-content:center; gap:7vh; }
+    .units .cap { position:absolute; top:12px; left:14px; }
+    .track { position:relative; width:min(86vw,15rem); height:min(34vh,4.6rem); padding:0; border:0; border-radius:999px; cursor:pointer;
+      background:rgba(255,255,255,.16); box-shadow:inset 0 1px 3px rgba(0,20,50,.25), inset 0 0 0 .5px rgba(255,255,255,.35); }
+    .track .lbl { position:absolute; top:50%; transform:translateY(-50%); font-size:min(10vh,1.25rem); font-weight:500; opacity:.75; }
+    .track .f { left:13%; } .track .c { right:13%; }
+    .knob { position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:999px; display:grid; place-items:center;
+      background:rgba(255,255,255,.9); color:#16324f; text-shadow:none; box-shadow:0 4px 12px rgba(0,20,50,.25);
+      transition:left .5s var(--spring), background .4s; }
+    .track[aria-checked="true"] .knob { left:50%; }
+    .knob b { position:relative; z-index:1; font-size:min(14vh,1.7rem); font-weight:400; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .knob.go { animation:squash .5s ease-out; }
+    @keyframes squash { 35% { transform:scale(1.18,.84); } 70% { transform:scale(.95,1.05); } }
+    .knob canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; }
+    .knob.cold { box-shadow:0 4px 12px rgba(0,20,50,.25), inset 0 0 0 1.5px rgba(214,238,255,.95), 0 0 14px rgba(200,232,255,.7); background:rgba(236,246,255,.9); }
+    /* hot: the knob sags and drips */
+    .knob .drip { position:absolute; top:62%; width:14%; border-radius:0 0 999px 999px; background:inherit; opacity:0; }
+    .knob.hot .drip { opacity:1; animation:drip 3.4s ease-in infinite; }
+    .knob .drip:nth-of-type(1) { left:30%; } .knob .drip:nth-of-type(2) { left:58%; width:10%; animation-delay:-1.6s; }
+    @keyframes drip { 0% { height:38%; } 80% { height:calc(38% + var(--reach, 10px)); } 100% { height:38%; } }
+    .units .sub { margin:0; font-size:13px; font-weight:500; opacity:.85; }
+
+    /* ---- rain: glass tube */
+    .rain { align-items:center; gap:8px; }
+    .rain .cap { align-self:flex-start; }
+    .tube { position:relative; flex:1; width:min(46vw,3.4rem); border-radius:999px; cursor:ns-resize; touch-action:none; overflow:hidden;
+      background:rgba(255,255,255,.13); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45), inset 4px 0 6px rgba(255,255,255,.12), inset -3px 0 6px rgba(0,20,50,.2); }
+    .tube canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .tube .mark { position:absolute; left:-2px; right:-2px; height:0; border-top:1.5px dashed rgba(255,255,255,.9); transition:bottom .6s var(--spring); }
+    .tube.armed { box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 0 16px rgba(160,210,255,.8); }
+    .rain .val { margin:0; text-align:center; line-height:1.15; }
+    .rain .val b { display:block; font-size:22px; font-weight:400; font-variant-numeric:tabular-nums; }
+
+    /* ---- list: today's conditions */
+    .list { gap:6px; }
+    .list ul { list-style:none; margin:0; padding:0; flex:1; display:flex; flex-direction:column; }
+    .list li { border-top:.5px solid rgba(255,255,255,.3); }
+    .row { width:100%; display:grid; grid-template-columns:22px 1fr auto 14px; align-items:center; gap:8px; padding:9px 0; border:0; background:none; cursor:pointer; text-align:left; font-size:15px; }
+    .row svg { opacity:.85; }
+    .row .v { font-variant-numeric:tabular-nums; }
+    .row .chev { transition:transform .45s var(--spring); }
+    .row[aria-expanded="true"] .chev { transform:rotate(90deg); }
+    .more { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--spring), opacity .3s; opacity:0; }
+    .row[aria-expanded="true"] + .more { grid-template-rows:1fr; opacity:1; }
+    .more > div { overflow:hidden; }
+    .more .in { display:grid; grid-template-columns:1fr 76px; gap:10px; align-items:center; padding:0 0 10px 30px; font-size:12.5px; line-height:1.35; }
+    .more p { margin:0; opacity:.85; }
+    .swatch { position:relative; height:46px; border-radius:8px; overflow:hidden; background:rgba(18,64,120,.35); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4); }
+    .swatch canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .swatch span { position:absolute; left:0; right:0; bottom:2px; text-align:center; font-size:9px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+
+    /* ---- search: fogged field */
+    .search { gap:10px; }
+    .field { position:relative; display:flex; align-items:center; gap:8px; height:44px; padding:0 14px; border-radius:12px; overflow:hidden; cursor:text;
+      background:rgba(255,255,255,.14); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4); }
+    .field canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .field svg, .field input { position:relative; z-index:1; }
+    .field input { flex:1; min-width:0; height:100%; border:0; outline:0; background:none; color:#fff; font:inherit; font-size:16px; text-shadow:inherit; }
+    .field input::placeholder { color:rgba(255,255,255,.7); }
+    .field:focus-within { box-shadow:inset 0 0 0 1px rgba(255,255,255,.75); }
+    .search ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+    .search li { display:flex; align-items:baseline; gap:6px; padding:7px 4px; border-top:.5px solid rgba(255,255,255,.25); cursor:pointer; font-size:15px;
+      animation:rise .45s var(--spring) both; }
+    .search li:nth-child(2) { animation-delay:.05s; } .search li:nth-child(3) { animation-delay:.1s; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+    .search li small { opacity:.7; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+    .search li b { font-weight:400; font-variant-numeric:tabular-nums; }
+    .search li[aria-selected="true"] { background:rgba(255,255,255,.14); border-radius:8px; }
+    .search .hint { margin:0; font-size:12px; opacity:.7; }
+
+    /* ---- refresh: a water-drop button */
+    .refresh { align-items:center; justify-content:center; gap:10px; }
+    .refresh .cap { position:absolute; top:12px; left:14px; }
+    .drop { position:relative; width:min(62vw,5.5rem); aspect-ratio:1; padding:0; border:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+      background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.14) 45%,rgba(255,255,255,.08) 70%);
+      box-shadow:inset 0 0 0 .5px rgba(255,255,255,.55), inset 0 -6px 12px rgba(0,30,70,.25), 0 6px 14px rgba(0,20,50,.25);
+      transition:transform .55s var(--spring), border-radius .55s var(--spring); }
+    .drop.press { transform:scale(1.08,.82) translateY(6%); border-radius:50% 50% 46% 46% / 58% 58% 42% 42%; transition-duration:.15s; }
+    .drop svg { width:42%; filter:drop-shadow(0 1px 2px rgba(0,20,50,.3)); }
+    .drop.busy svg { animation:bob .8s ease-in-out infinite alternate; }
+    @keyframes bob { to { transform:translateY(-12%) rotate(-6deg); } }
+    .drop i { position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(255,255,255,.8); opacity:0; pointer-events:none; }
+    .drop i.go { animation:splash .8s ease-out; } .drop i.go + i.go { animation-delay:.12s; }
+    @keyframes splash { 0% { opacity:.9; transform:scale(1); } 100% { opacity:0; transform:scale(1.9); } }
+    .refresh .when { margin:0; text-align:center; font-size:12px; line-height:1.3; }
+    .refresh .when b { display:block; font-size:20px; font-weight:400; }
+
+    /* ---- layers: map layer dropdown */
+    .layers { gap:8px; }
+    .pick { display:flex; align-items:center; gap:6px; width:100%; height:36px; padding:0 8px; border:0; border-radius:10px; cursor:pointer;
+      background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45); font-size:12.5px; font-weight:600; }
+    .pick span { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pick .chev { transition:transform .45s var(--spring); }
+    .pick[aria-expanded="true"] .chev { transform:rotate(180deg); }
+    .sw { flex:none; width:12px; height:12px; border-radius:4px; box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6); }
+    .menu { position:absolute; left:10px; right:10px; top:84px; z-index:2; margin:0; padding:4px; list-style:none; border-radius:12px;
+      background:rgba(20,40,70,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 10px 24px rgba(0,10,30,.35), inset 0 0 0 .5px rgba(255,255,255,.3);
+      transform-origin:50% 0; transform:scaleY(.6); opacity:0; pointer-events:none; transition:transform .45s var(--spring), opacity .2s; }
+    .menu.open { transform:none; opacity:1; pointer-events:auto; }
+    .menu li { display:flex; align-items:center; gap:7px; padding:8px 6px; border-radius:8px; cursor:pointer; font-size:12.5px; white-space:nowrap; }
+    .menu li:hover, .menu li.hi { background:rgba(255,255,255,.14); }
+    .menu:focus-visible { outline-offset:0; }
+    .menu li .dot { flex:none; margin-left:auto; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7); }
+    .menu li[aria-selected="true"] .dot { background:#fff; }
+    .menu.open li { animation:rise .4s var(--spring) both; }
+    .menu.open li:nth-child(2) { animation-delay:.03s; } .menu.open li:nth-child(3) { animation-delay:.06s; } .menu.open li:nth-child(4) { animation-delay:.09s; } .menu.open li:nth-child(5) { animation-delay:.12s; }
+    .legend { flex:1; display:grid; grid-template-columns:14px 1fr; gap:8px; min-height:0; padding:4px 0 2px; }
+    .legend .bar { position:relative; border-radius:7px; box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5); }
+    .legend .pin { position:absolute; left:-4px; right:-4px; height:4px; margin-top:-2px; border-radius:2px; background:#fff; box-shadow:0 0 0 1px rgba(0,20,50,.35); transition:top .6s var(--spring); }
+    .legend .ends { display:flex; flex-direction:column; justify-content:space-between; font-size:11px; opacity:.8; }
+    .legend .ends { position:relative; }
+    .legend .now { position:absolute; inset:0; pointer-events:none; }
+    .legend .now b { position:absolute; left:0; transform:translateY(-50%); font-size:18px; font-weight:400; white-space:nowrap; transition:top .6s var(--spring); opacity:1; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  </style>
+  <script src="weather-material.js"></script>
+  <script src="weather-here.js"></script>
+</head>
+<body>
+  <canvas class="mat" aria-hidden="true"></canvas>
+
+  <section class="units" data-c="units">
+    <p class="cap">Units</p>
+    <button class="track" id="track" type="button" role="switch" aria-checked="false" aria-label="Show temperatures in Celsius">
+      <span class="lbl f" aria-hidden="true">°F</span><span class="lbl c" aria-hidden="true">°C</span>
+      <span class="knob" id="knob"><canvas aria-hidden="true"></canvas><i class="drip"></i><i class="drip"></i><b id="kt">--°</b></span>
+    </button>
+    <p class="sub" id="ksub">Feels like --°</p>
+  </section>
+
+  <section class="rain" data-c="rain">
+    <p class="cap">Rain alert</p>
+    <div class="tube" id="tube" role="slider" tabindex="0" aria-label="Alert me when the chance of rain reaches" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+      <canvas id="water" aria-hidden="true"></canvas><i class="mark" id="mark" aria-hidden="true"></i>
+    </div>
+    <p class="val"><b id="rv">40%</b><span class="mono" id="rs">12 H MAX —</span></p>
+  </section>
+
+  <section class="list" data-c="list">
+    <p class="cap">Today · on the glass</p>
+    <ul id="rows"></ul>
+  </section>
+
+  <section class="search" data-c="search">
+    <p class="cap">Search</p>
+    <label class="field"><canvas id="fog" aria-hidden="true"></canvas>
+      <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><circle cx="6.3" cy="6.3" r="4.8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="m10 10 3.8 3.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search for a city" autocomplete="off" spellcheck="false" aria-label="Search for a city" aria-controls="found" aria-autocomplete="list">
+    </label>
+    <ul id="found" role="listbox" aria-label="Cities"></ul>
+    <p class="hint" id="hint">Type to wipe the glass</p>
+  </section>
+
+  <section class="refresh" data-c="refresh">
+    <p class="cap">Update</p>
+    <button class="drop" id="drop" type="button" aria-label="Refresh the forecast">
+      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1.5C9 7 4 12.2 4 18.3a8 8 0 0 0 16 0C20 12.2 15 7 12 1.5Z" fill="#fff"/><path d="M8.2 19.5a4 4 0 0 0 3.2 3.6" stroke="#8fb6dc" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <i></i><i></i>
+    </button>
+    <p class="when" id="when" aria-live="polite"><b>--°</b>Updating…</p>
+  </section>
+
+  <section class="layers" data-c="layers">
+    <p class="cap">Map layer</p>
+    <button class="pick" id="pick" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span id="pname">Temp</span>
+      <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+    <ul class="menu" id="menu" role="listbox" aria-label="Map layer" tabindex="-1"></ul>
+    <div class="legend" aria-live="polite"><div class="bar" id="lbar"><i class="pin" id="lpin"></i></div><div class="ends"><span id="lhi"></span><span class="now"><b id="lnow"></b></span><span id="llo"></span></div></div>
+  </section>
+
+  <script>
+    const C = new URLSearchParams(location.search).get("c") || "units";
+    document.querySelector(`section[data-c="${C}"]`)?.classList.add("on");
+    const $ = id => document.getElementById(id), r = Math.round, STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const skyOf = (c, day) => c <= 1 ? (day ? "day-clear" : "night-clear") : !day ? "night-cloudy" : c === 2 ? "day-partly" : c === 3 ? "day-cloudy" : c <= 48 ? "overcast" : "wet";
+
+    // Units are shared by every component through localStorage; the others follow a switch as it happens.
+    const unit = () => localStorage.getItem("wx-unit") === "C" ? "C" : "F";
+    const deg = f => `${r(unit() === "C" ? (f - 32) * 5 / 9 : f)}°`;
+
+    // ---- Live readings for wherever the viewer is (weather-here.js), from Open-Meteo.
+    let wx = null, place = null, stamp = null;
+    const subs = [];
+    function fetchWx(p) {
+      place = p;
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}`
+        + `&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,uv_index`
+        + `&hourly=precipitation_probability&daily=uv_index_max&forecast_hours=12&forecast_days=1&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
+      return fetch(u).then(x => x.ok ? x.json() : Promise.reject(x.status)).then(j => {
+        const c = j.current;
+        wx = { t:c.temperature_2m, feels:c.apparent_temperature, rh:c.relative_humidity_2m, dew:c.dew_point_2m, mm:c.precipitation, code:c.weather_code, day:c.is_day,
+          ws:c.wind_speed_10m, wg:c.wind_gusts_10m, uv:c.uv_index ?? 0, uvMax:j.daily.uv_index_max[0] ?? 0, pp:Math.max(0, ...j.hourly.precipitation_probability.map(v => v ?? 0)) };
+        stamp = new Date(); surface(); subs.forEach(f => f());
+      });
+    }
+    Here.watch(p => { if (!place || p.lat !== place.lat || p.lon !== place.lon) fetchWx(p).catch(() => subs.forEach(f => f())); });
+    addEventListener("storage", e => { if (e.key === "wx-unit") subs.forEach(f => f()); });
+
+    // The card itself: the sky of the current weather, worn by it.
+    const mat = document.querySelector(".mat");
+    function surface() {
+      if (!wx) return;
+      document.body.className = skyOf(wx.code, wx.day);
+      Material.paint(mat, { ...Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), seed:{ units:3, rain:5, list:7, search:9, refresh:11, layers:13 }[C], glaze:.5 });
+    }
+    new ResizeObserver(surface).observe(document.body);
+
+    // ---- units: the knob carries the temperature; heat makes it drip, cold frosts it
+    if (C === "units") {
+      const track = $("track"), knob = $("knob"), rime = knob.querySelector("canvas");
+      const show = () => {
+        const c = unit() === "C"; track.setAttribute("aria-checked", c); track.setAttribute("aria-label", c ? "Showing Celsius; switch to Fahrenheit" : "Showing Fahrenheit; switch to Celsius");
+        if (!wx) return;
+        $("kt").textContent = deg(wx.t); $("ksub").textContent = `Feels like ${deg(wx.feels)}`;
+        const m = Material.fromWeather({ t:wx.t });
+        knob.classList.toggle("hot", m.heat > .1); knob.style.setProperty("--reach", `${r(4 + m.heat * 22)}px`);
+        knob.classList.toggle("cold", m.cold > .05); Material.rime(rime, m.cold, 4);
+      };
+      track.addEventListener("click", () => {
+        localStorage.setItem("wx-unit", unit() === "C" ? "F" : "C");
+        knob.classList.remove("go"); void knob.offsetWidth; knob.classList.add("go"); show();
+      });
+      subs.push(show); show();
+    }
+
+    // ---- rain: drag the water level to set the alert; the dashed line is the most likely rain in the next 12 hours
+    if (C === "rain") {
+      const tube = $("tube"), cv = $("water"), g = cv.getContext("2d");
+      let level = +(localStorage.getItem("wx-rain-alert") ?? 40), shown = level, vel = 0, slosh = 0, last = performance.now(), drag = false;
+      const set = v => { v = clamp(Math.round(v / 10) * 10, 0, 100); if (v === level) return; slosh += (v - level) * .15; level = v;
+        localStorage.setItem("wx-rain-alert", v); tube.setAttribute("aria-valuenow", v); tube.setAttribute("aria-valuetext", `${v} percent`); info(); };
+      const info = () => {
+        $("rv").textContent = `${level}%`;
+        const armed = wx && wx.pp >= level && level > 0;
+        $("rs").textContent = wx ? (armed ? `WILL ALERT · ${r(wx.pp)}%` : `12 H MAX ${r(wx.pp)}%`) : "12 H MAX —";
+        tube.classList.toggle("armed", !!armed);
+        $("mark").style.bottom = wx ? `${wx.pp}%` : "-10%";
+      };
+      const at = e => { const b = tube.getBoundingClientRect(); set(100 * (1 - (e.clientY - b.top) / b.height)); };
+      tube.addEventListener("pointerdown", e => { drag = true; tube.setPointerCapture(e.pointerId); at(e); });
+      tube.addEventListener("pointermove", e => drag && at(e));
+      tube.addEventListener("pointerup", () => drag = false);
+      tube.addEventListener("keydown", e => { const k = { ArrowUp:10, ArrowRight:10, ArrowDown:-10, ArrowLeft:-10, PageUp:30, PageDown:-30 }[e.key];
+        if (k) { e.preventDefault(); set(level + k); } else if (e.key === "Home") set(0); else if (e.key === "End") set(100); });
+      const beads = Array.from({ length:9 }, () => [Math.random(), Math.random(), .8 + Math.random() * 1.8]);
+      function frame(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        vel += ((level - shown) * 90 - vel * 11) * dt; shown += vel * dt;           // the water has weight
+        slosh *= Math.exp(-dt * 1.6);
+        const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+        if (cv.width !== r(w * dpr)) { cv.width = r(w * dpr); cv.height = r(h * dpr); }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+        const y0 = h * (1 - shown / 100), amp = 1.2 + Math.abs(slosh) * .6 + Math.abs(vel) * .03;
+        const grad = g.createLinearGradient(0, y0, 0, h); grad.addColorStop(0, "rgba(170,215,255,.75)"); grad.addColorStop(1, "rgba(60,130,210,.8)");
+        g.fillStyle = grad; g.beginPath(); g.moveTo(0, h);
+        for (let x = 0; x <= w; x += 2) g.lineTo(x, y0 + Math.sin(x / w * Math.PI * 2 + now / 260) * amp + Math.sin(x / w * Math.PI + now / 410) * slosh);
+        g.lineTo(w, h); g.closePath(); g.fill();
+        g.fillStyle = "rgba(255,255,255,.55)";
+        for (const [u, v, s] of beads) { const by = h * (1 - ((v + now / 9000) % 1) * shown / 100); if (by > y0 + 4) { g.beginPath(); g.arc(u * w, by, s, 0, 7); g.fill(); } }   // bubbles rising
+        if (!STILL) requestAnimationFrame(frame);
+      }
+      subs.push(info); info(); requestAnimationFrame(frame);
+    }
+
+    // ---- list: what each reading does to the glass
+    if (C === "list") {
+      const I = {
+        feels:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2v8.5a3 3 0 1 1-2.2 0" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M9 2a2 2 0 0 1 2 2v6.5" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+        rh:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2c2.5 3.6 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2.5-5.4 5-9Z" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+        uv:'<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="#fff"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        wind:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 7h9a2.3 2.3 0 1 0-2.3-2.3M2 11h12a2.3 2.3 0 1 1-2.3 2.3" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
+        rain:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4.5 10.5a3.5 3.5 0 0 1 .6-7 4.5 4.5 0 0 1 8.4 1.5 2.8 2.8 0 0 1 0 5.5Z" fill="#fff"/><path d="m6 13-1 2.5M9.5 13l-1 2.5M13 13l-1 2.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>' };
+      const chev = '<svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m3.5 2 3 3-3 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+      const uvWord = u => u < 3 ? "Low" : u < 6 ? "Moderate" : u < 8 ? "High" : u < 11 ? "Very High" : "Extreme";
+      let open = "rh";
+      const rowsOf = () => {
+        const m = Material.fromWeather({ rh:wx.rh, pp:wx.pp, mm:wx.mm, uv:wx.uv, code:wx.code, t:wx.t }), d = wx.feels - wx.t;
+        return [
+          ["feels", "Feels like", deg(wx.feels), (Math.abs(d) < 2 ? "Close to the actual temperature." : d > 0 ? "Warmer than it is: humid air holds the heat." : "Colder than it is: the wind takes the heat.") + (m.cold > 0 ? " Cold enough for rime at the rim." : m.heat > .3 ? " Warm enough to soften the lens." : ""),
+            { cold:m.cold, sun:m.heat * .5 }, m.cold > 0 ? "rime" : m.heat > .3 ? "softening" : "clear"],
+          ["rh", "Humidity", `${r(wx.rh)}%`, `Dew point ${deg(wx.dew)}. Damp air feeds the lichen at the edges of every card.`, { damp:m.damp, bead:m.bead * .6 }, m.damp > .4 ? "lichen" : "a little lichen"],
+          ["uv", "UV index", `${r(wx.uv)} ${uvWord(wx.uv)}`, `Peaks at ${r(wx.uvMax)} today. Strong sun drains the colour from the glass and, above 5, cracks it.`, { sun:clamp(Math.max(wx.uv, wx.uvMax) / 10) }, wx.uvMax >= 6 ? "bleached" : "faded"],
+          ["rain", "Chance of rain", `${r(wx.pp)}%`, `Most likely in the next 12 hours. ${wx.mm > 0 ? `${wx.mm} mm in the last hour leaves ink stains.` : "Rain would leave ink stains and beads."}`, { wet:m.wet, bead:m.bead }, m.bead > .3 ? "beading" : "dry"],
+          ["wind", "Wind", `${r(wx.ws)} mph`, `Gusts to ${r(wx.wg)} mph. Wind streaks the glass and, on the home screen, lifts the whole panel.`, { streaks:wx.ws }, wx.ws > 12 ? "gusting" : "a breath"] ];
+      };
+      const render = () => {
+        if (!wx) return;
+        $("rows").innerHTML = rowsOf().map(([k, name, v, more, , tag]) => `<li><button class="row" type="button" data-k="${k}" aria-expanded="${k === open}" aria-controls="m-${k}">${I[k]}<span>${name}</span><span class="v">${v}</span>${chev}</button>
+          <div class="more" id="m-${k}" role="region" aria-label="${name}"><div><div class="in"><p>${more}</p><div class="swatch"><canvas aria-hidden="true"></canvas><span>${tag}</span></div></div></div></div></li>`).join("");
+        const R = rowsOf();
+        document.querySelectorAll(".swatch canvas").forEach((cv, i) => { const s = R[i][4];
+          Material.paint(cv, { damp:0, wet:0, sun:0, cold:0, bead:0, ...s, seed:20 + i, glaze:s.streaks != null ? .01 : .9 });
+          if (s.streaks == null) return;
+          const g = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight; g.strokeStyle = "#fff"; g.lineCap = "round";   // wind: streaks, more and longer with speed
+          for (let k = 0, n = 4 + Math.min(14, s.streaks); k < n; k++) { const y = 4 + Math.random() * (h - 8), x = Math.random() * w, L = 6 + s.streaks * 1.2 * Math.random();
+            g.globalAlpha = .25 + Math.random() * .45; g.lineWidth = .8 + Math.random() * .6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + L, y - L * .15); g.stroke(); }
+          g.globalAlpha = 1; });
+      };
+      $("rows").addEventListener("click", e => { const b = e.target.closest(".row"); if (!b) return; const k = b.dataset.k;
+        open = open === k ? "" : k; document.querySelectorAll(".row").forEach(x => x.setAttribute("aria-expanded", x.dataset.k === open)); });
+      subs.push(render); render();
+    }
+
+    // ---- search: the field is fogged with condensation; what you type wipes a streak clear
+    if (C === "search") {
+      const q = $("q"), fog = $("fog"), fg = fog.getContext("2d");
+      let wiped = 0, want = 0, timer = 0, ticket = 0, picked = -1, items = [];
+      const font = () => getComputedStyle(q).font;
+      function drawFog() {
+        const w = fog.clientWidth, h = fog.clientHeight, dpr = devicePixelRatio || 1;
+        if (fog.width !== r(w * dpr)) { fog.width = r(w * dpr); fog.height = r(h * dpr); }
+        Material.paint(fog, { damp:0, wet:0, sun:0, cold:0, bead:1, seed:31, glaze:.01 });           // beads only
+        fg.setTransform(dpr, 0, 0, dpr, 0, 0); fg.globalCompositeOperation = "destination-over";
+        fg.fillStyle = "rgba(235,243,250,.42)"; fg.fillRect(0, 0, w, h);                              // the fog itself
+        fg.globalCompositeOperation = "destination-out"; fg.filter = "blur(4px)"; fg.fillStyle = "#000";
+        fg.beginPath(); fg.roundRect(30, 7, Math.max(0, wiped), h - 14, 10); fg.fill();               // the wiped streak
+        fg.filter = "none"; fg.globalCompositeOperation = "source-over";
+      }
+      function anim() { wiped += (want - wiped) * .25; drawFog(); if (Math.abs(want - wiped) > .5 && !STILL) requestAnimationFrame(anim); else { wiped = want; drawFog(); } }
+      function measure() { fg.font = font(); want = q.value ? fg.measureText(q.value).width + 26 : 0; anim(); }
+      q.addEventListener("input", () => { measure(); clearTimeout(timer); timer = setTimeout(find, 250); });   // cleared, the fog closes back over
+      function find() {
+        const s = q.value.trim(), my = ++ticket; picked = -1;
+        if (s.length < 2) { $("found").innerHTML = ""; $("hint").textContent = "Type to wipe the glass"; return; }
+        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=3&language=en&format=json`).then(x => x.json()).then(j => {
+          if (my !== ticket) return;
+          items = (j.results || []).slice(0, 3);
+          if (!items.length) { $("found").innerHTML = ""; $("hint").textContent = "No city by that name"; return; }
+          $("hint").textContent = "";
+          paint();
+          return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${items.map(x => x.latitude).join(",")}&longitude=${items.map(x => x.longitude).join(",")}&current=temperature_2m&temperature_unit=fahrenheit`)
+            .then(x => x.json()).then(d => { if (my !== ticket) return; (Array.isArray(d) ? d : [d]).forEach((x, i) => items[i].t = x.current.temperature_2m); paint(); });
+        }).catch(() => { $("hint").textContent = "Offline: can't search right now"; });
+      }
+      function paint() {
+        $("found").innerHTML = items.map((x, i) => `<li role="option" id="o${i}" aria-selected="${i === picked}"><span>${x.name}</span><small>${[x.admin1, x.country].filter(Boolean).join(", ")}</small><b>${x.t != null ? deg(x.t) : ""}</b></li>`).join("");
+        q.setAttribute("aria-activedescendant", picked >= 0 ? `o${picked}` : "");
+      }
+      $("found").addEventListener("click", e => { const li = e.target.closest("li"); if (!li) return; picked = +li.id.slice(1); paint(); });
+      q.addEventListener("keydown", e => { const k = { ArrowDown:1, ArrowUp:-1 }[e.key]; if (k && items.length) { e.preventDefault(); picked = (picked + k + items.length) % items.length; paint(); } });
+      new ResizeObserver(drawFog).observe(fog);
+      subs.push(() => items.length && paint());
+    }
+
+    // ---- refresh: press and the drop gives; let go and it splashes and fetches again
+    if (C === "refresh") {
+      const drop = $("drop"), rings = drop.querySelectorAll("i");
+      const tell = () => { $("when").innerHTML = wx ? `<b>${deg(wx.t)}</b>Updated ${stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" })}` : "<b>--°</b>Offline"; };
+      drop.addEventListener("pointerdown", () => drop.classList.add("press"));
+      ["pointerleave", "pointercancel"].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove("press")));
+      drop.addEventListener("click", () => {
+        drop.classList.remove("press"); rings.forEach(i => { i.classList.remove("go"); void i.offsetWidth; i.classList.add("go"); });
+        if (!place || drop.classList.contains("busy")) return;
+        drop.classList.add("busy"); $("when").innerHTML = `<b>${wx ? deg(wx.t) : "--°"}</b>Updating…`;
+        Promise.all([fetchWx(place), new Promise(ok => setTimeout(ok, 700))]).catch(() => {}).finally(() => { drop.classList.remove("busy"); tell(); });
+      });
+      subs.push(tell);
+    }
+
+    // ---- layers: pick a map layer; the legend shows where the reading here sits on that layer's scale
+    if (C === "layers") {
+      const L = [
+        ["temp", "Temp", "linear-gradient(0deg,#5b4bd8,#3d9be9,#57d1c9,#e6d85c,#f29b3c,#e0493a)", -10, 110, () => wx.t, v => deg(v)],
+        ["rain", "Rain", "linear-gradient(0deg,rgba(255,255,255,.15),#7cc4ff,#2f6fe0,#6a3fd1)", 0, 100, () => wx.pp, v => `${r(v)}%`],
+        ["wind", "Wind", "linear-gradient(0deg,#cfe8ff,#7fd3b5,#e9d36b,#e5873f,#c7413a)", 0, 50, () => wx.ws, v => `${r(v)} mph`],
+        ["uv", "UV", "linear-gradient(0deg,#4caf50,#e8d84a,#f39a2e,#e2453a,#9b4fd0)", 0, 11, () => wx.uv, v => `${r(v)}`],
+        ["rh", "Humidity", "linear-gradient(0deg,#e8d9a8,#9ccfb6,#4aa3c9,#2c5da8)", 0, 100, () => wx.rh, v => `${r(v)}%`] ];
+      let sel = Math.max(0, L.findIndex(x => x[0] === localStorage.getItem("wx-layer"))), hi = sel;
+      const pick = $("pick"), menu = $("menu");
+      const legend = () => {
+        const [, name, grad, lo, hiV, get, fmt] = L[sel];
+        $("pname").textContent = name; $("lbar").style.background = grad;
+        $("lhi").textContent = fmt(hiV); $("llo").textContent = fmt(lo);
+        if (!wx) return;
+        const v = get(), y = 100 * (1 - clamp((v - lo) / (hiV - lo)));
+        $("lpin").style.top = `${y}%`; $("lnow").textContent = fmt(v); $("lnow").style.top = `${y}%`;
+      };
+      const list = () => { menu.innerHTML = L.map(([k, name, grad], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><i class="sw" style="background:${grad}"></i>${name}<i class="dot"></i></li>`).join(""); };
+      const toggle = open => { open = open ?? pick.getAttribute("aria-expanded") !== "true"; pick.setAttribute("aria-expanded", open); menu.classList.toggle("open", open); hi = sel; list();
+        if (open) { menu.focus(); menu.setAttribute("aria-activedescendant", `ly-${L[hi][0]}`); } else pick.focus(); };
+      const choose = i => { sel = i; localStorage.setItem("wx-layer", L[i][0]); legend(); toggle(false); };
+      pick.addEventListener("click", () => toggle());
+      menu.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose([...menu.children].indexOf(li)); });
+      menu.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); hi = (hi + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length; list(); menu.setAttribute("aria-activedescendant", `ly-${L[hi][0]}`); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(hi); } else if (e.key === "Escape") toggle(false); });
+      document.addEventListener("pointerdown", e => { if (!e.target.closest(".pick, .menu") && menu.classList.contains("open")) toggle(false); });
+      list(); legend(); subs.push(legend);
+    }
+  </script>
+</body>
+</html>

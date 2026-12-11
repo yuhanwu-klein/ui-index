@@ -63,3 +63,25 @@ Researched 10 Dec 2026 on Are.na (search API and channel contents, read directly
   - 92°F with rain on the stains: the lens melted with three drips, and beads, mould and ink showed.
   - 18°F with hard sun: the lens frosted with an icy rim, the stains were bleached, and the type stayed readable after thinning.
 - **Not covered.** The drip and drop animation and the jelly squash were only checked in code and a single frame; screenshots don't show motion. No real-device touch test was done.
+
+## More components: `weather-kit.html` (slots 02, 03, 05–08)
+
+The user asked for more components, drawing on the earlier weeks' studies. Each one restates a component type from a past week in the Weather app's own terms and the Tactile theme. All six sit on the current weather's sky, worn by live readings, and follow the viewer's place (`weather-here.js`).
+
+| Slot | Component | From | What it does here |
+| --- | --- | --- | --- |
+| 02 | °F / °C switch | Week 3, appearance toggle | The knob carries the current temperature and squashes as it travels. Warm air makes it drip; cold frosts its rim. The unit is shared through localStorage, so the list, search results, refresh and legend switch with it. |
+| 03 | Rain alert | Week 4, glass temperature slider | A glass tube you fill to set the alert threshold, in 10% steps. The water has weight: it springs, sloshes and bubbles. A dashed line marks the highest chance of rain in the next 12 hours, and the tube glows when it will alert. |
+| 05 | Today's conditions | Week 5, expanding list | Feels like, humidity, UV, chance of rain and wind. Each row opens to explain what that reading does to the glass, with a swatch painted by the same material (lichen, bleaching, beads, rime, streaks). |
+| 06 | City search | Week 10, text input | The field is fogged with condensation, and typing wipes a streak clear. Results come live from Open-Meteo geocoding with each city's current temperature. Arrow keys move through them. |
+| 07 | Refresh | Week 8, playful buttons | A water drop that flattens under the press, splashes on release, then refetches. It shows the temperature and update time. |
+| 08 | Map layer | Week 6, dropdown menu + Week 3 radio | Temp, Rain, Wind, UV and Humidity, with staggered items and keyboard support. The live legend pins today's reading on that layer's scale. |
+
+**Checked**
+- With live data on the board, at 1440 px wide in headless Chrome.
+- In the browser pane:
+  - switching to °C turned the list's "62°" into "17°";
+  - the menu opened and Rain was selected;
+  - a search for "Tokyo" returned three cities with temperatures;
+  - refresh updated the time.
+- No console errors.
