@@ -280,3 +280,58 @@ The first four cases are the shared pattern: equal units, flat colour, no orname
 - Map layer: switching layers redraws the 12 legend cells.
 - No console errors.
 - Not checked: a real device. The shadow assumes map north is up on the screen.
+
+### Disc images: sculptures in sunlight (11 Dec 2026)
+
+**Brief.** The user wanted the disc images to be more interesting and more artistic. The standing rules still apply: no people, no white rim, and each image must still read as its weather.
+
+**Direction.** Each condition is now one conceptual sculpture, photographed like a museum catalogue plate. It sits on a seamless flat backdrop in one colour and is lit by hard sunlight from the upper left, so it casts one crisp shadow. This brings the images into line with two Chronology rules: flat colour planes (rule 1) and the sun's shadow as the only shadow (rule 3).
+
+| Condition | Sculpture |
+| --- | --- |
+| Sunny | Yellow sphere balanced on a white cone (a sundial's gnomon), on cobalt blue |
+| Clear night | Plaster crescent on a black plinth, with brass-pin stars, on navy |
+| Partly cloudy | Plaster cloud in front of a yellow disc, on pale sky blue |
+| Cloudy | Felt clouds stacked like balancing stones on a concrete plinth, on grey-blue |
+| Fog | Glass vitrine full of mist, with a sphere barely visible inside, on warm grey |
+| Drizzle | A few glass drops hanging above a shallow dish, on sage |
+| Rain | Strings of glass beads falling into a cobalt bowl, on slate blue |
+| Snow | Marble snowdrift with a paper snowflake, on ice blue |
+| Thunder | Brass lightning bolt on violet velvet, on deep violet |
+
+**Images.** Nine Figma AI generations (gpt-image-2.5-flare), placed in the "Weather illustrations" file as nodes 10:2–10:10.
+- None has a baked-in circle, so most are cropped 8 % in from each edge so the object fills the small disc.
+- Sunny and thunder keep their tops so the ball and the bolt's tip are not cut off.
+- Each is a 400 px JPEG of 7–21 KB.
+- They are AI-generated, not real photographs.
+
+**Checked.** I checked the circle crops on a contact sheet and the board at 1440 px.
+
+### Playful components (11 Dec 2026)
+
+**Brief.** The user found the small components dull. They asked for them to be more fun: the search bar should become a search agent like their earlier UIs, and the Today list should become a ring-shaped gallery.
+
+**References.** These are the user's own earlier components in this repository:
+- Week 10 inputs: `textinput-playful.html` (a face that changes expression) and `textinput-ethereal.html` (an orb that reacts, plus prompt chips).
+- Week 3 `eclipse-toggle.html`: a big pill switch.
+
+**Rule.** Every interaction gets visible feedback, but the motion still carries the weather data: cells, colours on the reading scales, and the sun shadow.
+
+| Component | Before | Now |
+| --- | --- | --- |
+| Search | Search field with a results list | **Weather agent.** A sun with a face sits in the field. It smiles and blinks when idle, looks down while you type, and looks up with its rays turning while it thinks. It grins and hops when it answers, and frowns when it can't. The question is read for: up to two cities (or where you are), the reading (rain, wind, UV or temperature) and the time (now, tonight or tomorrow). The answer is one sentence, typed out, plus 12 hour cells per city. Three prompt chips start it. |
+| Today list | Five rows with a level bar | **Ring gallery.** The five readings orbit the card. Tap one, use the arrow keys or swipe, and the ring turns the short way so that reading comes to the top. Inside is a clock face: the next 12 hours as cells, each at its own clock position, coloured on the reading's scale. This hour is outlined, and the colours change in a cascade. The value and its meaning sit in the middle. |
+| Units | Segmented control | Pill switch. The knob squashes as it travels, and the reading bounces in one character at a time. |
+| Rain alert | Ten cells | Cells pop as they fill. Drops fall into the gauge, up to five, more often the likelier rain is. The caption reads "Dry for 12 h" or "Umbrella on · N%". |
+| Refresh | Spinning arrow | The reading spins like a slot machine and the next 12 hours wave while the sky is asked again. It lands with a bounce. |
+| Map layer | Legend cells with a pin | The legend's 12 cells cascade in for each layer, and the cell for this reading is outlined. The value tag bumps when it changes. Menu rows show five-cell swatches. |
+
+**Checked.**
+- **Agent:** Tokyo tonight, Paris or Rome, wind in Chicago, rain tomorrow where you are, sunscreen in Sydney, and an unknown town (the face frowns and suggests an example).
+- **Ring:** tapping and the arrow keys turn it; the selected reading ends at the top; focus follows.
+- **Other components:** units convert, rain cells pop, refresh spins then settles, and layers redraw.
+- **Bugs found and fixed:**
+  - The legend's outlined cell shared a class with the tag container and filled the whole column.
+  - Refresh settled early when the data came back before the spin finished.
+- **Layout:** at 375 px nothing overflows, including a two-city answer in the 313 × 156 search card. The board was also checked at 1440 px and with reduced motion. No console errors.
+- **Not checked:** touch swipe on a real phone. The agent understands only simple English questions; it is a keyword reading, not a language model.

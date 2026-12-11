@@ -7,12 +7,12 @@
   <!--
     Small Weather components, one per page: weather-kit.html?c=units | rain | list | search | refresh | layers.
     Each one restates a component from the earlier weeks as a production iOS control, in the Weather app's own terms:
-      units   – Week 3 appearance toggle   -> °F / °C segmented control under the current temperature
-      rain    – Week 4 glass slider        -> a Control Center–style vertical slider that sets the rain-chance alert
-      list    – Week 5 expanding list      -> today's conditions; each row opens to say what the reading means
-      search  – Week 10 text input         -> search field with a clear button; live city results
-      refresh – Week 8 playful buttons     -> refresh button; the arrow turns while it reloads
-      layers  – Week 6 dropdown menu       -> map layer pull-down menu with a live legend
+      units   – Week 3 eclipse toggle      -> a big °F / °C pill switch; the knob squashes, the reading bounces into place
+      rain    – Week 4 glass slider        -> a gauge of ten cells that sets the rain alert; drops fall in as often as rain is likely
+      list    – Week 5 expanding list      -> today's conditions as a ring gallery; the chosen reading's next 12 hours on a clock face
+      search  – Week 10 text inputs        -> a weather agent with a sun face: ask in plain words, it answers in a sentence and cells
+      refresh – Week 8 playful buttons     -> refresh button; the reading spins like a slot machine and the hours wave while it loads
+      layers  – Week 6 dropdown menu       -> map layer pull-down; the legend's cells cascade in, this reading's cell outlined
     All in 编年 Chronology (weather-look.js): a flat field in the colour of the weather, readings as equal cells,
     and the sun's real shadow on the big numerals.
   -->
@@ -33,117 +33,178 @@
     .big b { font-size:min(20vh,2.75rem); font-weight:200; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
     .big span { font-size:13px; color:var(--fg-2); text-shadow:none; }
 
-    /* ---- units: °F / °C segmented control */
+    /* A big reading changes with a bounce, one character after another (pop() in the script). */
+    .big b i { display:inline-block; font-style:normal; animation:hop .7s var(--spring) both; animation-delay:calc(var(--i) * 50ms); }
+    @keyframes hop { from { opacity:0; transform:translateY(.45em) scale(.85); } }
+    .big b.spin { filter:blur(.5px); opacity:.85; }
+    /* cells that arrive pop in, one after another (--i) */
+    @keyframes cellIn { from { transform:scale(0); } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes bob { 50% { transform:translateY(-2px); } }
+    @keyframes gust { 50% { transform:translateX(3px); } }
+    @keyframes bump { 40% { transform:scale(1.18); } }
+    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+    /* ---- units: a big pill switch (the Week 3 eclipse toggle); the white knob squashes as it travels */
     .units { justify-content:space-between; }
-    .seg { position:relative; display:grid; grid-template-columns:1fr 1fr; height:32px; padding:2px; border-radius:4px;
-      background:var(--glass); box-shadow:inset 0 0 0 .5px var(--glass-edge); }
-    .seg .thumb { position:absolute; top:2px; bottom:2px; left:2px; width:calc(50% - 2px); border-radius:2px; background:#fff; transition:transform .35s var(--spring); }
+    .seg { position:relative; display:grid; grid-template-columns:1fr 1fr; height:36px; padding:3px; border-radius:999px; background:var(--glass); }
+    .seg .thumb { position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px); border-radius:999px; background:#fff; transition:transform .5s var(--spring); }
     .seg[data-u="C"] .thumb { transform:translateX(100%); }
-    .seg button { position:relative; z-index:1; padding:0; border:0; border-radius:2px; background:none; cursor:pointer; font-size:13px; font-weight:600; transition:color .2s; }
+    .seg .thumb.go { animation:squish .5s ease-out; }
+    @keyframes squish { 35% { scale:1.3 .78; } 70% { scale:.94 1.06; } }
+    .seg button { position:relative; z-index:1; padding:0; border:0; border-radius:999px; background:none; cursor:pointer; font-size:14px; font-weight:600; transition:color .25s; }
     .seg button[aria-checked="true"] { color:#10233f; }
 
-    /* ---- rain: a slider of ten 10 % cells, filled white up to the alert level */
+    /* ---- rain: a gauge of ten 10 % cells; drag to set the alert. Drops fall into it as often as rain is likely. */
     .rain { align-items:center; gap:8px; }
     .rain .cap { align-self:flex-start; }
     .tube { position:relative; flex:1; width:min(46vw,3.6rem); display:flex; flex-direction:column-reverse; gap:2px; cursor:ns-resize; touch-action:none; }
     .tube .c { flex:1; background:var(--glass); transition:background .15s; }
     .tube .c.on { background:#fff; }
+    .tube .c.pop { animation:cellpop .45s var(--spring); }
+    @keyframes cellpop { 40% { transform:scale(1.2, 1.6); } }
+    .tube .drops { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .tube .drops i { position:absolute; top:-10px; width:3px; height:8px; margin-left:-1.5px; border-radius:2px; background:#fff;
+      animation:fall var(--d) cubic-bezier(.5,0,1,1) var(--w) infinite; }
+    @keyframes fall { 12% { opacity:1; } 100% { top:calc(100% - var(--lv) - 8px); opacity:1; } 0% { opacity:0; } }
     /* the most likely rain in the next 12 hours, in that reading's colour */
     .tube .mark { position:absolute; left:0; right:0; bottom:var(--mk); height:2px; margin-bottom:-1px; transition:bottom .6s var(--spring), left .6s var(--spring); }
-    /* a short card has no room to stand the slider up, so it lies flat */
+    /* a short card has no room to stand the gauge up, so it lies flat */
     @media (max-height:150px) {
       .rain { display:grid; grid-template-columns:1fr auto; align-content:start; align-items:center; gap:7px 6px; }
       section.rain .val { display:contents; }
       section.rain .val b { grid-area:1 / 2; font-size:18px; }
       section.rain .val span { grid-area:3 / 1 / 4 / 3; text-align:left; }
       .tube { grid-area:2 / 1 / 3 / 3; width:auto; height:24px; flex-direction:row; cursor:ew-resize; }
+      .tube .drops { display:none; }
       .tube .mark { top:0; right:auto; bottom:0; left:var(--mk); width:2px; height:auto; margin:0 0 0 -1px; }
     }
     .rain .val { margin:0; text-align:center; line-height:1.3; }
     .rain .val b { display:block; font-size:22px; font-weight:300; font-variant-numeric:tabular-nums; }
     .rain .val span { font-size:11px; color:var(--fg-2); white-space:nowrap; }
 
-    /* ---- list: today's conditions */
-    .list { gap:6px; }
-    .list ul { list-style:none; margin:0; padding:0; flex:1; display:flex; flex-direction:column; }
-    .list li { border-top:1px solid var(--line); }
-    .row { width:100%; min-height:clamp(36px, 13vh, 44px); display:grid; grid-template-columns:22px 1fr auto 10px 14px; align-items:center; gap:8px; padding:0; border:0; background:none; cursor:pointer; text-align:left; font-size:15px; }
-    .row .v { font-variant-numeric:tabular-nums; color:var(--fg-2); }
-    .row .chev { color:var(--fg-3); }
-    .row .chev { transition:transform .45s var(--spring); }
-    .row[aria-expanded="true"] .chev { transform:rotate(90deg); }
-    .more { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--spring), opacity .3s; opacity:0; }
-    .row[aria-expanded="true"] + .more { grid-template-rows:1fr; opacity:1; }
-    .more > div { overflow:hidden; }
-    .more .in { padding:0 0 10px 30px; font-size:12.5px; line-height:1.4; }
-    .more p { margin:0; color:var(--fg-2); }
+    /* ---- list: today's conditions as a ring gallery. The five readings orbit the card; turn the ring to bring one to
+       the top. Inside, its next 12 hours sit on a clock face, each hour a cell at its own clock position, this hour outlined. */
+    .list { gap:4px; container-type:size; }
+    .stage { position:relative; flex:1; min-height:0; }
+    .dial { position:absolute; left:50%; top:50%; width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+    .dial .clock { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+    .clock path { stroke:none; transition:fill .35s ease; transition-delay:calc(var(--i) * 45ms); }
+    .clock path.now { stroke:#fff; stroke-width:2.4; paint-order:stroke; }
+    .clock text { fill:var(--fg-3); font:600 7px var(--sans); letter-spacing:.06em; text-anchor:middle; dominant-baseline:middle; }
+    /* the orbit turns as a whole (--turn); each reading turns back so it stays upright */
+    .orbit { position:absolute; inset:0; margin:0; padding:0; list-style:none; transform:rotate(var(--turn)); transition:transform .8s var(--spring); }
+    .orbit li { position:absolute; left:50%; top:50%; width:0; height:0; transform:rotate(calc(var(--k) * 72deg)) translateY(calc(var(--s) * -.445)); }
+    .orbit button { position:absolute; left:-17px; top:-17px; width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; border-radius:50%;
+      background:var(--glass); cursor:pointer; transform:rotate(calc(-1 * (var(--turn) + var(--k) * 72deg))); transition:transform .8s var(--spring), background .25s, color .25s; }
+    .orbit button[aria-selected="true"] { background:#fff; color:#10233f; transform:rotate(calc(-1 * (var(--turn) + var(--k) * 72deg))) scale(1.18); }
+    .orbit button:not([aria-selected="true"]):hover { background:rgba(255,255,255,.3); }
+    .orbit svg { width:17px; height:17px; }
+    .orbit button[aria-selected="true"][data-k="uv"] svg { animation:spin 6s linear infinite; }
+    .orbit button[aria-selected="true"][data-k="wind"] svg { animation:gust 1.2s ease-in-out infinite; }
+    .orbit button[aria-selected="true"]:is([data-k="rh"], [data-k="rain"], [data-k="feels"]) svg { animation:bob 1.1s ease-in-out infinite; }
+    /* the middle of the clock: the reading, its name, what it means */
+    .mid { position:absolute; left:50%; top:50%; width:calc(var(--s) * .5); transform:translate(-50%, -50%); text-align:center; }
+    .mid .micro { display:block; font-size:10px; }
+    .mid b { display:block; margin:1px 0 3px; font-size:calc(var(--s) * .12); font-weight:300; line-height:1.05; letter-spacing:-.02em; font-variant-numeric:tabular-nums; animation:hop .6s var(--spring) both; }
+    .mid p { margin:0; font-size:11px; line-height:1.3; color:var(--fg-2); }
+    @container (max-height:240px) { .mid p { display:none; } }
 
-    /* ---- search: iOS search field with a clear button */
-    .search { gap:10px; }
-    .field { display:flex; align-items:center; gap:7px; height:38px; padding:0 8px 0 10px; border-radius:4px; cursor:text;
-      background:var(--glass); box-shadow:inset 0 0 0 .5px var(--glass-edge); }
-    .field > svg { flex:none; color:var(--fg-2); }
-    .field input { flex:1; min-width:0; height:100%; border:0; outline:0; background:none; color:var(--fg); font:inherit; font-size:16px; }
-    .field input::placeholder { color:var(--fg-2); }
-    .field input::-webkit-search-cancel-button { display:none; }
-    .field .clear { flex:none; display:grid; place-items:center; width:28px; height:28px; margin-right:-4px; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; color:var(--fg-2); }
-    .field .clear[hidden] { display:none; }
-    .search ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
-    .search li { display:flex; align-items:center; gap:6px; padding:7px 8px; border-top:1px solid var(--line); cursor:pointer; font-size:15px;
-      animation:rise .45s var(--spring) both; }
-    .search li:nth-child(2) { animation-delay:.05s; } .search li:nth-child(3) { animation-delay:.1s; }
-    @keyframes rise { from { opacity:0; transform:translateY(8px); } }
-    .search li small { color:var(--fg-2); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
-    .search li b { font-weight:400; font-variant-numeric:tabular-nums; }
-    .search li[aria-selected="true"] { background:var(--glass); border-radius:2px; border-top-color:transparent; }
-    .search .hint { margin:0; font-size:12px; color:var(--fg-2); }
+    /* ---- search: a weather agent (the Week 10 inputs). Ask in plain words; the sun-faced agent finds the city,
+       reads its hours and answers in a sentence and a row of cells. */
+    .search { gap:9px; }
+    .ask { display:flex; align-items:center; gap:8px; height:40px; flex:none; padding:0 5px 0 8px; border-radius:999px; background:var(--glass); cursor:text; }
+    .ask input { flex:1; min-width:0; height:100%; border:0; outline:0; background:none; color:var(--fg); font:inherit; font-size:15px; }
+    .ask input::placeholder { color:var(--fg-2); }
+    .ask .go { flex:none; display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:50%; background:var(--glass); color:var(--fg-2); cursor:pointer;
+      transition:background .2s, color .2s, transform .3s var(--spring); }
+    .ask .go.on { background:#fff; color:#10233f; }
+    .ask .go:active { transform:scale(.86); }
+    /* the agent: a little sun with a face. idle smiles and blinks, type looks down at the words, think looks up while
+       its rays turn, done grins and hops, oops frowns. */
+    .face { flex:none; width:26px; height:26px; overflow:visible; }
+    .face .x { opacity:0; transition:opacity .15s; }
+    .face[data-s=idle] :is(.e-dot, .mo-smile), .face[data-s=type] :is(.e-dot, .mo-o), .face[data-s=think] :is(.e-dot, .mo-flat),
+    .face[data-s=done] :is(.e-happy, .mo-grin), .face[data-s=oops] :is(.e-flat, .mo-frown) { opacity:1; }
+    .face .tilt { transform-origin:14px 14px; transition:transform .5s var(--spring); }
+    .face[data-s=type] .tilt { transform:rotate(-9deg); }
+    .face .eyes { transition:transform .35s var(--spring); }
+    .face[data-s=type] .eyes { transform:translate(-.8px, 1.1px); }
+    .face[data-s=think] .eyes { transform:translate(1.1px, -1.4px); }
+    .face .e-dot { transform-box:fill-box; transform-origin:center; animation:blink 4.6s infinite; }
+    @keyframes blink { 0%, 93%, 100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
+    .face .rays { transform-origin:14px 14px; opacity:.45; transition:opacity .3s; }
+    .face[data-s=think] .rays { opacity:1; animation:spin 2.4s linear infinite; }
+    .face[data-s=done] .rays { opacity:1; }
+    .face[data-s=done] .tilt { animation:hopface .5s var(--spring); }
+    @keyframes hopface { 40% { transform:translateY(-4px); } }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; overflow:hidden; }
+    .chips button { height:26px; padding:0 10px; border:0; border-radius:999px; background:none; box-shadow:inset 0 0 0 1px var(--line); color:var(--fg-2); font-size:12px; white-space:nowrap; cursor:pointer;
+      transition:background .2s, color .2s, transform .25s var(--spring); }
+    .chips button:hover { background:var(--glass); color:var(--fg); }
+    .chips button:active { transform:scale(.93); }
+    .chips[hidden], .reply[hidden] { display:none; }
+    .reply { display:flex; flex-direction:column; gap:6px; min-height:0; }
+    .say { margin:0; font-size:13.5px; line-height:1.4; }
+    .say.think { color:transparent; background:linear-gradient(90deg, var(--fg-2) 0 35%, #fff 50%, var(--fg-2) 65% 100%) 0 0 / 250% 100%;
+      -webkit-background-clip:text; background-clip:text; animation:shimmer 1.3s linear infinite; }
+    @keyframes shimmer { to { background-position:-150% 0; } }
+    .say.oops { color:var(--fg-2); }
+    .strip { display:grid; grid-template-columns:auto repeat(12, 1fr); gap:2px; align-items:center; font-size:10px; color:var(--fg-2); }
+    .strip span { padding-right:6px; white-space:nowrap; }
+    .strip .cell { aspect-ratio:auto; height:12px; animation:cellIn .45s var(--spring) both; animation-delay:calc(var(--i) * 35ms); }
+    .reply .ends { display:flex; justify-content:space-between; font-size:10px; color:var(--fg-3); }
 
-    /* ---- refresh: a white button; the arrow turns while it reloads */
+    /* ---- refresh: the reading spins like a slot machine while the sky is asked again; the next 12 hours wave as it loads */
     .refresh { justify-content:space-between; }
-    .btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:3px; cursor:pointer;
-      background:#fff; color:#10233f; font-size:13px; font-weight:600; white-space:nowrap; transition:transform .2s var(--spring), opacity .2s; }
-    .btn:active { transform:scale(.96); }
+    .hrs12 { display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; height:8px; }
+    .hrs12 .cell { aspect-ratio:auto; animation:cellIn .45s var(--spring) both; animation-delay:calc(var(--i) * 30ms); }
+    .hrs12.wave .cell { animation:wave .8s ease-in-out infinite; animation-delay:calc(var(--i) * 60ms); }
+    @keyframes wave { 50% { transform:translateY(-4px) scaleY(1.4); filter:brightness(1.6); } }
+    @media (max-height:150px) { .hrs12 { display:none; } }
+    .btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:999px; cursor:pointer;
+      background:#fff; color:#10233f; font-size:13px; font-weight:600; white-space:nowrap; transition:transform .25s var(--spring), opacity .2s; }
+    .btn:active { transform:scale(.92); }
     .btn[aria-busy="true"] { opacity:.75; cursor:default; }
-    .btn[aria-busy="true"] svg { animation:turn .8s linear infinite; }
-    @keyframes turn { to { transform:rotate(360deg); } }
+    .btn[aria-busy="true"] svg { animation:spin .8s linear infinite; }
 
-    /* ---- layers: map layer pull-down; the chosen layer carries a checkmark, the reading wears the white tag on the legend */
+    /* ---- layers: map layer pull-down; the legend is twelve cells that cascade in for each layer, this reading's cell outlined */
     .layers { gap:8px; }
-    .pick { display:flex; align-items:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:4px; cursor:pointer;
-      background:var(--glass); box-shadow:inset 0 0 0 .5px var(--glass-edge); font-size:13px; font-weight:600; }
+    .pick { display:flex; align-items:center; gap:6px; width:100%; height:36px; padding:0 12px; border:0; border-radius:999px; cursor:pointer;
+      background:var(--glass); font-size:13px; font-weight:600; }
     .pick span { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .pick .chev { transition:transform .45s var(--spring); }
     .pick[aria-expanded="true"] .chev { transform:rotate(180deg); }
-    /* a reading's cell: a small square in its colour */
-    .sw { flex:none; width:10px; height:10px; }
-    .menu { position:absolute; left:10px; right:10px; top:84px; z-index:2; margin:0; padding:4px; list-style:none; border-radius:4px;
+    .mini { flex:none; display:grid; grid-template-columns:repeat(5, 6px); gap:1px; height:10px; margin-left:auto; }
+    .mini .cell { aspect-ratio:auto; }
+    .menu { position:absolute; left:10px; right:10px; top:84px; z-index:2; margin:0; padding:4px; list-style:none; border-radius:14px;
       background:var(--menu, #1c345c); box-shadow:inset 0 0 0 1px var(--line);
       transform-origin:50% 0; transform:scaleY(.6); opacity:0; pointer-events:none; transition:transform .45s var(--spring), opacity .2s; }
     .menu.open { transform:none; opacity:1; pointer-events:auto; }
-    .menu li { display:flex; align-items:center; gap:7px; min-height:36px; padding:0 8px 0 6px; border-radius:2px; cursor:pointer; font-size:14px; white-space:nowrap; }
+    .menu li { display:flex; align-items:center; gap:7px; min-height:36px; padding:0 8px 0 6px; border-radius:10px; cursor:pointer; font-size:14px; white-space:nowrap; }
     .menu li:hover, .menu li.hi { background:rgba(255,255,255,.12); }
     .menu:focus-visible { outline-offset:0; }
     .menu li .tick { flex:none; width:12px; visibility:hidden; }
     .menu li[aria-selected="true"] .tick { visibility:visible; }
-    .menu li .sw { margin-left:auto; }
     .menu.open li { animation:rise .4s var(--spring) both; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } }
     .menu.open li:nth-child(2) { animation-delay:.03s; } .menu.open li:nth-child(3) { animation-delay:.06s; } .menu.open li:nth-child(4) { animation-delay:.09s; } .menu.open li:nth-child(5) { animation-delay:.12s; }
     .legend { flex:1; display:grid; grid-template-columns:10px 1fr; gap:10px; min-height:0; padding:4px 0 2px; }
     .legend .bar { position:relative; display:flex; flex-direction:column-reverse; gap:1px; }
-    .legend .bar .cell { flex:1; aspect-ratio:auto; }
-    .legend .pin { position:absolute; z-index:1; left:-4px; right:-4px; top:var(--y); height:2px; margin-top:-1px; background:var(--fg); transition:top .6s var(--spring), left .6s var(--spring); }
-    .legend .ends { display:flex; flex-direction:column; justify-content:space-between; font-size:11px; color:var(--fg-2); }
-    .legend .ends { position:relative; }
-    .legend .now { position:absolute; inset:0; pointer-events:none; }
-    .legend .now b { position:absolute; left:0; top:var(--y); transform:translateY(-50%); padding:2px 7px; border-radius:2px; background:#fff; color:#10233f; font-size:14px; font-weight:400; white-space:nowrap; transition:top .6s var(--spring); }
+    .legend .bar .cell { flex:1; aspect-ratio:auto; animation:cellIn .4s var(--spring) both; animation-delay:calc(var(--i) * 30ms); }
+    .legend .ends { position:relative; display:flex; flex-direction:column; justify-content:space-between; font-size:11px; color:var(--fg-2); }
+    .legend .tagbox { position:absolute; inset:0; pointer-events:none; }
+    .legend .tagbox b { position:absolute; left:0; top:var(--y); transform:translateY(-50%); padding:2px 7px; border-radius:6px; background:#fff; color:#10233f; font-size:14px; font-weight:400; white-space:nowrap; transition:top .6s var(--spring); }
+    .legend .tagbox b.bump { animation:tagbump .5s var(--spring); }
+    @keyframes tagbump { 40% { transform:translateY(-50%) scale(1.18); } }
     /* a short card: the scale lies flat beside the reading, and the open menu uses the whole card */
     @media (max-height:150px) {
       .layers { gap:6px; } .pick { height:30px; }
       .legend { flex:none; grid-template-columns:1fr auto; align-items:center; gap:8px; padding:0; }
       .legend .bar { height:8px; flex-direction:row; }
-      .legend .pin { top:-3px; bottom:-3px; left:var(--x); right:auto; width:2px; height:auto; margin:0 0 0 -1px; }
-      .legend .ends { display:block; } .legend .ends > span:not(.now) { display:none; }
-      .legend .now { position:static; } .legend .now b { position:static; display:inline-block; transform:none; font-size:13px; }
+      .legend .ends { display:block; } .legend .ends > span:not(.tagbox) { display:none; }
+      .legend .tagbox { position:static; } .legend .tagbox b { position:static; display:inline-block; transform:none; font-size:13px; }
+      .legend .tagbox b.bump { animation:bump .5s var(--spring); }
       .menu { top:6px; bottom:6px; overflow-y:auto; }
     }
 
@@ -168,30 +229,59 @@
   <section class="rain" data-c="rain">
     <p class="cap micro">Rain alert</p>
     <div class="tube" id="tube" role="slider" tabindex="0" aria-label="Alert me when the chance of rain reaches" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
-      <i class="mark" id="mark" aria-hidden="true"></i>
+      <i class="mark" id="mark" aria-hidden="true"></i><span class="drops" id="drops" aria-hidden="true"></span>
     </div>
     <p class="val"><b id="rv">40%</b><span id="rs">Max — in 12 h</span></p>
   </section>
 
   <section class="list" data-c="list">
     <p class="cap micro">Today</p>
-    <ul id="rows"></ul>
+    <div class="stage" id="stage">
+      <div class="dial">
+        <svg class="clock" id="clock" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <ul class="orbit" id="orbit" role="tablist" aria-label="Today's conditions"></ul>
+        <div class="mid" role="tabpanel" id="mid" aria-live="polite"></div>
+      </div>
+    </div>
   </section>
 
   <section class="search" data-c="search">
-    <p class="cap micro">Search</p>
-    <div class="field" id="field">
-      <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><circle cx="6.3" cy="6.3" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10 10 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input id="q" type="search" placeholder="Search for a city" autocomplete="off" spellcheck="false" aria-label="Search for a city" aria-controls="found" aria-autocomplete="list">
-      <button class="clear" id="clr" type="button" aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke="#2b4f80" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <p class="cap micro">Ask the sky</p>
+    <form class="ask" id="ask" role="search">
+      <svg class="face" id="face" data-s="idle" viewBox="0 0 28 28" aria-hidden="true">
+        <g class="rays" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M14 .8v2.4M14 24.8v2.4M.8 14h2.4M24.8 14h2.4M4.7 4.7l1.7 1.7M21.6 21.6l1.7 1.7M4.7 23.3l1.7-1.7M21.6 6.4l1.7-1.7"/></g>
+        <g class="tilt">
+          <circle cx="14" cy="14" r="9" fill="#fff"/>
+          <g fill="none" stroke="#10233f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <g class="eyes">
+              <g class="x e-dot"><circle cx="10.8" cy="12.6" r=".9" fill="#10233f"/><circle cx="17.2" cy="12.6" r=".9" fill="#10233f"/></g>
+              <path class="x e-happy" d="M9.4 13.3q1.4-1.9 2.8 0M15.8 13.3q1.4-1.9 2.8 0"/>
+              <path class="x e-flat" d="M9.6 12.8h2.4M16 12.8h2.4"/>
+            </g>
+            <path class="x mo-smile" d="M11.3 16.4q2.7 2.4 5.4 0"/>
+            <circle class="x mo-o" cx="14" cy="17.2" r="1.2"/>
+            <path class="x mo-flat" d="M11.8 17.2h4.4"/>
+            <path class="x mo-grin" d="M10.8 16q3.2 3.8 6.4 0Z" fill="#10233f"/>
+            <path class="x mo-frown" d="M11.4 18.2q2.6-2 5.2 0"/>
+          </g>
+        </g>
+      </svg>
+      <input id="q" type="text" placeholder="Ask about any city…" autocomplete="off" spellcheck="false" aria-label="Ask about the weather in any city" enterkeyhint="send">
+      <button class="go" id="go" type="submit" aria-label="Ask"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2.5M2.8 6.6 7 2.4l4.2 4.2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <div class="chips" id="chips">
+      <button type="button">Umbrella in Tokyo tonight?</button>
+      <button type="button">Paris or Rome, warmer?</button>
+      <button type="button">Windy in Chicago?</button>
     </div>
-    <ul id="found" role="listbox" aria-label="Cities"></ul>
-    <p class="hint" id="hint">Type at least two letters</p>
+    <div class="reply" id="reply" hidden><p class="say" id="say"></p><div id="strips"></div></div>
+    <p class="sr" id="said" aria-live="polite"></p>
   </section>
 
   <section class="refresh" data-c="refresh">
     <p class="cap micro">Update</p>
-    <p class="big" id="when" aria-live="polite"><b>--°</b><span>Updating…</span></p>
+    <p class="big" aria-live="polite"><b id="rt">--°</b><span id="rtime">Updating…</span></p>
+    <div class="hrs12" id="r12" aria-hidden="true"></div>
     <button class="btn" id="drop" type="button">
       <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6A5.6 5.6 0 1 1 11.9 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12.4 1v3.4H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="dl">Refresh</span>
@@ -203,7 +293,7 @@
     <button class="pick" id="pick" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span id="pname">Temp</span>
       <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
     <ul class="menu" id="menu" role="listbox" aria-label="Map layer" tabindex="-1"></ul>
-    <div class="legend" aria-live="polite"><div class="bar" id="lbar"><i class="pin" id="lpin"></i></div><div class="ends"><span id="lhi"></span><span class="now"><b id="lnow"></b></span><span id="llo"></span></div></div>
+    <div class="legend" aria-live="polite"><div class="bar" id="lbar"></div><div class="ends"><span id="lhi"></span><span class="tagbox"><b id="lnow"></b></span><span id="llo"></span></div></div>
   </section>
 
   <script>
@@ -215,6 +305,16 @@
     // Units are shared by every component through localStorage; the others follow a switch as it happens.
     const unit = () => localStorage.getItem("wx-unit") === "C" ? "C" : "F";
     const deg = f => `${r(unit() === "C" ? (f - 32) * 5 / 9 : f)}°`;
+    // Look.cells, each cell numbered (--i) so a row of them can arrive one after another.
+    const cellsI = (k, vals, now = -1) => { let n = 0; return Look.cells(k, vals, now).replace(/style="/g, () => `style="--i:${n++};`); };
+    // A big reading changes with a bounce, one character after another; then it is plain text again so the sun's shadow stays whole.
+    function pop(el, text) {
+      if (el.textContent === text) return;
+      clearTimeout(el._t);
+      if (STILL) { el.textContent = text; return; }
+      el.innerHTML = [...text].map((ch, i) => `<i style="--i:${i}">${ch}</i>`).join("");
+      el._t = setTimeout(() => el.textContent = text, 700 + text.length * 50);
+    }
 
     // ---- Live readings for wherever the viewer is (weather-here.js), from Open-Meteo.
     let wx = null, place = null, stamp = null;
@@ -223,11 +323,13 @@
       place = p;
       const u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}`
         + `&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,uv_index`
-        + `&hourly=precipitation_probability&daily=uv_index_max&forecast_hours=12&forecast_days=1&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
+        + `&hourly=precipitation_probability,temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,wind_speed_10m&daily=uv_index_max&forecast_hours=12&forecast_days=1`
+        + `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
       return fetch(u).then(x => x.ok ? x.json() : Promise.reject(x.status)).then(j => {
-        const c = j.current;
+        const c = j.current, H = j.hourly;
         wx = { t:c.temperature_2m, feels:c.apparent_temperature, rh:c.relative_humidity_2m, dew:c.dew_point_2m, mm:c.precipitation, code:c.weather_code, day:c.is_day,
-          ws:c.wind_speed_10m, wg:c.wind_gusts_10m, uv:c.uv_index ?? 0, uvMax:j.daily.uv_index_max[0] ?? 0, pp:Math.max(0, ...j.hourly.precipitation_probability.map(v => v ?? 0)) };
+          ws:c.wind_speed_10m, wg:c.wind_gusts_10m, uv:c.uv_index ?? 0, uvMax:j.daily.uv_index_max[0] ?? 0, pp:Math.max(0, ...H.precipitation_probability.map(v => v ?? 0)),
+          hr:{ time:H.time, temp:H.temperature_2m, feels:H.apparent_temperature, rh:H.relative_humidity_2m, uv:H.uv_index, rain:H.precipitation_probability, wind:H.wind_speed_10m } };
         stamp = new Date(); surface(); subs.forEach(f => f());
       });
     }
@@ -244,36 +346,44 @@
     }
     mesh.sky(0);
 
-    // ---- units: segmented control under the current temperature; arrow keys move between the two
+    // ---- units: the pill switch under the current temperature; arrow keys move between the two
     if (C === "units") {
-      const seg = $("seg"), opts = [...seg.querySelectorAll("button")];
+      const seg = $("seg"), opts = [...seg.querySelectorAll("button")], thumb = seg.querySelector(".thumb");
       const show = () => {
         const u = unit(); seg.dataset.u = u;
         opts.forEach(b => { const on = b.dataset.u === u; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-        if (wx) { $("kt").textContent = deg(wx.t); $("ksub").textContent = `Feels like ${deg(wx.feels)}`; }
+        if (wx) { pop($("kt"), deg(wx.t)); $("ksub").textContent = `Feels like ${deg(wx.feels)}`; }
       };
-      const choose = u => { localStorage.setItem("wx-unit", u); show(); };
+      const choose = u => { if (u === unit()) return; localStorage.setItem("wx-unit", u);
+        thumb.classList.remove("go"); void thumb.offsetWidth; thumb.classList.add("go"); show(); };
       opts.forEach(b => b.addEventListener("click", () => choose(b.dataset.u)));
       seg.addEventListener("keydown", e => { if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
         e.preventDefault(); const u = e.key === "ArrowRight" || e.key === "ArrowDown" ? "C" : "F"; choose(u); seg.querySelector(`[data-u="${u}"]`).focus(); });
       subs.push(show); show();
     }
 
-    // ---- rain: drag across the cells (up, or right when the card is short) to set the alert; the coloured line is the most likely rain in the next 12 hours
+    // ---- rain: drag across the cells (up, or right when the card is short) to set the alert; the coloured line is the
+    //      most likely rain in the next 12 hours, and drops fall into the gauge more often the likelier rain is
     if (C === "rain") {
       const tube = $("tube");
       tube.insertAdjacentHTML("afterbegin", Array.from({ length:10 }, () => '<i class="c"></i>').join(""));
       const cellsR = [...tube.querySelectorAll(".c")];
-      let level = +(localStorage.getItem("wx-rain-alert") ?? 40);
-      const set = v => { v = clamp(Math.round(v / 10) * 10, 0, 100); if (v === level) return; level = v;
-        localStorage.setItem("wx-rain-alert", v); info(); };
+      let level = +(localStorage.getItem("wx-rain-alert") ?? 40), drops = -1;
+      const set = v => { v = clamp(Math.round(v / 10) * 10, 0, 100); if (v === level) return;
+        const was = level; level = v; localStorage.setItem("wx-rain-alert", v);
+        cellsR.forEach((c, i) => { if ((i < v / 10) !== (i < was / 10)) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } });
+        info(); };
       const info = () => {
         $("rv").textContent = `${level}%`; cellsR.forEach((c, i) => c.classList.toggle("on", i < level / 10));
+        tube.style.setProperty("--lv", `${level}%`);
         tube.setAttribute("aria-valuenow", level); tube.setAttribute("aria-valuetext", `${level} percent`);
         const armed = wx && wx.pp >= level && level > 0;
-        $("rs").textContent = wx ? (armed ? `Alert on · ${r(wx.pp)}% likely` : `Max ${r(wx.pp)}% in 12 h`) : "Max — in 12 h";
+        $("rs").textContent = wx ? (armed ? `Umbrella on · ${r(wx.pp)}%` : wx.pp < 10 ? `Dry for 12 h` : `Max ${r(wx.pp)}% in 12 h`) : "Max — in 12 h";
         tube.style.setProperty("--mk", wx ? `${wx.pp}%` : "-10%");
         $("mark").style.background = wx ? Look.color("rain", wx.pp) : "transparent";
+        const n = wx ? Math.ceil(wx.pp / 20) : 0;   // up to five drops at a time
+        if (n !== drops) { drops = n; $("drops").innerHTML = Array.from({ length:n }, (_, i) =>
+          `<i style="left:${15 + ((i * 37) % 70)}%;--d:${(1 + (i % 3) * .25).toFixed(2)}s;--w:${(i * .45).toFixed(2)}s"></i>`).join(""); }
       };
       const flat = () => tube.clientWidth > tube.clientHeight;
       const at = e => { const b = tube.getBoundingClientRect(); set(100 * (flat() ? (e.clientX - b.left) / b.width : 1 - (e.clientY - b.top) / b.height)); };
@@ -287,73 +397,155 @@
       subs.push(info); info();
     }
 
-    // ---- list: today's conditions; each row opens to say what the reading means
+    // ---- list: today's conditions as a ring gallery. Tap a reading, use the arrow keys or swipe to turn the ring;
+    //      the clock inside shows that reading for the next 12 hours, each hour at its clock position.
     if (C === "list") {
       const I = {
-        feels:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2v8.5a3 3 0 1 1-2.2 0" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M9 2a2 2 0 0 1 2 2v6.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
-        rh:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2c2.5 3.6 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2.5-5.4 5-9Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
-        uv:'<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="currentColor"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-        wind:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 7h9a2.3 2.3 0 1 0-2.3-2.3M2 11h12a2.3 2.3 0 1 1-2.3 2.3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
-        rain:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4.5 10.5a3.5 3.5 0 0 1 .6-7 4.5 4.5 0 0 1 8.4 1.5 2.8 2.8 0 0 1 0 5.5Z" fill="currentColor"/><path d="m6 13-1 2.5M9.5 13l-1 2.5M13 13l-1 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' };
-      const chev = '<svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m3.5 2 3 3-3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+        feels:'<svg viewBox="0 0 18 18"><path d="M9 2v8.5a3 3 0 1 1-2.2 0" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M9 2a2 2 0 0 1 2 2v6.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
+        rh:'<svg viewBox="0 0 18 18"><path d="M9 2c2.5 3.6 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2.5-5.4 5-9Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
+        uv:'<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="currentColor"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        rain:'<svg viewBox="0 0 18 18"><path d="M4.5 10.5a3.5 3.5 0 0 1 .6-7 4.5 4.5 0 0 1 8.4 1.5 2.8 2.8 0 0 1 0 5.5Z" fill="currentColor"/><path d="m6 13-1 2.5M9.5 13l-1 2.5M13 13l-1 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        wind:'<svg viewBox="0 0 18 18"><path d="M2 7h9a2.3 2.3 0 1 0-2.3-2.3M2 11h12a2.3 2.3 0 1 1-2.3 2.3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>' };
       const uvWord = u => u < 3 ? "Low" : u < 6 ? "Moderate" : u < 8 ? "High" : u < 11 ? "Very High" : "Extreme";
-      let open = "rh";
+      // [key, name, value, scale, next 12 hours on that scale, what it means]
       const rowsOf = () => {
         const d = wx.feels - wx.t;
         return [
-          ["feels", "Feels like", deg(wx.feels), Look.color("temp", wx.feels), Math.abs(d) < 2 ? "Similar to the actual temperature." : d > 0 ? "Humidity is making it feel warmer." : "Wind is making it feel colder."],
-          ["rh", "Humidity", `${r(wx.rh)}%`, Look.color("rh", wx.rh), `The dew point is ${deg(wx.dew)} right now.`],
-          ["uv", "UV index", `${r(wx.uv)} ${uvWord(wx.uv)}`, Look.color("uv", wx.uv), `Peaks at ${r(wx.uvMax)} today.${wx.uvMax >= 3 ? " Use sun protection around midday." : ""}`],
-          ["rain", "Chance of rain", `${r(wx.pp)}%`, Look.color("rain", wx.pp), `Highest chance in the next 12 hours. ${wx.mm > 0 ? `${wx.mm} mm in the last hour.` : "None in the last hour."}`],
-          ["wind", "Wind", `${r(wx.ws)} mph`, Look.color("wind", wx.ws), `Gusts up to ${r(wx.wg)} mph.`] ];
+          ["feels", "Feels like", deg(wx.feels), "temp", wx.hr.feels, Math.abs(d) < 2 ? "Close to the actual temperature." : d > 0 ? "Humidity makes it feel warmer." : "Wind makes it feel colder."],
+          ["rh", "Humidity", `${r(wx.rh)}%`, "rh", wx.hr.rh, `Dew point ${deg(wx.dew)} right now.`],
+          ["uv", "UV index", `${r(wx.uv)}`, "uv", wx.hr.uv, `${uvWord(wx.uv)}. Peaks at ${r(wx.uvMax)} today.`],
+          ["rain", "Rain", `${r(wx.pp)}%`, "rain", wx.hr.rain, wx.pp < 10 ? "Dry for the next 12 hours." : `Highest chance in the next 12 hours.`],
+          ["wind", "Wind", `${r(wx.ws)} mph`, "wind", wx.hr.wind, `Gusts up to ${r(wx.wg)} mph.`] ];
       };
+      const KEYS = ["feels", "rh", "uv", "rain", "wind"];
+      let sel = Math.max(0, KEYS.indexOf(localStorage.getItem("wx-today"))), turn = -sel;
+      const orbit = $("orbit"), clock = $("clock"), dial = orbit.parentNode;
+      // the dial is as large as the card allows; the orbit runs just inside its edge
+      new ResizeObserver(() => { const b = $("stage").getBoundingClientRect(); dial.style.setProperty("--s", `${Math.max(120, Math.min(b.width, b.height))}px`); }).observe($("stage"));
+      dial.style.setProperty("--turn", `${turn * 72}deg`);
+      // twelve arc cells, one per clock hour, a little gap between
+      const P = (a, rad) => [100 + rad * Math.sin(a), 100 - rad * Math.cos(a)].map(v => v.toFixed(2)).join(" ");
+      const arc = h => { const a0 = (h * 30 - 13) * Math.PI / 180, a1 = (h * 30 + 13) * Math.PI / 180, R = 68, W = 13;
+        return `M${P(a0, R)} A${R} ${R} 0 0 1 ${P(a1, R)} L${P(a1, R - W)} A${R - W} ${R - W} 0 0 0 ${P(a0, R - W)}Z`; };
+      clock.innerHTML = Array.from({ length:12 }, (_, h) => `<path data-h="${h}" d="${arc(h)}" fill="rgba(255,255,255,.12)"/>`).join("")
+        + ["12", "3", "6", "9"].map((t, i) => `<text x="${P(i * Math.PI / 2, 46).split(" ")[0]}" y="${P(i * Math.PI / 2, 46).split(" ")[1]}">${t}</text>`).join("");
+      orbit.innerHTML = KEYS.map((k, i) => `<li style="--k:${i}"><button type="button" role="tab" data-k="${k}" id="t-${k}" aria-controls="mid">${I[k]}</button></li>`).join("");
       const render = () => {
+        KEYS.forEach((k, i) => { const t = $(`t-${k}`); t.setAttribute("aria-selected", i === sel); t.tabIndex = i === sel ? 0 : -1; });
         if (!wx) return;
-        $("rows").innerHTML = rowsOf().map(([k, name, v, col, more]) => `<li><button class="row" type="button" data-k="${k}" aria-expanded="${k === open}" aria-controls="m-${k}">${I[k]}<span>${name}</span><span class="v">${v}</span><i class="sw" style="background:${col}"></i>${chev}</button>
-          <div class="more" id="m-${k}" role="region" aria-label="${name}"><div><div class="in"><p>${more}</p></div></div></div></li>`).join("");
+        const rows = rowsOf(), [k, name, v, sk, hours, more] = rows[sel];
+        rows.forEach(([kk, nn, vv], i) => $(`t-${kk}`).setAttribute("aria-label", `${nn}, ${vv}`));
+        $("mid").innerHTML = `<span class="micro">${name}</span><b>${v}</b><p>${more}</p>`;
+        const h0 = +wx.hr.time[0].slice(11, 13);
+        hours.forEach((x, i) => { const p = clock.querySelector(`[data-h="${(h0 + i) % 12}"]`);
+          p.style.setProperty("--i", i); p.setAttribute("fill", Look.color(sk, x ?? 0)); p.classList.toggle("now", i === 0); });
       };
-      $("rows").addEventListener("click", e => { const b = e.target.closest(".row"); if (!b) return; const k = b.dataset.k;
-        open = open === k ? "" : k; document.querySelectorAll(".row").forEach(x => x.setAttribute("aria-expanded", x.dataset.k === open)); });
+      const go = j => { j = (j + 5) % 5; if (j === sel) return;
+        turn -= ((j - sel + 7) % 5) - 2; sel = j; localStorage.setItem("wx-today", KEYS[j]);   // the short way round
+        dial.style.setProperty("--turn", `${turn * 72}deg`); render(); $(`t-${KEYS[j]}`).focus({ preventScroll:true }); };
+      orbit.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(KEYS.indexOf(b.dataset.k)); });
+      orbit.addEventListener("keydown", e => { const k = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if (k) { e.preventDefault(); go(sel + k); } });
+      let x0 = null;   // swipe across the card to turn the ring
+      $("stage").addEventListener("pointerdown", e => { if (!e.target.closest("button")) x0 = e.clientX; });
+      addEventListener("pointerup", e => { if (x0 != null && Math.abs(e.clientX - x0) > 30) go(sel + (e.clientX < x0 ? 1 : -1)); x0 = null; });
       subs.push(render); render();
     }
 
-    // ---- search: type to look up cities; the clear button empties the field
+    // ---- search: a weather agent. It reads a plain question for the cities, the reading (rain, wind, UV or
+    //      temperature) and the time (now, tonight, tomorrow), looks the cities up, reads their hours and answers.
     if (C === "search") {
-      const q = $("q"), clr = $("clr");
-      let timer = 0, ticket = 0, picked = -1, items = [];
-      $("field").addEventListener("pointerdown", e => { if (e.target !== q && !e.target.closest(".clear")) { e.preventDefault(); q.focus(); } });
-      q.addEventListener("input", () => { clr.hidden = !q.value; clearTimeout(timer); timer = setTimeout(find, 250); });
-      clr.addEventListener("click", () => { q.value = ""; clr.hidden = true; find(); q.focus(); });
-      function find() {
-        const s = q.value.trim(), my = ++ticket; picked = -1;
-        if (s.length < 2) { items = []; $("found").innerHTML = ""; $("hint").textContent = "Type at least two letters"; return; }
-        fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=3&language=en&format=json`).then(x => x.json()).then(j => {
+      const q = $("q"), go = $("go"), face = $("face"), chips = $("chips"), reply = $("reply"), say = $("say");
+      let ticket = 0;
+      const mood = s => face.dataset.s = s;
+      const sync = () => go.classList.toggle("on", !!q.value.trim());
+      const reset = () => { ticket++; reply.hidden = true; chips.hidden = false; mood(q.value ? "type" : "idle"); };
+      q.addEventListener("input", () => { sync(); if (!q.value) reset(); else if (reply.hidden) mood("type"); });
+      q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; sync(); reset(); } });
+      $("ask").addEventListener("pointerdown", e => { if (!e.target.closest("button, input")) { e.preventDefault(); q.focus(); } });
+      $("ask").addEventListener("submit", e => { e.preventDefault(); if (q.value.trim()) ask(q.value); });
+      chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; q.value = b.textContent; sync(); ask(b.textContent); });
+
+      const STOP = new Set(("a an the is it its it's will be going to do does i we need should bring my in at for of on there what what's whats which how "
+        + "weather forecast like right now today tonight tomorrow evening night morning later this rain rainy raining umbrella wet shower showers storm "
+        + "wind windy gust gusts breezy kite warm warmer warmest hot hotter hottest cold colder coldest cool cooler temp temperature jacket coat "
+        + "uv sun sunny sunscreen sunburn city").split(" "));
+      const placesIn = text => text.replace(/[?!.:;"“”]/g, " ").split(/\s+(?:or|vs\.?|versus|and)\s+|,/i)
+        .map(s => s.split(/\s+/).filter(w => w && !STOP.has(w.toLowerCase())).join(" ")).filter(Boolean).slice(0, 2);
+      const readingIn = t => /umbrella|rain|wet|shower|drizzle|storm/i.test(t) ? "rain" : /wind|gust|breez|kite/i.test(t) ? "wind" : /\buv\b|sunscreen|sunburn/i.test(t) ? "uv" : "temp";
+      const whenIn = t => /tomorrow/i.test(t) ? "tomorrow" : /tonight|evening|night/i.test(t) ? "tonight" : "next";
+      const hourOf = iso => { const h = +iso.slice(11, 13); return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`; };
+      const geo = name => fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en&format=json`)
+        .then(x => x.json()).then(j => j.results?.[0] && { name:j.results[0].name, lat:j.results[0].latitude, lon:j.results[0].longitude });
+      const think = text => { say.className = "say think"; say.textContent = text; };
+      const type = (text, my) => new Promise(ok => {
+        say.className = "say"; $("said").textContent = text;
+        if (STILL) { say.textContent = text; return ok(); }
+        let n = 0; const tick = () => { if (my !== ticket) return; say.textContent = text.slice(0, n += 2); n < text.length ? setTimeout(tick, 16) : ok(); }; tick(); });
+      const oops = (text, my) => { mood("oops"); type(text, my).then(() => say.classList.add("oops")); $("strips").innerHTML = ""; };
+
+      async function ask(text) {
+        const my = ++ticket, k = readingIn(text), when = whenIn(text), names = placesIn(text);
+        chips.hidden = true; reply.hidden = false; $("strips").innerHTML = ""; mood("think");
+        think(names.length ? `Looking up ${names.join(" and ")}…` : "Checking where you are…");
+        try {
+          const spots = names.length ? await Promise.all(names.map(geo)) : [place && { name:place.name || "your area", lat:place.lat, lon:place.lon }];
           if (my !== ticket) return;
-          items = (j.results || []).slice(0, 3);
-          if (!items.length) { $("found").innerHTML = ""; $("hint").textContent = "No city by that name"; return; }
-          $("hint").textContent = "";
-          paint();
-          return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${items.map(x => x.latitude).join(",")}&longitude=${items.map(x => x.longitude).join(",")}&current=temperature_2m&temperature_unit=fahrenheit`)
-            .then(x => x.json()).then(d => { if (my !== ticket) return; (Array.isArray(d) ? d : [d]).forEach((x, i) => items[i].t = x.current.temperature_2m); paint(); });
-        }).catch(() => { $("hint").textContent = "Offline: can't search right now"; });
+          if (spots.some(s => !s)) return oops(`I couldn't find ${names[spots.findIndex(s => !s)] ?? "that place"}. Try a city, like “Rain in Lisbon?”`, my);
+          think(`Reading ${spots.map(s => s.name).join(" and ")}, hour by hour…`);
+          const [j] = await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${spots.map(s => s.lat).join(",")}&longitude=${spots.map(s => s.lon).join(",")}`
+            + `&current=temperature_2m&hourly=temperature_2m,precipitation_probability,wind_speed_10m,uv_index&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`)
+            .then(x => x.ok ? x.json() : Promise.reject()), new Promise(ok => setTimeout(ok, 500))]);
+          if (my !== ticket) return;
+          const key = { temp:"temperature_2m", rain:"precipitation_probability", wind:"wind_speed_10m", uv:"uv_index" }[k];
+          const reads = (Array.isArray(j) ? j : [j]).map((d, i) => {
+            const T = d.hourly.time, now = Math.max(0, T.findIndex(t => t.slice(0, 13) === d.current.time.slice(0, 13)));
+            const start = when === "tomorrow" ? T.findIndex((t, x) => x >= 24 && t.slice(11, 13) === "08") : when === "tonight" ? Math.max(now, T.findIndex(t => t.slice(11, 13) === "18")) : now;
+            const vals = d.hourly[key].slice(start, start + 12).map(v => v ?? 0), peak = vals.indexOf(Math.max(...vals));
+            return { name:spots[i].name, now:d.current.temperature_2m, vals, max:Math.max(...vals), min:Math.min(...vals), at:hourOf(T[start + peak]), from:hourOf(T[start]), to:hourOf(T[Math.min(T.length - 1, start + 11)]) };
+          });
+          const [a, b] = reads, W = { next:"in the next 12 hours", tonight:"tonight", tomorrow:"tomorrow" }[when];
+          let answer;
+          if (b) {
+            const v = x => k === "temp" && when === "next" ? x.now : x.max, [hi, lo] = v(a) >= v(b) ? [a, b] : [b, a], f = k === "temp" ? deg : k === "rain" ? x => `${r(x)}%` : k === "wind" ? x => `${r(x)} mph` : x => `UV ${r(x)}`;
+            const word = { temp:"warmer", rain:"wetter", wind:"windier", uv:"sunnier" }[k];
+            answer = Math.abs(v(a) - v(b)) < (k === "uv" ? 1 : 3) ? `About the same: ${f(v(a))} in ${a.name}, ${f(v(b))} in ${b.name}.` : `${hi.name} is ${word}: ${f(v(hi))} vs ${f(v(lo))} in ${lo.name}.`;
+          } else if (k === "rain") {
+            answer = a.max >= 50 ? `Yes, take an umbrella. Rain is ${r(a.max)}% likely around ${a.at} in ${a.name}.`
+              : a.max >= 20 ? `Maybe. ${a.name} peaks at ${r(a.max)}% around ${a.at}; a small umbrella won't hurt.` : `No umbrella needed. ${a.name} stays dry ${W}, ${r(a.max)}% at most.`;
+          } else if (k === "wind") {
+            const w = a.max < 8 ? "calm" : a.max < 18 ? "breezy" : a.max < 28 ? "windy" : "blustery";
+            answer = `${w[0].toUpperCase() + w.slice(1)} in ${a.name}: up to ${r(a.max)} mph around ${a.at}.${a.max >= 10 && a.max < 25 ? " Good kite weather." : ""}`;
+          } else if (k === "uv") {
+            answer = `UV peaks at ${r(a.max)} around ${a.at} in ${a.name}. ${a.max >= 6 ? "Wear sunscreen." : a.max >= 3 ? "Sunscreen around midday." : "No sunscreen needed."}`;
+          } else {
+            answer = `${when === "next" ? `${a.name} is ${deg(a.now)} now, ` : `${a.name} runs `}${deg(a.min)} to ${deg(a.max)} ${W}. ${a.max < 50 ? "Bring a coat." : a.max < 68 ? "A light layer will do." : "T-shirt weather."}`;
+          }
+          mood("done"); await type(answer, my);
+          if (my !== ticket) return;
+          $("strips").innerHTML = reads.map(x => `<div class="strip" aria-hidden="true">${b ? `<span>${x.name}</span>` : ""}${cellsI(k, x.vals)}</div>`).join("")
+            + `<div class="ends" aria-hidden="true"><span>${a.from}</span><span>${a.to}</span></div>`;
+        } catch (e) { if (my === ticket) oops("I can't reach the forecast right now. Try again in a moment.", my); }
       }
-      function paint() {
-        $("found").innerHTML = items.map((x, i) => `<li role="option" id="o${i}" aria-selected="${i === picked}"><span>${x.name}</span><small>${[x.admin1, x.country].filter(Boolean).join(", ")}</small><b>${x.t != null ? deg(x.t) : ""}</b>${x.t != null ? `<i class="sw" style="background:${Look.color("temp", x.t)}"></i>` : ""}</li>`).join("");
-        q.setAttribute("aria-activedescendant", picked >= 0 ? `o${picked}` : "");
-      }
-      $("found").addEventListener("click", e => { const li = e.target.closest("li"); if (!li) return; picked = +li.id.slice(1); paint(); });
-      q.addEventListener("keydown", e => { const k = { ArrowDown:1, ArrowUp:-1 }[e.key]; if (k && items.length) { e.preventDefault(); picked = (picked + k + items.length) % items.length; paint(); } });
-      subs.push(() => items.length && paint());
+      subs.push(() => { if (!reply.hidden && face.dataset.s === "done" && q.value) ask(q.value); });   // °F/°C switched elsewhere: answer again
     }
 
-    // ---- refresh: fetch again; the arrow turns until the new reading is in
+    // ---- refresh: fetch again; the reading spins like a slot machine and the next 12 hours wave until the new reading is in
     if (C === "refresh") {
-      const btn = $("drop");
-      const tell = () => { $("when").innerHTML = wx ? `<b>${deg(wx.t)}</b><span>${stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" })}</span>` : "<b>--°</b><span>Offline</span>"; };
+      const btn = $("drop"), rt = $("rt"), strip = $("r12");
+      const tell = () => {
+        if (btn.getAttribute("aria-busy") === "true") return;   // the slot machine is still spinning; it settles when the wait is over
+        if (!wx) { rt.textContent = "--°"; $("rtime").textContent = "Offline"; return; }
+        pop(rt, deg(wx.t)); $("rtime").textContent = stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
+        strip.innerHTML = cellsI("temp", wx.hr.temp.map(x => x ?? wx.t));
+      };
       btn.addEventListener("click", () => {
         if (!place || btn.getAttribute("aria-busy") === "true") return;
-        btn.setAttribute("aria-busy", "true"); $("dl").textContent = "Updating";
-        Promise.all([fetchWx(place), new Promise(ok => setTimeout(ok, 700))]).catch(() => {}).finally(() => { btn.setAttribute("aria-busy", "false"); $("dl").textContent = "Refresh"; tell(); });
+        btn.setAttribute("aria-busy", "true"); $("dl").textContent = "Updating"; $("rtime").textContent = "Asking the sky…";
+        strip.classList.add("wave"); rt.classList.add("spin"); clearTimeout(rt._t);
+        const slot = STILL ? 0 : setInterval(() => rt.textContent = deg((wx ? wx.t : 60) + (Math.random() * 40 - 20)), 70);
+        Promise.all([fetchWx(place), new Promise(ok => setTimeout(ok, 900))]).catch(() => {}).finally(() => {
+          clearInterval(slot); rt.classList.remove("spin"); strip.classList.remove("wave"); rt.textContent = "";
+          btn.setAttribute("aria-busy", "false"); $("dl").textContent = "Refresh"; tell(); });
       });
       subs.push(tell);
     }
@@ -362,19 +554,20 @@
     if (C === "layers") {
       const L = [
         ["temp", "Temp", () => wx.t, v => deg(v)], ["rain", "Rain", () => wx.pp, v => `${r(v)}%`], ["wind", "Wind", () => wx.ws, v => `${r(v)} mph`],
-        ["uv", "UV", () => wx.uv, v => `${r(v)}`], ["rh", "Humidity", () => wx.rh, v => `${r(v)}%`] ].map(([k, name, get, fmt]) => [k, name, Look.ramp(k), Look.SC[k].lo, Look.SC[k].hi, get, fmt]);
-      let sel = Math.max(0, L.findIndex(x => x[0] === localStorage.getItem("wx-layer"))), hi = sel;
+        ["uv", "UV", () => wx.uv, v => `${r(v)}`], ["rh", "Humidity", () => wx.rh, v => `${r(v)}%`] ].map(([k, name, get, fmt]) => [k, name, Look.SC[k].lo, Look.SC[k].hi, get, fmt]);
+      const steps = (lo, hi, n) => Array.from({ length:n }, (_, i) => lo + (hi - lo) * (i + .5) / n);
+      let sel = Math.max(0, L.findIndex(x => x[0] === localStorage.getItem("wx-layer"))), hi = sel, drawn = "";
       const pick = $("pick"), menu = $("menu");
       const legend = () => {
-        const [, name, grad, lo, hiV, get, fmt] = L[sel];
-        $("pname").textContent = name;
-        $("lbar").innerHTML = Look.cells(L[sel][0], Array.from({ length:12 }, (_, i) => lo + (hiV - lo) * (i + .5) / 12)) + '<i class="pin" id="lpin"></i>';
-        $("lhi").textContent = fmt(hiV); $("llo").textContent = fmt(lo);
-        if (!wx) return;
-        const v = get(), y = 100 * (1 - clamp((v - lo) / (hiV - lo)));
-        const lg = $("lbar").parentNode; lg.style.setProperty("--y", `${y}%`); lg.style.setProperty("--x", `${100 - y}%`); $("lnow").textContent = fmt(v);
+        const [k, name, lo, hiV, get, fmt] = L[sel];
+        $("pname").textContent = name; $("lhi").textContent = fmt(hiV); $("llo").textContent = fmt(lo);
+        const v = wx ? get() : null, f = v == null ? -1 : clamp((Look.frac(k, v))), now = f < 0 ? -1 : Math.min(11, Math.floor(f * 12));
+        if (drawn !== k + now) { drawn = k + now; $("lbar").innerHTML = cellsI(k, steps(lo, hiV, 12), now); }
+        if (v == null) return;
+        const lg = $("lbar").parentNode, tag = $("lnow"); lg.style.setProperty("--y", `${100 * (1 - (now + .5) / 12)}%`);
+        if (tag.textContent !== fmt(v)) { tag.textContent = fmt(v); tag.classList.remove("bump"); void tag.offsetWidth; tag.classList.add("bump"); }
       };
-      const list = () => { menu.innerHTML = L.map(([k, name, grad], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.4 2.6 2.6L10 3.4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${name}<i class="sw" style="background:${grad.replace("0deg", "90deg")}"></i></li>`).join(""); };
+      const list = () => { menu.innerHTML = L.map(([k, name, lo, hiV], i) => `<li role="option" id="ly-${k}" aria-selected="${i === sel}" class="${i === hi ? "hi" : ""}"><svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.4 2.6 2.6L10 3.4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${name}<span class="mini" aria-hidden="true">${Look.cells(k, steps(lo, hiV, 5))}</span></li>`).join(""); };
       const toggle = open => { open = open ?? pick.getAttribute("aria-expanded") !== "true"; pick.setAttribute("aria-expanded", open); menu.classList.toggle("open", open); hi = sel; list();
         if (open) { menu.focus(); menu.setAttribute("aria-activedescendant", `ly-${L[hi][0]}`); } else pick.focus(); };
       const choose = i => { sel = i; localStorage.setItem("wx-layer", L[i][0]); legend(); toggle(false); };

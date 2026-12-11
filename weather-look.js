@@ -7,7 +7,7 @@
       scale (SC). Colour beyond the field comes only from a reading.
    3. The only shadow is the sun's (sun / cast): big numerals and discs cast one hard shadow away from the sun's real
       azimuth for that place and hour, longer when the sun is low, none at night.
-   4. Art, always cropped to a disc: a flash-lit still-life photo of the condition (photo), objects only, no people, held still.
+   4. Art, always cropped to a disc: a sculpture of the condition on a flat colour plane in hard sunlight (photo), objects only, no people.
       Small sizes use the flat glyph family instead (glyph), drawn in currentColor. */
 (() => {
   const SC = {
@@ -87,7 +87,7 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const glyph = (c, day = 1, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 26 26" aria-hidden="true">${G[iconOf(c, day)]}</svg>`;
 
-  // ---- art: one still-life photo per condition (Figma-generated, photo-*.jpg), shown as discs.
+  // ---- art: one sculpture photo per condition (Figma-generated, photo-*.jpg), shown as discs.
   const artOf = (c, day = 1) => c <= 1 ? (day ? "sunny" : "clear-night") : c === 2 ? (day ? "partly-cloudy" : "clear-night") : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 57 ? "drizzle"
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
