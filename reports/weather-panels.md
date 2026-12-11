@@ -348,3 +348,10 @@ The user pointed out that the forecast was always for Cupertino, not for where t
 - **Not checked:** the browser's own permission prompt and its callback. The preview pane can't grant location access.
 
 **Not changed:** the header photo is still Stevens Creek Reservoir in Cupertino.
+
+**Follow-up, same day: approximate location when precise location is unavailable.** The user still saw Cupertino. The preview browser had location permission set to "denied", and in a normal browser an unanswered prompt also leaves the page on the default.
+
+- `weather-here.js` now looks up the city of the viewer's internet connection right away, using BigDataCloud's client endpoint called without coordinates. This needs no prompt.
+- If the browser allows precise location, that overrides the approximate one.
+- The home header shows where the place came from, like Apple's "MY LOCATION" line. It reads "My Location", "Approximate · tap for precise", "Last known location" or "Location off · tap to allow". Tapping it asks for precise location again.
+- **Checked:** with location denied, both slots showed the connection's city, and the label read "Approximate".

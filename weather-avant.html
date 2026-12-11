@@ -26,6 +26,11 @@
     /* Header */
     .head { text-align:center; text-shadow:0 1px 6px rgba(0,40,90,.18); }
     .head .place { margin:0; font-size:32px; font-weight:400; letter-spacing:.01em; line-height:1.15; }
+    /* where the place came from, as Apple's "MY LOCATION" line; tap to ask for the precise location */
+    .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 2px; padding:2px 8px; border:0; border-radius:10px; background:none; color:inherit; font:inherit;
+      font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; opacity:.85; cursor:pointer; text-shadow:inherit; }
+    .head .mine:disabled { cursor:default; }
+    .head .mine:focus-visible { outline:2px solid rgba(255,255,255,.7); }
     .head .offline { display:block; font-size:12px; font-weight:600; letter-spacing:.02em; opacity:.7; }
     .head .temp { margin:0; padding-left:26px; font-size:100px; font-weight:200; line-height:1.02; letter-spacing:-.02em; }
     .head .temp em { font-style:normal; }
@@ -132,6 +137,7 @@
     <div class="photo" role="img" aria-label="Stevens Creek Reservoir, Cupertino" title="Stevens Creek Reservoir, Cupertino. Photo by Elf, CC BY-SA 3.0, Wikimedia Commons"></div>
     <div class="scroll">
       <header class="head">
+        <button class="mine" id="mine" type="button">Locating…</button>
         <p class="place" id="place">Cupertino</p>
         <p class="temp"><em id="tv">72°</em></p>
         <p class="cond" id="cond">Mostly Sunny</p>
@@ -463,8 +469,14 @@
     })();
     render(SAMPLE);
 
-    let asked = 0, live = false;
+    const SRC = { gps:"My Location", ip:"Approximate · tap for precise", saved:"Last known location", default:"Location off · tap to allow" };
+    const ARROW = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M9.5.5 .8 4.3l3.6 1.2 1.2 3.6z" fill="currentColor"/></svg>';
+    $("mine").addEventListener("click", () => Here.ask());
+    let asked = 0, live = false, at = "";
     function load(p) {
+    $("mine").innerHTML = (p.src === "gps" ? ARROW : "") + SRC[p.src]; $("mine").disabled = p.src === "gps";
+    if (`${p.lat},${p.lon}` === at && live) return;                   // same place, only the source changed
+    at = `${p.lat},${p.lon}`;
     const ticket = ++asked;
     $("place").textContent = p.name;
     fetch(API(p)).then(res => res.ok ? res.json() : Promise.reject(res.status)).then(j => {

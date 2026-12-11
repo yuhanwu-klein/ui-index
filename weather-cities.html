@@ -138,7 +138,8 @@
         x.current.relative_humidity_2m, x.current.precipitation, (x.daily.uv_index_max[0] ?? 0) * (x.current.is_day ? .8 : .35)]));   // night keeps some of the day's sun damage
     }).catch(() => {});
     }
-    Here.watch(p => { Object.assign(CITIES[0], { name:p.name, lat:p.lat, lon:p.lon }); load(); });
+    let at = "";
+    Here.watch(p => { const k = `${p.lat},${p.lon},${p.name}`; if (k === at) return; at = k; Object.assign(CITIES[0], { name:p.name, lat:p.lat, lon:p.lon }); load(); });
   </script>
 </body>
 </html>
