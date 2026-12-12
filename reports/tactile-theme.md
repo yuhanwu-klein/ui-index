@@ -515,3 +515,9 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 | call-bear.mp3 | [Yellowstone sound library - Grizzly Bears Roar - 001.mp3](https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bears_Roar_-_001.mp3) | Public domain | NPS & MSU Acoustic Atlas / Jennifer Jerrett |
 
 - Checked on the board with a real click on "Umbrella in Tokyo tonight?": the Akita's clip was readied muted on the click and played unmuted when the answer came (both plays allowed); no console errors. Each clip's spectrogram shows the call, not noise. Not checked: how it sounds through speakers, and Safari.
+
+### Ask the sky follows the board's city (11 Dec 2026)
+
+- Why it stayed on the Akita: the first suggestion always named Tokyo, and a named city decides the animal, so tapping it always brought the Akita whatever city the board showed.
+- Now the suggestions ask about the board's city ("Umbrella in London tonight?", "London or Tokyo, warmer?", "Windy in London?"), so its animal peeks and its call plays. Picking another city clears a question about the old one and the new animal looks in for a moment (no sound: nothing was asked yet). A city you type yourself still brings its own animal.
+- Checked on the board: picking London, Tokyo, Dubai, Reykjavík and My Location switched the suggestions and the animal (lion, Akita, falcon, puffin, bear); a real click on London then on "Umbrella in London tonight?" played the lion's call; no console errors.

@@ -148,7 +148,7 @@
        its rays turn, done grins and hops, oops frowns. */
     .face { flex:none; width:26px; height:26px; overflow:visible; }
     .face .x { opacity:0; transition:opacity .15s; }
-    .face[data-s=idle] :is(.e-dot, .mo-smile), .face[data-s=type] :is(.e-dot, .mo-o), .face[data-s=think] :is(.e-dot, .mo-flat),
+    .face:is([data-s=idle], [data-s=hello]) :is(.e-dot, .mo-smile), .face[data-s=type] :is(.e-dot, .mo-o), .face[data-s=think] :is(.e-dot, .mo-flat),
     .face[data-s=done] :is(.e-happy, .mo-grin), .face[data-s=oops] :is(.e-flat, .mo-frown) { opacity:1; }
     .face .tilt { transform-origin:14px 14px; transition:transform .5s var(--spring); }
     .face[data-s=type] .tilt { transform:rotate(-9deg); }
@@ -175,6 +175,7 @@
     .peek[data-s=think] i { translate:0 48%; animation:lookabout 1.4s ease-in-out infinite alternate; }
     .peek[data-s=done] i { translate:0 46%; animation:peekhop .5s var(--spring); }
     .peek[data-s=oops] i { translate:0 84%; }
+    .peek[data-s=hello] i { translate:0 58%; }   /* the board moved to another city: its animal looks in for a moment */
     .peek:not([style]) i { translate:0 105%; }
     @keyframes lookabout { from { rotate:-7deg; } to { rotate:7deg; } }
     @keyframes peekhop { 40% { translate:0 40%; } }
@@ -646,6 +647,18 @@
         } catch (e) { if (my === ticket) oops("I can't reach the forecast right now. Try again in a moment.", my); }
       }
       subs.push(() => { if (!reply.hidden && face.dataset.s === "done" && q.value) ask(q.value); });   // °F/°C switched elsewhere: answer again
+      // the board's city: the suggestions ask about it, and its animal (and call) is the one that peeks. When the city changes,
+      // a question about the old one is cleared and the new animal looks in for a moment.
+      let city = null, hello = 0;
+      subs.push(() => {
+        const n = place && place.name; if (!n || n === city) return; const first = city === null; city = n;
+        const other = n.startsWith("Tokyo") ? "London" : "Tokyo";
+        chips.innerHTML = [`Umbrella in ${n} tonight?`, `${n} or ${other}, warmer?`, `Windy in ${n}?`].map(t => `<button type="button">${t}</button>`).join("");
+        if (first) return who("");
+        if (!reply.hidden || q.value) { q.value = ""; sync(); reset(); }
+        who(""); if (!peek.hasAttribute("style")) return;
+        mood("hello"); clearTimeout(hello); hello = setTimeout(() => { if (face.dataset.s === "hello") mood("idle"); }, 1600);
+      });
     }
 
     // ---- refresh: pull the cord down past the catch (or tap the knob) to fetch again; the reading spins like a slot
