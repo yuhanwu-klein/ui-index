@@ -28,6 +28,13 @@
     .city .hl { grid-column:2; grid-row:2; align-self:start; margin-top:.2rem; text-align:right; font-size:.75rem; color:var(--fg-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
     /* today, hour by hour: 24 equal cells on the temperature scale; this hour outlined */
     .city .day { grid-column:1 / 3; grid-row:3; display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; }
+    /* each city's animal rises behind the temperature, drawn in a lighter shade of the card's own weather colour and fading
+       out toward the left, so the disc and the name keep a clean field: London's lion, Tokyo's Akita (Hachikō), Dubai's
+       falcon, Reykjavík's puffin, the California bear when My Location is Los Angeles */
+    .city > * { z-index:1; }
+    .city .beast { position:absolute; z-index:0; right:-.3rem; top:-.2rem; bottom:-.2rem; width:10rem; background:rgba(255,255,255,.15); pointer-events:none;
+      -webkit-mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); -webkit-mask-composite:source-in;
+      mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); mask-composite:intersect; }
     /* My location carries the location arrow after its name. */
     .city.me .where::after { content:""; display:inline-block; width:.6rem; height:.6rem; margin-left:.35rem; vertical-align:.1rem; background:currentColor; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
     .city:focus-visible { outline:2px solid var(--fg); outline-offset:-3px; }
@@ -44,10 +51,10 @@
     const CITIES = [
       { name:"Cupertino", lat:37.3230, lon:-122.0322, me:true },   // replaced by where the device is (weather-here.js)
       // four climates, four time zones: grey and damp, the far side of the day, desert heat, the subarctic
-      { name:"London",    lat:51.5072, lon:-0.1276 },
-      { name:"Tokyo",     lat:35.6762, lon:139.6503 },
-      { name:"Dubai",     lat:25.2048, lon:55.2708 },
-      { name:"Reykjavík", lat:64.1466, lon:-21.9426 },
+      { name:"London",    lat:51.5072, lon:-0.1276, beast:"lion" },
+      { name:"Tokyo",     lat:35.6762, lon:139.6503, beast:"akita" },
+      { name:"Dubai",     lat:25.2048, lon:55.2708, beast:"falcon" },
+      { name:"Reykjavík", lat:64.1466, lon:-21.9426, beast:"puffin" },
     ];
     // Shown until live data arrives, or if it never does: [temp, code, is_day, hi, lo, utc offset h, 24 hourly temps]
     const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
@@ -63,7 +70,9 @@
     function render(rows) {
       document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours], i) => {
         const city = CITIES[i], label = text(c, day), s = Look.sun(city.lat, city.lon), sh = Look.shade(c, day);
+        const beast = city.beast || (city.me && /^Los Angeles/.test(city.name) ? "bear" : "");   // My Location has an animal only where we know one
         return `<li class="city${city.me ? " me" : ""}" tabindex="0" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
+          ${beast ? `<span class="beast" style="--beast:url(beast-${beast}.png)" aria-hidden="true"></span>` : ""}
           <span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>
           <p class="where">${city.name}</p>
           <span class="temp" style="text-shadow:${Look.cast(s, sh)}">${Math.round(t)}°</span>

@@ -392,3 +392,19 @@ Same logic as Today, so the two cards agree:
 - The legend fills up to the reading like a gauge; the cells above it are dimmed until the weather reaches them.
 - Behind it, that layer's weather moves at the strength of the reading: wind streaks (more and faster as wind rises), rain falling (none at 0 %), heat bubbles rising, UV rays from a sun in the corner, humid mist drifting. Reduced motion hides them.
 - Checked: all five layers on the 120 × 340 card and the 134 × 108 phone card, on the board at 1440 px; no console errors.
+
+### City list: representative cities and their animals (11 Dec 2026)
+
+- The four saved cities are London, Tokyo, Dubai and Reykjavík (four climates and time zones) instead of four Chinese cities.
+- Each city's animal rises behind its temperature as a silhouette mask, drawn in a lighter shade of the card's own weather colour (white at 15 %) and fading out toward the left, so the disc and the name keep a clean field.
+
+| City | Animal | Why |
+| --- | --- | --- |
+| London | Lion | The Trafalgar Square lions |
+| Tokyo | Akita | Hachikō at Shibuya |
+| Dubai | Falcon | The UAE's national bird |
+| Reykjavík | Puffin | Iceland's best-known bird |
+| My Location, when Los Angeles | Grizzly bear | The California flag; other places get none |
+
+- Silhouettes: Figma AI (nodes 12:2–12:6), turned into 420 px alpha masks (`beast-*.png`, 9–14 KB).
+- Checked: all five rows with live data, day and night fields; the numerals stay legible.
