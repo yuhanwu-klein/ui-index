@@ -32,13 +32,17 @@
        out toward the left, so the disc and the name keep a clean field: London's lion, Tokyo's Akita (Hachikō), Dubai's
        falcon, Reykjavík's puffin, the California bear when My Location is Los Angeles */
     .city > * { z-index:1; }
-    .city .beast { position:absolute; z-index:0; right:-.3rem; top:-.2rem; bottom:-.2rem; width:10rem; background:rgba(255,255,255,.15); pointer-events:none;
+    .city .beast { position:absolute; z-index:0; right:-.3rem; top:-.2rem; bottom:-.2rem; width:10rem; background-color:rgba(255,255,255,.15); pointer-events:none;
       -webkit-mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); -webkit-mask-composite:source-in;
       mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); mask-composite:intersect; }
     /* My location carries the location arrow after its name. */
     .city.me .where::after { content:""; display:inline-block; width:.6rem; height:.6rem; margin-left:.35rem; vertical-align:.1rem; background:currentColor; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
     .city:focus-visible { outline:2px solid var(--fg); outline-offset:-3px; }
-    .city { transition:transform .2s ease-out; -webkit-tap-highlight-color:transparent; }
+    /* tap a city and the whole board follows it; the one the board shows wears a white rim, and the rest step back a little */
+    .city { cursor:pointer; transition:transform .2s ease-out, opacity .3s; }
+    .city[aria-pressed="true"] { box-shadow:inset 0 0 0 2px #fff; }
+    .list.picking .city[aria-pressed="false"] { opacity:.78; }
+    .city { -webkit-tap-highlight-color:transparent; }
     .city:active { transform:scale(.985); }
     @media (prefers-reduced-motion: reduce) { .city, .city:active { transition:none; transform:none; } }
   </style>
@@ -51,10 +55,10 @@
     const CITIES = [
       { name:"Cupertino", lat:37.3230, lon:-122.0322, me:true },   // replaced by where the device is (weather-here.js)
       // four climates, four time zones: grey and damp, the far side of the day, desert heat, the subarctic
-      { name:"London",    lat:51.5072, lon:-0.1276, beast:"lion" },
-      { name:"Tokyo",     lat:35.6762, lon:139.6503, beast:"akita" },
-      { name:"Dubai",     lat:25.2048, lon:55.2708, beast:"falcon" },
-      { name:"Reykjavík", lat:64.1466, lon:-21.9426, beast:"puffin" },
+      { name:"London",    lat:51.5072, lon:-0.1276 },
+      { name:"Tokyo",     lat:35.6762, lon:139.6503 },
+      { name:"Dubai",     lat:25.2048, lon:55.2708 },
+      { name:"Reykjavík", lat:64.1466, lon:-21.9426 },
     ];
     // Shown until live data arrives, or if it never does: [temp, code, is_day, hi, lo, utc offset h, 24 hourly temps]
     const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
@@ -68,11 +72,11 @@
 
     const hourAt = off => new Date(Date.now() + off * 3600e3).getUTCHours();
     function render(rows) {
-      document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours], i) => {
+      document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours, ws], i) => {
         const city = CITIES[i], label = text(c, day), s = Look.sun(city.lat, city.lon), sh = Look.shade(c, day);
-        const beast = city.beast || (city.me && /^Los Angeles/.test(city.name) ? "bear" : "");   // My Location has an animal only where we know one
-        return `<li class="city${city.me ? " me" : ""}" tabindex="0" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
-          ${beast ? `<span class="beast" style="--beast:url(beast-${beast}.png)" aria-hidden="true"></span>` : ""}
+        const beast = Look.beast(city.name);   // My Location has an animal only where we know one
+        return `<li class="city${city.me ? " me" : ""}" tabindex="0" role="button" aria-pressed="false" data-i="${i}" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
+          ${beast ? `<span class="beast" style="--beast:url(${beast})" data-mood="${Look.mood(c, day, ws)}" aria-hidden="true"></span>` : ""}
           <span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>
           <p class="where">${city.name}</p>
           <span class="temp" style="text-shadow:${Look.cast(s, sh)}">${Math.round(t)}°</span>
@@ -81,22 +85,35 @@
           <span class="day" aria-hidden="true">${Look.cells("temp", hours, hourAt(off))}</span>
         </li>`;
       }).join("");
+      mark();
     }
     render(SAMPLE);
+
+    // the board follows the city tapped here; My Location hands it back to the device
+    var showing = null;   // the place every card is showing (var: render() marks before this line runs)
+    function mark() { const list = document.getElementById("list"); let any = false;
+      [...list.children].forEach((li, i) => { const c = CITIES[i], on = showing && (showing.src === "picked" ? Math.abs(c.lat - showing.lat) < .01 && Math.abs(c.lon - showing.lon) < .01 : c.me);
+        li.setAttribute("aria-pressed", !!on); if (on && !c.me) any = true; });
+      list.classList.toggle("picking", any); }
+    const choose = i => { const c = CITIES[i]; Here.pick(c.me ? null : { lat:c.lat, lon:c.lon, name:c.name }); };
+    document.getElementById("list").addEventListener("click", e => { const li = e.target.closest(".city"); if (li) choose(+li.dataset.i); });
+    document.getElementById("list").addEventListener("keydown", e => { const li = e.target.closest(".city");
+      if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(+li.dataset.i); } });
+    Here.watch(p => { showing = p; mark(); });
 
     let asked = 0;
     function load() {
     const ticket = ++asked;
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c => c.lat).join(",")}&longitude=${CITIES.map(c => c.lon).join(",")}`
-      + `&current=temperature_2m,weather_code,is_day&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&temperature_unit=fahrenheit&timezone=auto`;
+      + `&current=temperature_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
     fetch(url).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
       const a = Array.isArray(d) ? d : [d]; if (a.length !== CITIES.length || ticket !== asked) return;
       render(a.map(x => [x.current.temperature_2m, x.current.weather_code, x.current.is_day, x.daily.temperature_2m_max[0], x.daily.temperature_2m_min[0], x.utc_offset_seconds / 3600,
-        x.hourly.temperature_2m.slice(0, 24)]));
+        x.hourly.temperature_2m.slice(0, 24), x.current.wind_speed_10m]));
     }).catch(() => {});
     }
     let at = "";
-    Here.watch(p => { const k = `${p.lat},${p.lon},${p.name}`; if (k === at) return; at = k; Object.assign(CITIES[0], { name:p.name, lat:p.lat, lon:p.lon }); load(); });
+    Here.mine(p => { const k = `${p.lat},${p.lon},${p.name}`; if (k === at) return; at = k; Object.assign(CITIES[0], { name:p.name, lat:p.lat, lon:p.lon }); load(); });
   </script>
 </body>
 </html>

@@ -408,3 +408,29 @@ Same logic as Today, so the two cards agree:
 
 - Silhouettes: Figma AI (nodes 12:2–12:6), turned into 420 px alpha masks (`beast-*.png`, 9–14 KB).
 - Checked: all five rows with live data, day and night fields; the numerals stay legible.
+
+### The board follows the city (11 Dec 2026)
+
+- Tap a city in 01 and every card shows it: the phone (04) changes its place, landscape, disc, field and numbers, and Units, Rain alert, Today, Ask the sky, Update and Map layer all fetch that city's readings.
+- The city the board shows wears a white rim in the list and the other rows step back a little. Tapping My Location, or the phone's "Picked on the board · back to My Location" line, hands the board back to the device.
+- How: `Here.pick(place)` in `weather-here.js` shares the picked city with the other cards in the tab (BroadcastChannel) and keeps it for the tab (sessionStorage); `Here.watch` gives every card the picked city until it is cleared, and `Here.mine` keeps the list's first row on the device's own place.
+- The phone shows the city's animal behind its head (`Look.beast`, the same silhouettes as the list), as a lighter shade of the field.
+- Checked on the board at 1440 px: a real click on London and on Tokyo moved all eight cards; the phone's back line returned them to Los Angeles; no console errors.
+
+### City animals move with their weather (11 Dec 2026)
+
+- `Look.mood(code, day, wind)` picks one of seven moods; `weather-look.css` animates `.beast[data-mood]` on the list and the phone alike.
+- The weather is drawn inside the silhouette's own shape, so it stays a pale animal and never runs onto the type:
+
+| Mood | When | Motion |
+| --- | --- | --- |
+| sun | clear or mostly clear day | a slow lift and tilt, like gliding (9 s) |
+| calm | night, cloud, light wind | breathes (6 s) |
+| wind | 15 mph and up | leans into the gusts while dashes blow through it |
+| rain | drizzle, rain, showers | slanting rain runs down it |
+| snow | snow, snow showers | flakes drift down it |
+| fog | fog | fades in and out of a passing bank |
+| storm | thunder | faster rain and a double flash every 5 s |
+
+- Reduced motion stops all of it.
+- Checked: all seven moods side by side; live on the board (today everything is sun or calm), and wind, rain and snow forced on the phone and list rows; no console errors.

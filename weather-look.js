@@ -93,9 +93,16 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
   const land = (c, day = 1) => `land-${artOf(c, day)}.jpg`;
+  // a city's animal, drawn as a silhouette mask (beast-*.png): "" where there is none
+  const BEASTS = [["London", "lion"], ["Tokyo", "akita"], ["Dubai", "falcon"], ["Reykjavík", "puffin"], ["Los Angeles", "bear"]];
+  const beast = name => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}.png` : ""; };
+  // how the animal moves with its weather (weather-look.css .beast[data-mood]): storm, snow, rain, fog, wind (15 mph and up),
+  // sun (a clear or mostly clear day), otherwise calm
+  const mood = (c, day, ws = 0) => c >= 95 ? "storm" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 51 && c <= 82 ? "rain"
+    : c === 45 || c === 48 ? "fog" : ws >= 15 ? "wind" : day && c <= 1 ? "sun" : "calm";
 
   // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
   const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
 
-  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, land, STILL };
+  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, land, beast, mood, STILL };
 })();
