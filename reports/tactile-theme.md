@@ -531,3 +531,12 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 
 - With an animal, each day's 24 hour cells become its footprints across the day, left and right feet in turn, toes towards later hours: paws (lion, Akita), a five-toed paw (bear), talons (falcon), a webbed foot (puffin). Each print keeps the hour's temperature colour; a wet hour (50 %+ chance) keeps the white corner, now on the print; this hour keeps its outline. Prints are inline SVG masks, no new files. A place with no animal keeps the square cells.
 - Checked by rendering London, Dubai, Reykjavík and Los Angeles. Known weakness: bird prints (talons, webbed foot) are anatomically right but their fan shape can read as an arrow pointing back in time. Not committed.
+
+### Five more places for the animal (11 Dec 2026)
+
+- **Wind vane (phone):** the city's animal replaces the needle. It stands on the upwind side, head out into the wind, kept upright, and crouches lower and longer as the wind rises; coat and weather ink are that hour's. Same damped spring as the needle.
+- **Comparisons (Ask the sky):** when both cities in "A or B" have animals, both peek side by side, smaller; the one the answer names rises, the other sinks, and only the riser calls. A near tie leaves both up.
+- **Night (phone figure, hourly strip, wind vane, city list):** at night the animal sleeps whatever the temperature: `beast-*-sleep.png` (lion and Akita stretched out with head on paws, falcon with head tucked into its back on one leg, puffin with beak under its wing, bear sprawled). The hourly strip shows the sleeping animal in place of the moon glyph. Made with Figma AI (5 credits), masked like the other postures.
+- **Refresh:** the board city's face-on animal hangs on the cord in place of the arrow; it shakes its head while the sky is asked and gives one big shake-off when the new reading lands.
+- **Rain alert:** under the gauge, a puddle as wide as the most likely rain in 12 hours (its colour that reading), and the city's animal walks across it; prints that land in the water splash. Dry: no puddle. The footprints are now shared (`Look.track`, `[data-track]` in weather-look.css).
+- Checked on the board and in renders: London/Tokyo comparison (Akita up and barking, lion down); night renders of London, Reykjavík, LA and Dubai's dawn hours; vane for four cities; refresh shake and shake-off states; the puddle forced to 70% (blue, five splashing prints) in the live browser. No console errors. Not committed.

@@ -85,6 +85,12 @@
     /* Air streaks cross the wind card in the wind's own direction. */
     #windcard .air { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .vane { display:block; width:108px; height:108px; }
+    /* The city's animal rides the vane in place of the needle: it stands on the upwind side facing into the wind, kept
+       upright, and crouches lower and longer as the wind rises. Its coat and weather ink are this hour's. */
+    .vwrap { position:relative; width:108px; height:108px; }
+    .vwrap .rider { position:absolute; left:50%; top:50%; width:32px; height:24px; margin:-12px 0 0 -16px; pointer-events:none; }
+    .vwrap .rider .beast { position:absolute; inset:0; }
+    .vwrap.ride #needle { display:none; }
     /* 10 days × 24 hours: one row per day, one equal cell per hour on the temperature scale (Peabody's chronology).
        An hour with a 50 % chance of rain or more carries a white corner; this hour is outlined. */
     .day { width:100%; display:grid; grid-template-columns:46px 30px 30px 1fr 30px; align-items:center; gap:6px; height:34px; padding:0; border:0;
@@ -96,7 +102,8 @@
     .day .hi { text-align:right; }
     /* the day's weather as the city's animal, small and still: its posture the day's high, its coat that temperature in the
        day's weather, the weather inked inside it (weather-look.js beast / coat / mood). A place with no animal keeps the glyph. */
-    .day .beast.mini { position:relative; display:block; width:30px; height:24px; animation:none; background-size:9px 9px; }
+    .day .beast.mini, .hour .beast.mini { position:relative; display:block; width:30px; height:24px; animation:none; background-size:9px 9px; }
+    .hour .beast.mini { height:26px; width:34px; }
     .day .hrs { display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; height:22px; }
     .day .hrs .cell { aspect-ratio:auto; height:100%; }
     /* With an animal, the 24 hours are its trail across the day: one print per hour, left and right feet in turn, each in
@@ -108,10 +115,6 @@
     .day .hrs .step:nth-child(odd) b { top:8%; rotate:-10deg; }
     .day .hrs .step:nth-child(even) b { bottom:8%; rotate:10deg; }
     .day .hrs .step.wet b { background-image:linear-gradient(135deg, transparent 50%, rgba(255,255,255,.95) 50%); }
-    .days[data-track=paw] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cellipse cx='4' cy='5' rx='2.9' ry='3.1'/%3E%3Ccircle cx='8.1' cy='1.7' r='1.25'/%3E%3Ccircle cx='9.7' cy='3.9' r='1.25'/%3E%3Ccircle cx='9.7' cy='6.1' r='1.25'/%3E%3Ccircle cx='8.1' cy='8.3' r='1.25'/%3E%3C/svg%3E"); }
-    .days[data-track=bear] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cellipse cx='3.6' cy='5' rx='2.6' ry='3.7'/%3E%3Ccircle cx='7.6' cy='1' r='1.05'/%3E%3Ccircle cx='8.8' cy='2.9' r='1.05'/%3E%3Ccircle cx='9.3' cy='5' r='1.05'/%3E%3Ccircle cx='8.8' cy='7.1' r='1.05'/%3E%3Ccircle cx='7.6' cy='9' r='1.05'/%3E%3C/svg%3E"); }
-    .days[data-track=talon] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 5L11 1.6M4 5H11.6M4 5L11 8.4M4 5H.8'/%3E%3C/g%3E%3C/svg%3E"); }
-    .days[data-track=web] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1.2 5L11 .9Q9.6 5 11 9.1Z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1.2 5L11.4 .7M1.2 5H11.6M1.2 5L11.4 9.3'/%3E%3C/g%3E%3C/svg%3E"); }
     .day .hrs .cell.wet { background-image:linear-gradient(135deg, transparent 55%, rgba(255,255,255,.9) 55%) !important; }
     .days .hours { display:grid; grid-template-columns:46px 30px 30px 1fr 30px; gap:6px; margin-top:4px; font-size:10px; color:var(--fg-3); }
     .days .hours span:nth-child(4) { display:flex; justify-content:space-between; }
@@ -167,7 +170,7 @@
             </dl>
             <p class="wname" id="wname">Zephyros, the west wind</p>
           </div>
-          <svg class="vane" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg>
+          <div class="vwrap" id="vwrap"><svg class="vane" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg><span class="rider" id="rider" hidden aria-hidden="true"><span class="beast hero" id="rbeast"></span></span></div>
         </div>
       </section>
 
@@ -235,12 +238,18 @@
     const card = $("windcard"), air = $("air"), ax = air.getContext("2d"), streaks = [];
     function gustStreaks(n, fast) { for (let i = 0; i < n; i++) streaks.push({ u:Math.random(), w:Math.random(), life:0, fast }); }
     const RING = [...$("vane").querySelectorAll(".rt")].map(l => [l, +l.dataset.a, +l.getAttribute("stroke-opacity")]);
-    const drawVane = () => $("needle").setAttribute("transform", `rotate(${vane.a.toFixed(2)} 54 54)`);
+    const drawVane = () => { $("needle").setAttribute("transform", `rotate(${vane.a.toFixed(2)} 54 54)`);
+      // the rider: at the upwind side (needle + 180°), head outwards (the art faces left, so it is mirrored), upright on the left half
+      const up = vane.a + 180, th = up - 90, fy = Math.cos(th * Math.PI / 180) < 0 ? -1 : 1, sq = 1 - Math.min(.35, vane.ws / 45);
+      $("rider").style.transform = `rotate(${th.toFixed(2)}deg) translateX(35px) scale(${(-(1 + (1 - sq) * .45)).toFixed(3)}, ${(fy * sq).toFixed(3)})`; };
     function wind(h) {
       const [code, god, name] = WINDS[Math.round(h.wd / 45) % 8], to = h.wd + 180;   // the arrow points where the air is going
       vane.to = vane.a + ((to - vane.a) % 360 + 540) % 360 - 180; vane.ws = h.ws; vane.wg = h.wg;
       $("ws").textContent = `${r(h.ws)} mph`; $("wg").textContent = `${r(h.wg)} mph`; $("wd").textContent = `${r(h.wd)}° ${code}`;
       $("vs").textContent = r(h.ws); $("wname").textContent = `${god}, the ${name} wind`;
+      const bz = Look.beast(here.name, h.t, !h.day), R = $("rbeast");
+      if (bz) { R.style.setProperty("--beast", `url(${bz})`); R.style.setProperty("--tone", Look.coat(h.t, h.c, h.day)); R.dataset.mood = Look.mood(h.c, h.day, h.ws); }
+      $("rider").hidden = !bz; $("vwrap").classList.toggle("ride", !!bz);
       if (STILL) { vane.a = vane.to; drawVane(); }
     }
     if (!STILL) requestAnimationFrame(function spin(now) {
@@ -290,7 +299,7 @@
         if (first) L.style.backgroundImage = `url(${ld})`;
         else { L.classList.add("swap"); setTimeout(() => { if (L.dataset.src === ld) { L.style.backgroundImage = `url(${ld})`; L.classList.remove("swap"); } }, 250); } }
       // the city's animal: its posture is this hour's temperature, its tint the temperature's colour, and it moves with this hour's weather
-      const bz = Look.beast(here.name, h.t), B = $("beast");
+      const bz = Look.beast(here.name, h.t, !h.day), B = $("beast");
       if (bz) { B.style.setProperty("--beast", `url(${bz})`); B.style.setProperty("--tone", Look.coat(h.t, h.c, h.day)); B.dataset.mood = Look.mood(h.c, h.day, h.ws); }
       $("figure").hidden = !bz; $("disc").hidden = !!bz;   // where there is no animal, the disc stays
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
@@ -353,10 +362,13 @@
       const wet = d.now.c < 51 && (d.next || []).find(h => h.c >= 51);
       const lead = wet ? `${text(wet.c)} expected around ${hourLabel(wet.time)}.` : `${text(d.now.c, d.now.day)} conditions will continue.`;
       $("summary").textContent = `${lead} Wind gusts up to ${r(d.now.gust)} mph; ${wear(now, wet ? wet.c : d.now.c)}.`;
+      // a night hour shows the city's animal asleep (its coat and weather ink that hour's) in place of the moon glyph
+      const nap = h => { const b = !h.day && Look.beast(here.name, h.t, true);
+        return b ? `<span class="beast hero mini" style="--beast:url(${b});--tone:${Look.coat(h.t, h.c, h.day)}" data-mood="${Look.mood(h.c, h.day)}" aria-hidden="true"></span>` : ""; };
       dial.innerHTML = `<span class="pad"></span>` + d.hours.map((h, i) => {
         const off = i - d.nowIdx;
-        return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${Look.glyph(h.c, h.day)}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
-      const track = { lion:"paw", akita:"paw", bear:"bear", falcon:"talon", puffin:"web" }[(Look.beast(here.name, 60) || "").replace(/^beast-|\.png$/g, "")];
+        return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${nap(h) || Look.glyph(h.c, h.day)}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
+      const track = Look.track(here.name);
       if (track) $("days").dataset.track = track; else delete $("days").dataset.track;
       const hrs = (x, now) => !track ? Look.cells("temp", x.temps, now)
         : x.temps.map((v, j) => `<i class="step${j === now ? " now" : ""}${(x.pp[j] ?? 0) >= 50 ? " wet" : ""}"><b style="background-color:${v == null ? "transparent" : Look.color("temp", v)}"></b></i>`).join("");

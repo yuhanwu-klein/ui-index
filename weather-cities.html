@@ -72,7 +72,7 @@
     function render(rows) {
       document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours, ws], i) => {
         const city = CITIES[i], label = text(c, day), s = Look.sun(city.lat, city.lon), sh = Look.shade(c, day);
-        const beast = Look.beast(city.name, t);   // its posture is the temperature; My Location has an animal only where we know one
+        const beast = Look.beast(city.name, t, !day);   // its posture is the temperature, asleep at night; My Location has an animal only where we know one
         return `<li class="city${city.me ? " me" : ""}" tabindex="0" role="button" aria-pressed="false" data-i="${i}" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
           ${beast ? `<span class="figure" style="filter:${Look.drop(s, sh, .1)}" aria-hidden="true"><span class="beast hero" style="--beast:url(${beast});--tone:${Look.coat(t, c, day)};--lit:${Look.lit(s)}" data-mood="${Look.mood(c, day, ws)}"></span></span>`
             : `<span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>`}

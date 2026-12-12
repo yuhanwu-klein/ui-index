@@ -69,6 +69,20 @@
     @keyframes fall { 12% { opacity:1; } 100% { top:calc(100% - var(--lv) - 8px); opacity:1; } 0% { opacity:0; } }
     /* the most likely rain in the next 12 hours, in that reading's colour */
     .tube .mark { position:absolute; left:0; right:0; bottom:var(--mk); height:2px; margin-bottom:-1px; transition:bottom .6s var(--spring), left .6s var(--spring); }
+    /* under the gauge, a puddle as wide as the most likely rain in the next 12 hours, in that reading's colour; the board
+       city's animal walks across it (its footprints, weather-look.css [data-track]) and every print that lands in the
+       water splashes. No rain, no puddle; dry prints only. */
+    .walk { position:relative; flex:none; align-self:stretch; height:20px; }
+    .walk .pool { position:absolute; left:50%; bottom:3px; width:var(--pw, 0%); height:8px; translate:-50% 0; border-radius:50%; transition:width .6s var(--spring), background .6s; }
+    .walk .pr { position:absolute; width:10px; height:8px; margin-left:-5px; background:rgba(255,255,255,.9); -webkit-mask:var(--track) center / contain no-repeat; mask:var(--track) center / contain no-repeat;
+      opacity:0; animation:tread 4.2s linear infinite; animation-delay:var(--w); }
+    .walk .pr { top:1px; rotate:-10deg; }
+    .walk .pr.dn { top:auto; bottom:1px; rotate:10deg; }
+    .walk .sp { position:absolute; bottom:3px; width:16px; height:7px; margin-left:-8px; border:1.5px solid rgba(255,255,255,.9); border-radius:50%; opacity:0;
+      animation:splash 4.2s ease-out infinite; animation-delay:var(--w); }
+    @keyframes tread { 0% { opacity:0; scale:.5; } 4% { opacity:1; scale:1; } 55% { opacity:.85; } 80%, 100% { opacity:0; } }
+    @keyframes splash { 0% { opacity:0; scale:.3; } 3% { opacity:1; } 22% { opacity:0; scale:1.8; } 100% { opacity:0; scale:1.8; } }
+    @media (prefers-reduced-motion: reduce) { .walk .pr { animation:none; opacity:.85; } .walk .sp { display:none; } }
     /* a short card has no room to stand the gauge up, so it lies flat */
     @media (max-height:150px) {
       .rain { display:grid; grid-template-columns:1fr auto; align-content:start; align-items:center; gap:7px 6px; }
@@ -77,6 +91,7 @@
       section.rain .val span { grid-area:3 / 1 / 4 / 3; text-align:left; }
       .tube { grid-area:2 / 1 / 3 / 3; width:auto; height:24px; flex-direction:row; cursor:ew-resize; }
       .tube .drops { display:none; }
+      .walk { display:none; }
       .tube .mark { top:0; right:auto; bottom:0; left:var(--mk); width:2px; height:auto; margin:0 0 0 -1px; }
     }
     .rain .val { margin:0; text-align:center; line-height:1.3; }
@@ -175,7 +190,12 @@
     .peek[data-s=think] i { translate:0 48%; animation:lookabout 1.4s ease-in-out infinite alternate; }
     .peek[data-s=done] i { translate:0 46%; animation:peekhop .5s var(--spring); }
     .peek[data-s=oops] i { translate:0 84%; }
-    .peek[data-s=hello] i { translate:0 58%; }   /* the board moved to another city: its animal looks in for a moment */
+    .peek[data-s=hello] i { translate:0 58%; }
+    /* a comparison of two cities with animals: both peek, side by side and smaller; the answer's animal rises, the other sinks */
+    .search[data-two] .peek { width:min(34%, 126px); }
+    .peek.two { right:calc(20px + min(34%, 126px)); }
+    .search:not([data-two]) .peek.two i { translate:0 105%; }
+    .peek[data-s=low] i { translate:0 72%; }   /* the board moved to another city: its animal looks in for a moment */
     .peek:not([style]) i { translate:0 105%; }
     @keyframes lookabout { from { rotate:-7deg; } to { rotate:7deg; } }
     @keyframes peekhop { 40% { translate:0 40%; } }
@@ -210,6 +230,16 @@
     .cord.held .line, .cord.held .knob { transition:none; }
     .cord.held .knob { cursor:grabbing; }
     .cord .knob[aria-busy="true"] svg { animation:spin .8s linear infinite; }
+    /* the board city's animal (weather-look.js peek, face on) hangs on the cord in place of the arrow: while the sky is
+       asked it shakes its head (mane, ears, feathers), and when the new reading lands it gives one big shake-off. */
+    .cord .knob .pal { display:none; width:27px; height:27px; background:currentColor; transform-origin:50% 85%; -webkit-mask:var(--peek) center / contain no-repeat; mask:var(--peek) center / contain no-repeat; }
+    .cord .knob.pal-on .pal { display:block; }
+    .cord .knob.pal-on svg { display:none; }
+    .cord .knob[aria-busy="true"] .pal { animation:headshake .16s ease-in-out infinite alternate; }
+    .cord .knob .pal.shook { animation:shakeoff .8s ease-out; }
+    @keyframes headshake { from { rotate:-14deg; } to { rotate:14deg; } }
+    @keyframes shakeoff { 12% { rotate:24deg; scale:1.12; } 28% { rotate:-20deg; } 44% { rotate:13deg; } 60% { rotate:-7deg; } 78% { rotate:3deg; } }
+    @media (prefers-reduced-motion: reduce) { .cord .knob .pal { animation:none !important; } }
     .cord { margin-bottom:22px; }   /* room for the pull */
     @media (max-height:150px) {
       .hrs12 { display:none; }
@@ -310,6 +340,7 @@
     <div class="tube" id="tube" role="slider" tabindex="0" aria-label="Alert me when the chance of rain reaches" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
       <i class="mark" id="mark" aria-hidden="true"></i><span class="drops" id="drops" aria-hidden="true"></span>
     </div>
+    <div class="walk" id="walk" aria-hidden="true"><i class="pool" id="pool"></i></div>
     <p class="val"><b id="rv">40%</b><span id="rs">Max — in 12 h</span></p>
   </section>
 
@@ -325,7 +356,7 @@
   </section>
 
   <section class="search" data-c="search">
-    <span class="peek" id="peek" data-s="idle" aria-hidden="true"><i></i></span>
+    <span class="peek" id="peek" data-s="idle" aria-hidden="true"><i></i></span><span class="peek two" id="peek2" data-s="idle" aria-hidden="true"><i></i></span>
     <p class="cap micro">Ask the sky</p>
     <form class="ask" id="ask" role="search">
       <svg class="face" id="face" data-s="idle" viewBox="0 0 28 28" aria-hidden="true">
@@ -364,7 +395,7 @@
     <div class="hrs12" id="r12" aria-hidden="true"></div>
     <div class="cord" id="cord">
       <i class="line" aria-hidden="true"></i>
-      <button class="knob" id="drop" type="button" aria-label="Pull to refresh">
+      <button class="knob" id="drop" type="button" aria-label="Pull to refresh"><i class="pal" aria-hidden="true"></i>
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 8.6A5.6 5.6 0 1 1 11.9 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M12.4 1v3.4H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -472,6 +503,13 @@
         const n = wx ? Math.ceil(wx.pp / 20) : 0;   // up to five drops at a time
         if (n !== drops) { drops = n; $("drops").innerHTML = Array.from({ length:n }, (_, i) =>
           `<i style="left:${15 + ((i * 37) % 70)}%;--d:${(1 + (i % 3) * .25).toFixed(2)}s;--w:${(i * .45).toFixed(2)}s"></i>`).join(""); }
+        // the puddle and the walk across it
+        const pp = wx ? wx.pp : 0, tr = Look.track(place && place.name), W = $("walk"), key = `${tr}|${Math.round(pp / 5)}`;
+        $("pool").style.setProperty("--pw", `${Math.max(0, Math.min(96, pp))}%`); $("pool").style.background = pp >= 5 ? Look.color("rain", Math.max(pp, 30)) : "transparent";
+        if (W.dataset.key !== key) { W.dataset.key = key; tr ? W.dataset.track = tr : delete W.dataset.track;
+          W.querySelectorAll(".pr, .sp").forEach(x => x.remove());
+          if (tr) W.insertAdjacentHTML("beforeend", Array.from({ length:7 }, (_, i) => { const x = 8 + i * 14, w = `${(i * .4).toFixed(1)}s`, wet = pp >= 5 && Math.abs(x - 50) < pp / 2 - 3;
+            return `<i class="pr${i % 2 ? " dn" : ""}" style="left:${x}%;--w:${w}"></i>${wet ? `<i class="sp" style="left:${x}%;--w:${w}"></i>` : ""}`; }).join("")); }
       };
       const flat = () => tube.clientWidth > tube.clientHeight;
       const at = e => { const b = tube.getBoundingClientRect(); set(100 * (flat() ? (e.clientX - b.left) / b.width : 1 - (e.clientY - b.top) / b.height)); };
@@ -557,17 +595,21 @@
     if (C === "search") {
       const q = $("q"), go = $("go"), face = $("face"), chips = $("chips"), reply = $("reply"), say = $("say");
       let ticket = 0;
-      const peek = $("peek");
+      const peek = $("peek"), peek2 = $("peek2"), box = peek.parentElement;
       // its call (call-*.mp3, real recordings, see reports/tactile-theme.md): once, softly, when it answers a question you
       // asked. Readied inside your tap or Enter so the browser lets it play when the answer arrives a moment later.
-      const calls = {}, CALL = () => (peek.style.getPropertyValue("--peek").match(/peek-(\w+)\.png/) || [])[1];
-      const ready = () => { const k = CALL(); if (!k) return null; const a = calls[k] ||= Object.assign(new Audio(`call-${k}.mp3`), { volume:.45, preload:"auto" });
-        a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }, () => { a.muted = false; }); return a; };
+      const calls = {}, kind = p => (p.style.getPropertyValue("--peek").match(/peek-(\w+)\.png/) || [])[1];
+      const ready = () => [peek, peek2].filter(kind).map(p => { const k = kind(p), a = calls[k] ||= Object.assign(new Audio(`call-${k}.mp3`), { volume:.45, preload:"auto" });
+        a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }, () => { a.muted = false; }); return [p, a]; });
       let voice = null;
-      const mood = s => face.dataset.s = peek.dataset.s = s;
-      // who peeks: the animal of the first city named, else of the place the board shows; its coat once it is known
+      const mood = s => face.dataset.s = peek.dataset.s = peek2.dataset.s = s;
+      // who peeks: the animal of the first city named, else of the place the board shows; its coat once it is known.
+      // Two cities that both have animals: both peek.
       const who = (text, coat) => {
-        const named = placesIn(text).map(Look.peek).find(Boolean), src = named || Look.peek(place && place.name);
+        const ps = placesIn(text).map(Look.peek), two = ps.length === 2 && ps[0] && ps[1] && ps[0] !== ps[1];
+        box.toggleAttribute("data-two", !!two);
+        if (two) { peek2.style.setProperty("--peek", `url(${ps[1]})`); peek2.style.removeProperty("--coat"); } else peek2.removeAttribute("style");
+        const named = two ? ps[0] : ps.find(Boolean), src = named || Look.peek(place && place.name);
         if (!src) return peek.removeAttribute("style");
         peek.style.setProperty("--peek", `url(${src})`);
         const here = !named && wx ? Look.coat(wx.t, wx.code, wx.day) : null;
@@ -620,10 +662,11 @@
             return { name:spots[i].name, now:d.current.temperature_2m, code:d.current.weather_code, day:d.current.is_day, vals, max:Math.max(...vals), min:Math.min(...vals), at:hourOf(T[start + peak]), from:hourOf(T[start]), to:hourOf(T[Math.min(T.length - 1, start + 11)]) };
           });
           const [a, b] = reads, W = { next:"in the next 12 hours", tonight:"tonight", tomorrow:"tomorrow" }[when];
-          let answer;
+          let answer, lead = null;   // with two animals, the one the answer names rises
           if (b) {
             const v = x => k === "temp" && when === "next" ? x.now : x.max, [hi, lo] = v(a) >= v(b) ? [a, b] : [b, a], f = k === "temp" ? deg : k === "rain" ? x => `${r(x)}%` : k === "wind" ? x => `${r(x)} mph` : x => `UV ${r(x)}`;
             const word = { temp:"warmer", rain:"wetter", wind:"windier", uv:"sunnier" }[k];
+            if (Math.abs(v(a) - v(b)) >= (k === "uv" ? 1 : 3)) lead = hi === a ? peek : peek2;
             answer = Math.abs(v(a) - v(b)) < (k === "uv" ? 1 : 3) ? `About the same: ${f(v(a))} in ${a.name}, ${f(v(b))} in ${b.name}.` : `${hi.name} is ${word}: ${f(v(hi))} vs ${f(v(lo))} in ${lo.name}.`;
           } else if (k === "rain") {
             answer = a.max >= 50 ? `Yes, take an umbrella. Rain is ${r(a.max)}% likely around ${a.at} in ${a.name}.`
@@ -636,10 +679,14 @@
           } else {
             answer = `${when === "next" ? `${a.name} is ${deg(a.now)} now, ` : `${a.name} runs `}${deg(a.min)} to ${deg(a.max)} ${W}. ${a.max < 50 ? "Bring a coat." : a.max < 68 ? "A light layer will do." : "T-shirt weather."}`;
           }
+          const two = box.hasAttribute("data-two") && b;
           const pal = reads.find(x => Look.peek(x.name));   // a named city with an animal: dress it in that city's weather now
-          if (pal) peek.style.setProperty("--coat", Look.coat(pal.now, pal.code, pal.day));
+          if (two) [peek, peek2].forEach((p, i) => p.style.setProperty("--coat", Look.coat(reads[i].now, reads[i].code, reads[i].day)));
+          else if (pal) peek.style.setProperty("--coat", Look.coat(pal.now, pal.code, pal.day));
           mood("done");
-          if (voice) { const a = voice; voice = null; a.muted = false; a.currentTime = 0; a.play().catch(() => {}); }   // only for a question you asked
+          if (two && lead) (lead === peek ? peek2 : peek).dataset.s = "low";
+          if (voice) { const v = voice.find(([p]) => p === (two && lead || peek)) || voice[0]; voice = null;   // only for a question you asked; with two, the one that rises
+            if (v) { const a = v[1]; a.muted = false; a.currentTime = 0; a.play().catch(() => {}); } }
           await type(answer, my);
           if (my !== ticket) return;
           $("strips").innerHTML = reads.map(x => `<div class="strip" aria-hidden="true">${b ? `<span>${x.name}</span>` : ""}${cellsI(k, x.vals)}</div>`).join("")
@@ -670,6 +717,7 @@
         if (!wx) { rt.textContent = "--°"; $("rtime").textContent = "Offline"; return; }
         pop(rt, deg(wx.t)); $("rtime").textContent = stamp.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
         strip.innerHTML = cellsI("temp", wx.hr.temp.map(x => x ?? wx.t));
+        const pal = Look.peek(place && place.name); btn.classList.toggle("pal-on", !!pal); if (pal) btn.style.setProperty("--peek", `url(${pal})`);
       };
       const go = () => {
         if (!place || btn.getAttribute("aria-busy") === "true") return;
@@ -678,7 +726,8 @@
         const slot = STILL ? 0 : setInterval(() => rt.textContent = deg((wx ? wx.t : 60) + (Math.random() * 40 - 20)), 70);
         Promise.all([fetchWx(place), new Promise(ok => setTimeout(ok, 900))]).catch(() => {}).finally(() => {
           clearInterval(slot); rt.classList.remove("spin"); strip.classList.remove("wave"); rt.textContent = "";
-          btn.setAttribute("aria-busy", "false"); tell(); });
+          btn.setAttribute("aria-busy", "false"); tell();
+          const P = btn.querySelector(".pal"); P.classList.remove("shook"); void P.offsetWidth; P.classList.add("shook"); });
       };
       const tug = px => cord.style.setProperty("--pull", `${px}px`);
       let y0 = null, pulled = 0, skip = false;

@@ -114,10 +114,13 @@
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
   const land = (c, day = 1) => `land-${artOf(c, day)}.jpg`;
   // a city's animal, drawn as a silhouette mask (beast-*.png): "" where there is none. Its posture is the temperature (°F):
-  // below 50 it curls up or puffs out against the cold (-cold), from 80 it sprawls or pants in the heat (-hot), between it is itself
+  // below 50 it curls up or puffs out against the cold (-cold), from 80 it sprawls or pants in the heat (-hot), between it is itself.
+  // At night (asleep) it sleeps whatever the temperature (-sleep): stretched out, head on its paws, or a bird's head tucked in.
   const BEASTS = [["London", "lion"], ["Tokyo", "akita"], ["Dubai", "falcon"], ["Reykjavík", "puffin"], ["Los Angeles", "bear"]];
   const posture = t => t == null ? "" : t < 50 ? "-cold" : t >= 80 ? "-hot" : "";
-  const beast = (name, t) => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}${posture(t)}.png` : ""; };
+  // which footprint it leaves (weather-look.css [data-track]): "" where there is no animal
+  const track = name => ({ lion:"paw", akita:"paw", bear:"bear", falcon:"talon", puffin:"web" })[(BEASTS.find(([n]) => (name || "").startsWith(n)) || [])[1]] || "";
+  const beast = (name, t, asleep) => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}${asleep ? "-sleep" : posture(t)}.png` : ""; };
   // the same animal face on, peeking over a ledge (peek-*.png), for the agent; any case or accent, as typed
   const plain = x => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();   // "Reykjavik" finds Reykjavík
   const peek = name => { const w = plain(name), b = BEASTS.find(([n]) => w.startsWith(plain(n))); return b ? `peek-${b[1]}.png` : ""; };
@@ -129,5 +132,5 @@
   // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
   const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
 
-  window.Look = { SC, frac, color, ramp, flow, field, shade, coat, sun, cast, lit, drop, cells, glyph, iconOf, photo, land, beast, peek, mood, STILL };
+  window.Look = { SC, frac, color, ramp, flow, field, shade, coat, sun, cast, lit, drop, cells, glyph, iconOf, photo, land, beast, peek, track, mood, STILL };
 })();
