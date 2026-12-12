@@ -43,10 +43,11 @@
   <script>
     const CITIES = [
       { name:"Cupertino", lat:37.3230, lon:-122.0322, me:true },   // replaced by where the device is (weather-here.js)
-      { name:"Shanghai",  lat:31.2304, lon:121.4737 },
-      { name:"Beijing",   lat:39.9042, lon:116.4074 },
-      { name:"Chongqing", lat:29.5630, lon:106.5516 },
-      { name:"Wuxi",      lat:31.4912, lon:120.3119 },
+      // four climates, four time zones: grey and damp, the far side of the day, desert heat, the subarctic
+      { name:"London",    lat:51.5072, lon:-0.1276 },
+      { name:"Tokyo",     lat:35.6762, lon:139.6503 },
+      { name:"Dubai",     lat:25.2048, lon:55.2708 },
+      { name:"Reykjavík", lat:64.1466, lon:-21.9426 },
     ];
     // Shown until live data arrives, or if it never does: [temp, code, is_day, hi, lo, utc offset h, 24 hourly temps]
     const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
