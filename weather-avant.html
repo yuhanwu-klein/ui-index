@@ -85,12 +85,6 @@
     /* Air streaks cross the wind card in the wind's own direction. */
     #windcard .air { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .vane { display:block; width:108px; height:108px; }
-    /* The city's animal rides the vane in place of the needle: it stands on the upwind side facing into the wind, kept
-       upright, and crouches lower and longer as the wind rises. Its coat and weather ink are this hour's. */
-    .vwrap { position:relative; width:108px; height:108px; }
-    .vwrap .rider { position:absolute; left:50%; top:50%; width:32px; height:24px; margin:-12px 0 0 -16px; pointer-events:none; }
-    .vwrap .rider .beast { position:absolute; inset:0; }
-    .vwrap.ride #needle { display:none; }
     /* 10 days × 24 hours: one row per day, one equal cell per hour on the temperature scale (Peabody's chronology).
        An hour with a 50 % chance of rain or more carries a white corner; this hour is outlined. */
     .day { width:100%; display:grid; grid-template-columns:46px 30px 30px 1fr 30px; align-items:center; gap:6px; height:34px; padding:0; border:0;
@@ -170,7 +164,7 @@
             </dl>
             <p class="wname" id="wname">Zephyros, the west wind</p>
           </div>
-          <div class="vwrap" id="vwrap"><svg class="vane" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg><span class="rider" id="rider" hidden aria-hidden="true"><span class="beast hero" id="rbeast"></span></span></div>
+          <svg class="vane" id="vane" viewBox="0 0 108 108" aria-hidden="true"></svg>
         </div>
       </section>
 
@@ -238,18 +232,12 @@
     const card = $("windcard"), air = $("air"), ax = air.getContext("2d"), streaks = [];
     function gustStreaks(n, fast) { for (let i = 0; i < n; i++) streaks.push({ u:Math.random(), w:Math.random(), life:0, fast }); }
     const RING = [...$("vane").querySelectorAll(".rt")].map(l => [l, +l.dataset.a, +l.getAttribute("stroke-opacity")]);
-    const drawVane = () => { $("needle").setAttribute("transform", `rotate(${vane.a.toFixed(2)} 54 54)`);
-      // the rider: at the upwind side (needle + 180°), head outwards (the art faces left, so it is mirrored), upright on the left half
-      const up = vane.a + 180, th = up - 90, fy = Math.cos(th * Math.PI / 180) < 0 ? -1 : 1, sq = 1 - Math.min(.35, vane.ws / 45);
-      $("rider").style.transform = `rotate(${th.toFixed(2)}deg) translateX(35px) scale(${(-(1 + (1 - sq) * .45)).toFixed(3)}, ${(fy * sq).toFixed(3)})`; };
+    const drawVane = () => $("needle").setAttribute("transform", `rotate(${vane.a.toFixed(2)} 54 54)`);
     function wind(h) {
       const [code, god, name] = WINDS[Math.round(h.wd / 45) % 8], to = h.wd + 180;   // the arrow points where the air is going
       vane.to = vane.a + ((to - vane.a) % 360 + 540) % 360 - 180; vane.ws = h.ws; vane.wg = h.wg;
       $("ws").textContent = `${r(h.ws)} mph`; $("wg").textContent = `${r(h.wg)} mph`; $("wd").textContent = `${r(h.wd)}° ${code}`;
       $("vs").textContent = r(h.ws); $("wname").textContent = `${god}, the ${name} wind`;
-      const bz = Look.beast(here.name, h.t, !h.day), R = $("rbeast");
-      if (bz) { R.style.setProperty("--beast", `url(${bz})`); R.style.setProperty("--tone", Look.coat(h.t, h.c, h.day)); R.dataset.mood = Look.mood(h.c, h.day, h.ws); }
-      $("rider").hidden = !bz; $("vwrap").classList.toggle("ride", !!bz);
       if (STILL) { vane.a = vane.to; drawVane(); }
     }
     if (!STILL) requestAnimationFrame(function spin(now) {

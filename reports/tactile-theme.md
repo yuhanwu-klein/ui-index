@@ -534,9 +534,19 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 
 ### Five more places for the animal (11 Dec 2026)
 
-- **Wind vane (phone):** the city's animal replaces the needle. It stands on the upwind side, head out into the wind, kept upright, and crouches lower and longer as the wind rises; coat and weather ink are that hour's. Same damped spring as the needle.
-- **Comparisons (Ask the sky):** when both cities in "A or B" have animals, both peek side by side, smaller; the one the answer names rises, the other sinks, and only the riser calls. A near tie leaves both up.
+- **Wind vane (phone):** tried and removed on 12 Dec: the animal riding round the dial was turned on its side and squashed, which broke the rules below. The needle is back.
+- **Comparisons (Ask the sky):** tried and removed on 12 Dec: two animals at once read as clutter. One animal peeks, as before.
 - **Night (phone figure, hourly strip, wind vane, city list):** at night the animal sleeps whatever the temperature: `beast-*-sleep.png` (lion and Akita stretched out with head on paws, falcon with head tucked into its back on one leg, puffin with beak under its wing, bear sprawled). The hourly strip shows the sleeping animal in place of the moon glyph. Made with Figma AI (5 credits), masked like the other postures.
-- **Refresh:** the board city's face-on animal hangs on the cord in place of the arrow; it shakes its head while the sky is asked and gives one big shake-off when the new reading lands.
+- **Refresh:** the board city's face-on animal hangs on the cord in place of the arrow; it looks about while the sky is asked (the same motion as Ask the sky thinking) and gives one small shake when the new reading lands.
 - **Rain alert:** under the gauge, a puddle as wide as the most likely rain in 12 hours (its colour that reading), and the city's animal walks across it; prints that land in the water splash. Dry: no puddle. The footprints are now shared (`Look.track`, `[data-track]` in weather-look.css).
-- Checked on the board and in renders: London/Tokyo comparison (Akita up and barking, lion down); night renders of London, Reykjavík, LA and Dubai's dawn hours; vane for four cities; refresh shake and shake-off states; the puddle forced to 70% (blue, five splashing prints) in the live browser. No console errors. Not committed.
+- Checked on the board and in renders: night renders of London, Reykjavík, LA and Dubai's dawn hours; refresh look-about and shake-off states; the puddle forced to 70% (blue, five splashing prints) in the live browser. No console errors. Not committed.
+
+### The animal's rules (12 Dec 2026)
+
+Every place the animal appears follows these, so the board reads as one system:
+
+1. **One animal per card.** It is the board city's animal, or in Ask the sky the city you name. Never two at once.
+2. **Always upright, never distorted.** The animal is not rotated round a dial, mirrored upside down, squashed or stretched. Footprints may alternate left and right, because feet do.
+3. **Two views, two jobs.** The side figure carries the weather: posture is the temperature (cold, mild, hot), sleep is night, coat is temperature in that weather, weather ink inside. The face-on head is for the things you talk to or touch: Ask the sky and the refresh cord. Footprints carry time: the 10-day trail and the rain card.
+4. **One motion vocabulary.** The figure moves only with its weather mood. The head rises and sinks, looks about while waiting, and gives one small shake or hop when an answer lands. No fast endless loops.
+5. **Sound only where you asked.** The call plays once, softly, in Ask the sky, after your question.
