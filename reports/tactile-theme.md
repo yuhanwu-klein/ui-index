@@ -521,3 +521,13 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 - Why it stayed on the Akita: the first suggestion always named Tokyo, and a named city decides the animal, so tapping it always brought the Akita whatever city the board showed.
 - Now the suggestions ask about the board's city ("Umbrella in London tonight?", "London or Tokyo, warmer?", "Windy in London?"), so its animal peeks and its call plays. Picking another city clears a question about the old one and the new animal looks in for a moment (no sound: nothing was asked yet). A city you type yourself still brings its own animal.
 - Checked on the board: picking London, Tokyo, Dubai, Reykjavík and My Location switched the suggestions and the animal (lion, Akita, falcon, puffin, bear); a real click on London then on "Umbrella in London tonight?" played the lion's call; no console errors.
+
+### 10-day forecast: each day is the city's animal (11 Dec 2026)
+
+- The small weather glyph in each day row is replaced by the city's animal, still and small (30 × 24 px), read the same way as the big figure: its posture is the day's high (lying down below 50°F, standing, hot above 80°F), its coat is that temperature coloured by the day's weather, and the weather ink (rain, snow, wind) sits inside it. A place with no animal keeps the glyph. The row's label for screen readers now says the weather in words.
+- Checked by rendering the phone for London, Dubai and Reykjavík: the lion lies down on the colder days, the falcon turns hot-posture and warmer on the 80°F+ days, the puffin carries snow dots on snowy days. Not committed.
+
+### 10-day forecast: the hour strip is the animal's trail (11 Dec 2026)
+
+- With an animal, each day's 24 hour cells become its footprints across the day, left and right feet in turn, toes towards later hours: paws (lion, Akita), a five-toed paw (bear), talons (falcon), a webbed foot (puffin). Each print keeps the hour's temperature colour; a wet hour (50 %+ chance) keeps the white corner, now on the print; this hour keeps its outline. Prints are inline SVG masks, no new files. A place with no animal keeps the square cells.
+- Checked by rendering London, Dubai, Reykjavík and Los Angeles. Known weakness: bird prints (talons, webbed foot) are anatomically right but their fan shape can read as an arrow pointing back in time. Not committed.

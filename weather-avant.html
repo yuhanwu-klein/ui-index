@@ -87,17 +87,33 @@
     .vane { display:block; width:108px; height:108px; }
     /* 10 days × 24 hours: one row per day, one equal cell per hour on the temperature scale (Peabody's chronology).
        An hour with a 50 % chance of rain or more carries a white corner; this hour is outlined. */
-    .day { width:100%; display:grid; grid-template-columns:46px 22px 30px 1fr 30px; align-items:center; gap:6px; height:34px; padding:0; border:0;
+    .day { width:100%; display:grid; grid-template-columns:46px 30px 30px 1fr 30px; align-items:center; gap:6px; height:34px; padding:0; border:0;
       background:none; color:inherit; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
     .day:disabled { cursor:default; }
     .day:focus-visible { outline:2px solid var(--fg); outline-offset:-1px; }
     .day .lo { color:var(--fg-2); text-align:right; }
     .day .lo, .day .hi { font-variant-numeric:tabular-nums; }
     .day .hi { text-align:right; }
+    /* the day's weather as the city's animal, small and still: its posture the day's high, its coat that temperature in the
+       day's weather, the weather inked inside it (weather-look.js beast / coat / mood). A place with no animal keeps the glyph. */
+    .day .beast.mini { position:relative; display:block; width:30px; height:24px; animation:none; background-size:9px 9px; }
     .day .hrs { display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; height:22px; }
     .day .hrs .cell { aspect-ratio:auto; height:100%; }
+    /* With an animal, the 24 hours are its trail across the day: one print per hour, left and right feet in turn, each in
+       that hour's temperature colour; a wet hour's print keeps the white corner, and this hour is outlined as before.
+       Paws for the lion and the Akita, a five-toed paw for the bear, talons for the falcon, a webbed foot for the puffin. */
+    .day .hrs .step { position:relative; display:block; min-width:0; height:100%; }
+    .day .hrs .step.now { z-index:1; box-shadow:0 0 0 1.5px var(--fg); }
+    .day .hrs .step b { position:absolute; left:50%; width:min(11px, 160%); aspect-ratio:1.2; translate:-50% 0; mask:var(--track) center/contain no-repeat; }
+    .day .hrs .step:nth-child(odd) b { top:8%; rotate:-10deg; }
+    .day .hrs .step:nth-child(even) b { bottom:8%; rotate:10deg; }
+    .day .hrs .step.wet b { background-image:linear-gradient(135deg, transparent 50%, rgba(255,255,255,.95) 50%); }
+    .days[data-track=paw] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cellipse cx='4' cy='5' rx='2.9' ry='3.1'/%3E%3Ccircle cx='8.1' cy='1.7' r='1.25'/%3E%3Ccircle cx='9.7' cy='3.9' r='1.25'/%3E%3Ccircle cx='9.7' cy='6.1' r='1.25'/%3E%3Ccircle cx='8.1' cy='8.3' r='1.25'/%3E%3C/svg%3E"); }
+    .days[data-track=bear] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cellipse cx='3.6' cy='5' rx='2.6' ry='3.7'/%3E%3Ccircle cx='7.6' cy='1' r='1.05'/%3E%3Ccircle cx='8.8' cy='2.9' r='1.05'/%3E%3Ccircle cx='9.3' cy='5' r='1.05'/%3E%3Ccircle cx='8.8' cy='7.1' r='1.05'/%3E%3Ccircle cx='7.6' cy='9' r='1.05'/%3E%3C/svg%3E"); }
+    .days[data-track=talon] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 5L11 1.6M4 5H11.6M4 5L11 8.4M4 5H.8'/%3E%3C/g%3E%3C/svg%3E"); }
+    .days[data-track=web] { --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1.2 5L11 .9Q9.6 5 11 9.1Z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M1.2 5L11.4 .7M1.2 5H11.6M1.2 5L11.4 9.3'/%3E%3C/g%3E%3C/svg%3E"); }
     .day .hrs .cell.wet { background-image:linear-gradient(135deg, transparent 55%, rgba(255,255,255,.9) 55%) !important; }
-    .days .hours { display:grid; grid-template-columns:46px 22px 30px 1fr 30px; gap:6px; margin-top:4px; font-size:10px; color:var(--fg-3); }
+    .days .hours { display:grid; grid-template-columns:46px 30px 30px 1fr 30px; gap:6px; margin-top:4px; font-size:10px; color:var(--fg-3); }
     .days .hours span:nth-child(4) { display:flex; justify-content:space-between; }
     /* Bottom toolbar */
     .toolbar { position:absolute; inset:auto 0 0; height:84px; display:flex; align-items:flex-start; justify-content:space-between; padding:13px 22px 0; background:var(--field); border-top:1px solid var(--line); transition:background .6s; }
@@ -340,10 +356,16 @@
       dial.innerHTML = `<span class="pad"></span>` + d.hours.map((h, i) => {
         const off = i - d.nowIdx;
         return `<button class="hour${off < 0 ? " past" : ""}" type="button" tabindex="-1" data-i="${i}" aria-pressed="false" aria-label="${off ? hourLabel(h.time) : "Now"}, ${r(h.t)} degrees, ${text(h.c, h.day)}"><span class="t">${off ? hourLabel(h.time) : "Now"}</span>${Look.glyph(h.c, h.day)}<span class="v">${r(h.t)}°</span></button>`; }).join("") + `<span class="pad"></span>`;
+      const track = { lion:"paw", akita:"paw", bear:"bear", falcon:"talon", puffin:"web" }[(Look.beast(here.name, 60) || "").replace(/^beast-|\.png$/g, "")];
+      if (track) $("days").dataset.track = track; else delete $("days").dataset.track;
+      const hrs = (x, now) => !track ? Look.cells("temp", x.temps, now)
+        : x.temps.map((v, j) => `<i class="step${j === now ? " now" : ""}${(x.pp[j] ?? 0) >= 50 ? " wet" : ""}"><b style="background-color:${v == null ? "transparent" : Look.color("temp", v)}"></b></i>`).join("");
+      const mini = x => { const b = Look.beast(here.name, x.hi);
+        return b ? `<span class="beast hero mini" style="--beast:url(${b});--tone:${Look.coat(x.hi, x.c, 1)}" data-mood="${Look.mood(x.c, 1)}" aria-hidden="true"></span>` : Look.glyph(x.c); };
       $("days").innerHTML = d.days.map((x, i) => `
-        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`} aria-label="${x.name}, high ${r(x.hi)}, low ${r(x.lo)}"><span>${x.name}</span>${Look.glyph(x.c)}
+        <button class="day" type="button"${x.at == null ? " disabled" : ` data-at="${x.at}"`} aria-label="${x.name}, ${text(x.c)}, high ${r(x.hi)}, low ${r(x.lo)}"><span>${x.name}</span>${mini(x)}
           <span class="lo">${r(x.lo)}°</span>
-          <span class="hrs" aria-hidden="true">${Look.cells("temp", x.temps, i === 0 ? d.nowH : -1)}</span>
+          <span class="hrs" aria-hidden="true">${hrs(x, i === 0 ? d.nowH : -1)}</span>
           <span class="hi">${r(x.hi)}°</span>
         </button>`).join("") + `<div class="hours" aria-hidden="true"><span></span><span></span><span></span><span><i>12A</i><i>6A</i><i>12P</i><i>6P</i><i>12A</i></span><span></span></div>`;
       $("days").querySelectorAll(".day").forEach((b, i) => b.querySelectorAll(".cell").forEach((c, j) => { if ((d.days[i].pp[j] ?? 0) >= 50) c.classList.add("wet"); }));
