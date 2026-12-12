@@ -36,6 +36,17 @@
   const fieldOf = (c, day = 1) => { const [t, b] = skyOf(c, day); return mix(t, b, .3); };
   const field = (c, day = 1) => rgba(fieldOf(c, day), 1);                          // the flat plane, as CSS
   const shade = (c, day = 1) => rgba(mix(fieldOf(c, day), [0, 8, 24], .38), 1);    // what the sun's shadow looks like on it
+  // ---- coat: the animal's colour. Its hue is the temperature (teal cold … amber hot); the weather sets how bright and how
+  // vivid: full colour in sun, washed out by cloud, darker and wetter in rain, almost white in fog and snow, deepest in a
+  // storm, dimmer at night. [saturation kept, lightness]
+  const COAT = { "sunny":[1, .76], "clear-night":[.6, .68], "partly-cloudy":[.75, .75], "cloudy":[.38, .73], "fog":[.16, .84],
+    "drizzle":[.5, .66], "rain":[.5, .6], "snow":[.22, .9], "thunder":[.42, .52] };
+  function coat(t, c, day = 1) {
+    const [R, G, B] = colorAt("temp", frac("temp", t)).map(v => v / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn;
+    const h = !d ? 0 : mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4, s0 = d / (1 - Math.abs(mx + mn - 1) || 1);
+    const art = artOf(c, day), [k, L0] = COAT[art] || COAT.cloudy, L = L0 - (!day && art !== "clear-night" ? .08 : 0);
+    return `hsl(${r(h * 60)} ${r(Math.min(.85, s0 * k) * 100)}% ${r(L * 100)}%)`;
+  }
 
   // ---- flow: the flat field behind a surface. A new weather's colour eases in; nothing else moves.
   function flow(cv) {
@@ -70,6 +81,15 @@
     for (let i = 1; i <= n; i++) out.push(`${(dx * k * i / n).toFixed(3)}em ${(dy * k * i / n).toFixed(3)}em 0 ${colour}`);
     return out.join(",");
   }
+  // ---- lit: the sun's light across a figure (the animal), as a CSS gradient laid over it inside its own mask: bright on the
+  // side facing the sun, shaded on the far side, stronger when the sun is low. "none" at night. Its shadow is cast() as a
+  // CSS drop-shadow on the figure's wrapper.
+  function lit(s) {
+    if (!s || s.el <= 0) return "none";
+    const k = Math.min(1, 1 / Math.tan(Math.max(s.el, 6) * Math.PI / 180) / 3.2), away = Math.round((s.az + 180) % 360);
+    return `linear-gradient(${away}deg, rgba(255,255,255,${(.28 + .3 * k).toFixed(2)}), rgba(255,255,255,0) 42%, rgba(0,10,30,0) 58%, rgba(0,10,30,${(.14 + .22 * k).toFixed(2)}))`;
+  }
+  const drop = (s, colour, max) => { const c = cast(s, colour, { box:true, max }); return c === "none" ? "none" : `drop-shadow(${c})`; };
 
   // ---- glyphs: one flat family in currentColor, 26 × 26.
   const CLOUD = "M7 20h12.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.5 1.6A3.7 3.7 0 0 0 7 20Z", HIGH = `<path d="${CLOUD}" transform="translate(0 -3)" fill="currentColor"/>`;
@@ -93,9 +113,11 @@
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 95 ? "thunder" : "rain";
   const photo = (c, day = 1) => `photo-${artOf(c, day)}.jpg`;
   const land = (c, day = 1) => `land-${artOf(c, day)}.jpg`;
-  // a city's animal, drawn as a silhouette mask (beast-*.png): "" where there is none
+  // a city's animal, drawn as a silhouette mask (beast-*.png): "" where there is none. Its posture is the temperature (°F):
+  // below 50 it curls up or puffs out against the cold (-cold), from 80 it sprawls or pants in the heat (-hot), between it is itself
   const BEASTS = [["London", "lion"], ["Tokyo", "akita"], ["Dubai", "falcon"], ["Reykjavík", "puffin"], ["Los Angeles", "bear"]];
-  const beast = name => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}.png` : ""; };
+  const posture = t => t == null ? "" : t < 50 ? "-cold" : t >= 80 ? "-hot" : "";
+  const beast = (name, t) => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}${posture(t)}.png` : ""; };
   // how the animal moves with its weather (weather-look.css .beast[data-mood]): storm, snow, rain, fog, wind (15 mph and up),
   // sun (a clear or mostly clear day), otherwise calm
   const mood = (c, day, ws = 0) => c >= 95 ? "storm" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 51 && c <= 82 ? "rain"
@@ -104,5 +126,5 @@
   // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
   const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
 
-  window.Look = { SC, frac, color, ramp, flow, field, shade, sun, cast, cells, glyph, iconOf, photo, land, beast, mood, STILL };
+  window.Look = { SC, frac, color, ramp, flow, field, shade, coat, sun, cast, lit, drop, cells, glyph, iconOf, photo, land, beast, mood, STILL };
 })();

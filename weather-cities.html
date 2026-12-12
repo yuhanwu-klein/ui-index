@@ -24,17 +24,15 @@
     .city .where { margin:0; font-size:1.375rem; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .city .sub { display:flex; align-items:center; gap:.3rem; margin-top:.15rem; font-size:.75rem; color:var(--fg-2); white-space:nowrap; }
     .city .sub svg { width:.95rem; height:.95rem; flex:none; color:var(--fg); }
-    .city .temp { grid-column:2; grid-row:1; margin-top:-.25rem; font-size:2.75rem; font-weight:200; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .city .temp { grid-column:2; grid-row:1; margin-top:-.1rem; font-size:1.875rem; font-weight:300; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
     .city .hl { grid-column:2; grid-row:2; align-self:start; margin-top:.2rem; text-align:right; font-size:.75rem; color:var(--fg-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
     /* today, hour by hour: 24 equal cells on the temperature scale; this hour outlined */
     .city .day { grid-column:1 / 3; grid-row:3; display:grid; grid-template-columns:repeat(24, 1fr); gap:1px; }
-    /* each city's animal rises behind the temperature, drawn in a lighter shade of the card's own weather colour and fading
-       out toward the left, so the disc and the name keep a clean field: London's lion, Tokyo's Akita (Hachikō), Dubai's
-       falcon, Reykjavík's puffin, the California bear when My Location is Los Angeles */
-    .city > * { z-index:1; }
-    .city .beast { position:absolute; z-index:0; right:-.3rem; top:-.2rem; bottom:-.2rem; width:10rem; background-color:rgba(255,255,255,.15); pointer-events:none;
-      -webkit-mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); -webkit-mask-composite:source-in;
-      mask:var(--beast) right center / contain no-repeat, linear-gradient(90deg, transparent, #000 55%); mask-composite:intersect; }
+    /* each city's animal is the row's figure, in the disc's place: it says where (London's lion, Tokyo's Akita, Dubai's falcon,
+       Reykjavík's puffin, the California bear when My Location is Los Angeles), its posture and colour say how warm, and its
+       weather moves inside it (weather-look.js beast / mood). So the row drops the disc and the condition glyph, which only
+       repeated it; a place with no animal keeps them. */
+    .city .figure { position:absolute; left:.85rem; top:50%; width:5.6rem; height:5.6rem; margin-top:-2.8rem; pointer-events:none; font-size:5.6rem; }
     /* My location carries the location arrow after its name. */
     .city.me .where::after { content:""; display:inline-block; width:.6rem; height:.6rem; margin-left:.35rem; vertical-align:.1rem; background:currentColor; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
     .city:focus-visible { outline:2px solid var(--fg); outline-offset:-3px; }
@@ -74,13 +72,13 @@
     function render(rows) {
       document.getElementById("list").innerHTML = rows.map(([t, c, day, hi, lo, off, hours, ws], i) => {
         const city = CITIES[i], label = text(c, day), s = Look.sun(city.lat, city.lon), sh = Look.shade(c, day);
-        const beast = Look.beast(city.name);   // My Location has an animal only where we know one
+        const beast = Look.beast(city.name, t);   // its posture is the temperature; My Location has an animal only where we know one
         return `<li class="city${city.me ? " me" : ""}" tabindex="0" role="button" aria-pressed="false" data-i="${i}" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
-          ${beast ? `<span class="beast" style="--beast:url(${beast})" data-mood="${Look.mood(c, day, ws)}" aria-hidden="true"></span>` : ""}
-          <span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>
+          ${beast ? `<span class="figure" style="filter:${Look.drop(s, sh, .1)}" aria-hidden="true"><span class="beast hero" style="--beast:url(${beast});--tone:${Look.coat(t, c, day)};--lit:${Look.lit(s)}" data-mood="${Look.mood(c, day, ws)}"></span></span>`
+            : `<span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>`}
           <p class="where">${city.name}</p>
           <span class="temp" style="text-shadow:${Look.cast(s, sh)}">${Math.round(t)}°</span>
-          <span class="sub">${Look.glyph(c, day)}${label} · ${city.me ? "My Location" : localTime(off)}</span>
+          <span class="sub">${beast ? "" : Look.glyph(c, day)}${label} · ${city.me ? "My Location" : localTime(off)}</span>
           <span class="hl">H:${Math.round(hi)}° L:${Math.round(lo)}°</span>
           <span class="day" aria-hidden="true">${Look.cells("temp", hours, hourAt(off))}</span>
         </li>`;

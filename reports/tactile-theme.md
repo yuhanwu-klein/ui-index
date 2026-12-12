@@ -434,3 +434,61 @@ Same logic as Today, so the two cards agree:
 
 - Reduced motion stops all of it.
 - Checked: all seven moods side by side; live on the board (today everything is sun or calm), and wind, rain and snow forced on the phone and list rows; no console errors.
+
+### The animal's posture is the temperature (11 Dec 2026)
+
+Instead of reading a number, read the animal. Each city's animal has three postures, chosen from the temperature in °F (`Look.beast(name, t)`):
+
+| Animal | Cold, below 50 | Between | Hot, 80 and up |
+| --- | --- | --- | --- |
+| London · lion | curled up, tail round its body | lying, head raised | sprawled flat |
+| Tokyo · Akita | curled in a ball, tail over its nose | sitting | flat on its belly, panting |
+| Dubai · falcon | perched, feathers puffed out | gliding | wings held off its body, beak open |
+| Reykjavík · puffin | puffed into a ball | standing | wings drooped open, beak open |
+| Los Angeles · bear | curled up, hibernating | walking | on its back, paws in the air |
+
+- The silhouette is tinted toward the temperature's own colour (teal when cold, amber when hot), and its weather motion (Look.mood) carries on inside it.
+- On the phone the posture follows the hour under the lens, so scrubbing into a hot afternoon makes the animal sprawl.
+- The numerals step back (list 44 → 30 px, phone 88 → 56 px); the exact temperature is still in the text and the row's label.
+- Ten new silhouettes from Figma AI (nodes 13:2–13:12; the first hot puffin read as a crow and was redrawn), 420 px masks `beast-*-cold.png` / `beast-*-hot.png`.
+- Checked: live on the board (London and Reykjavík curled up at 34–36°), and forced hot and cold days on the list; no console errors.
+
+### The animal is the figure; what it repeats goes (11 Dec 2026)
+
+The animal already says where, how warm (posture and colour) and what weather (motion inside it). So it takes the disc's place as the figure of each row and of the phone head, and what only repeated it is dropped:
+
+| Was shown by | Now |
+| --- | --- |
+| Condition: disc photo, glyph, word | the animal's weather motion and the word; disc and glyph dropped |
+| Temperature: big numeral, posture | posture and colour lead; the numeral stays, smaller, for the exact value |
+| Place: name, animal | both stay |
+
+- The figure is solid: the temperature's colour lightened toward white (teal cold, lime mild, peach hot), and its weather drawn in dark ink inside it (`.beast.hero`).
+- A place with no animal keeps its disc and glyph, so nothing goes blank.
+- Checked: live board (bear walking at 55°, lion curled at 34°, Akita sitting at 57°); forced hot and rainy-cold lists; Paris picked on the phone falls back to its disc; no console errors.
+
+### The sun on the animal (11 Dec 2026)
+
+The disc used to catch the sun; the animal now does, by the same rule (the sun's real azimuth and height for that place and hour):
+
+- **Light:** a sweep laid over the figure inside its own mask (`Look.lit`), bright on the side facing the sun and shaded on the far side, stronger when the sun is low.
+- **Shadow:** one hard offset copy cast away from the sun (`Look.drop`, a CSS drop-shadow on the `.figure` wrapper, since a mask would clip a shadow on the figure itself). It is the same length rule as the disc's.
+- Neither at night. On the phone both follow the hour under the lens.
+- Checked: the list with the sun low in the east, high in the south and low in the west (light and shadow swap sides with the numerals' shadow); live on the board with Tokyo at midday on the list and phone, the night cities flat; no console errors.
+
+### The animal's colour: temperature and weather (11 Dec 2026)
+
+One rule (`Look.coat(t, code, day)`): the **hue** is the temperature, on the same scale as everywhere else (teal cold, lime mild, amber hot); the **weather** sets how bright and how vivid it is.
+
+| Weather | Vividness kept | Lightness | Reads as |
+| --- | --- | --- | --- |
+| Sunny | 100 % | 76 % | full colour |
+| Partly cloudy | 75 % | 75 % | a little softer |
+| Clear night | 60 % | 68 % | moonlit |
+| Cloudy | 38 % | 73 % | washed out |
+| Drizzle / rain | 50 % | 66 / 60 % | darker, wet |
+| Fog | 16 % | 84 % | almost white |
+| Snow | 22 % | 90 % | frosted white |
+| Thunder | 42 % | 52 % | deepest |
+
+Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62° and 92° side by side (the hue holds across a column, the weather changes its brightness down a row); live on the board (clear night LA and London muted, sunny Dubai full amber, cloudy Reykjavík washed teal); no console errors.
