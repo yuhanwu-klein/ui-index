@@ -118,6 +118,8 @@
   const BEASTS = [["London", "lion"], ["Tokyo", "akita"], ["Dubai", "falcon"], ["Reykjavík", "puffin"], ["Los Angeles", "bear"]];
   const posture = t => t == null ? "" : t < 50 ? "-cold" : t >= 80 ? "-hot" : "";
   const beast = (name, t) => { const b = BEASTS.find(([n]) => (name || "").startsWith(n)); return b ? `beast-${b[1]}${posture(t)}.png` : ""; };
+  // the same animal face on, peeking over a ledge (peek-*.png), for the agent; any case, as typed
+  const peek = name => { const w = (name || "").toLowerCase(), b = BEASTS.find(([n]) => w.startsWith(n.toLowerCase())); return b ? `peek-${b[1]}.png` : ""; };
   // how the animal moves with its weather (weather-look.css .beast[data-mood]): storm, snow, rain, fog, wind (15 mph and up),
   // sun (a clear or mostly clear day), otherwise calm
   const mood = (c, day, ws = 0) => c >= 95 ? "storm" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : c >= 51 && c <= 82 ? "rain"
@@ -126,5 +128,5 @@
   // ---- cells: a row of equal hour cells, coloured on one reading's scale. `now` (index) is outlined.
   const cells = (k, vals, now = -1) => vals.map((v, i) => `<i class="cell${i === now ? " now" : ""}" style="background:${v == null ? "transparent" : color(k, v)}"></i>`).join("");
 
-  window.Look = { SC, frac, color, ramp, flow, field, shade, coat, sun, cast, lit, drop, cells, glyph, iconOf, photo, land, beast, mood, STILL };
+  window.Look = { SC, frac, color, ramp, flow, field, shade, coat, sun, cast, lit, drop, cells, glyph, iconOf, photo, land, beast, peek, mood, STILL };
 })();

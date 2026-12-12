@@ -492,3 +492,11 @@ One rule (`Look.coat(t, code, day)`): the **hue** is the temperature, on the sam
 | Thunder | 42 % | 52 % | deepest |
 
 Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62° and 92° side by side (the hue holds across a column, the weather changes its brightness down a row); live on the board (clear night LA and London muted, sunny Dubai full amber, cloudy Reykjavík washed teal); no console errors.
+
+### Ask the sky: the city's animal peeks over the field (11 Dec 2026)
+
+- Five new face-on heads (Figma AI nodes 14:2–14:6): each animal peeking over a ledge, paws on the edge, eyes and nose cut out (`peek-*.png`, masks; `Look.peek(name)` in any case).
+- The question field is the ledge. The animal is the one of the first city you name, else of the place the board shows; nothing peeks where there is no animal.
+- It keeps pace with the agent's face: eyes over the edge as you type, fully up and looking about while it thinks, a hop when it answers, a duck when it can't find the place.
+- Its coat is `Look.coat` of its city's weather: the board's place at once, a named city once the agent has read it (the forecast call now also asks for the weather code and day/night).
+- Checked on the board: typing "Umbrella in Tok" shows the board's bear, finishing "Tokyo" swaps to the Akita, which thinks, answers (coat set from Tokyo) and ducks for an unknown place; standalone cards for Tokyo, London and a half-typed Reykjavík; no console errors.
