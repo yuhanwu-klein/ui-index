@@ -496,7 +496,7 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 ### Ask the sky: the city's animal peeks over the field (11 Dec 2026)
 
 - Five new face-on heads (Figma AI nodes 14:2–14:6): each animal peeking over a ledge, paws on the edge, eyes and nose cut out (`peek-*.png`, masks; `Look.peek(name)` in any case).
-- The question field is the ledge. The animal is the one of the first city you name, else of the place the board shows; nothing peeks where there is no animal.
-- It keeps pace with the agent's face: eyes over the edge as you type, fully up and looking about while it thinks, a hop when it answers, a duck when it can't find the place.
+- It peeps up from the bottom of the card, big (up to 46 % of the card's width) but never more than the top of its head and its eyes, as if watching you over the edge. The animal is the one of the first city you name, else of the place the board shows; nothing peeks where there is no animal.
+- It keeps pace with the agent's face: eyes just over the bottom edge as you type, a little higher and looking about while it thinks, a bob when it answers, down to its ears when it can't find the place.
 - Its coat is `Look.coat` of its city's weather: the board's place at once, a named city once the agent has read it (the forecast call now also asks for the weather code and day/night).
 - Checked on the board: typing "Umbrella in Tok" shows the board's bear, finishing "Tokyo" swaps to the Akita, which thinks, answers (coat set from Tokyo) and ducks for an unknown place; standalone cards for Tokyo, London and a half-typed Reykjavík; no console errors.
