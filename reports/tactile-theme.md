@@ -500,3 +500,18 @@ Other weather at night is 8 % darker again. Checked: five weathers at 35°, 62°
 - It keeps pace with the agent's face: eyes just over the bottom edge as you type, a little higher and looking about while it thinks, a bob when it answers, down to its ears when it can't find the place.
 - Its coat is `Look.coat` of its city's weather: the board's place at once, a named city once the agent has read it (the forecast call now also asks for the weather code and day/night).
 - Checked on the board: typing "Umbrella in Tok" shows the board's bear, finishing "Tokyo" swaps to the Akita, which thinks, answers (coat set from Tokyo) and ducks for an unknown place; standalone cards for Tokyo, London and a half-typed Reykjavík; no console errors.
+
+### Ask the sky: the animal calls when it answers (11 Dec 2026)
+
+- Only in Ask the sky, and only for a question you asked (Enter, the arrow or a suggestion): when the answer arrives and the animal bobs, it calls once, softly (volume .45). Typing and thinking are silent; nothing plays on its own. The clip is readied, muted, inside your tap so browsers let it play a moment later.
+- Real recordings from Wikimedia Commons, each cut to its loudest 1.3–2.6 s, faded, loudness-normalised and saved as 64 kbps mono MP3 (`call-*.mp3`, 11–23 KB). The clips keep their source's licence.
+
+| File | Source recording | Licence | Credit |
+| --- | --- | --- | --- |
+| call-lion.mp3 | [Lionroar.wav](https://commons.wikimedia.org/wiki/File:Lionroar.wav) | CC BY 4.0 | Jonathan Growcott, Alex Lobora, Andrew Markham, Charlotte E. Searle et al. |
+| call-akita.mp3 | [A dog making noises and barking.flac](https://commons.wikimedia.org/wiki/File:A_dog_making_noises_and_barking.flac) (not an Akita: a dog barking) | CC BY-SA 3.0 | Amada44 |
+| call-falcon.mp3 | [Peregrine falcon call recorded in February 2010 at Yana, Karnataka.wav](https://commons.wikimedia.org/wiki/File:Peregrine_falcon_call_recorded_in_February_2010_at_Yana,_Karnataka.wav) | CC BY-SA 4.0 | Sharadapte |
+| call-puffin.mp3 | [Atlantic Puffin (Fratercula arctica) (W1CDR0001416 BD3).ogg](https://commons.wikimedia.org/wiki/File:Atlantic_Puffin_(Fratercula_arctica)_(W1CDR0001416_BD3).ogg) | CC BY-SA 4.0 | Lawrence Shove, 1965, British Library wildlife sounds |
+| call-bear.mp3 | [Yellowstone sound library - Grizzly Bears Roar - 001.mp3](https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bears_Roar_-_001.mp3) | Public domain | NPS & MSU Acoustic Atlas / Jennifer Jerrett |
+
+- Checked on the board with a real click on "Umbrella in Tokyo tonight?": the Akita's clip was readied muted on the click and played unmuted when the answer came (both plays allowed); no console errors. Each clip's spectrogram shows the call, not noise. Not checked: how it sounds through speakers, and Safari.

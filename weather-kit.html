@@ -557,6 +557,12 @@
       const q = $("q"), go = $("go"), face = $("face"), chips = $("chips"), reply = $("reply"), say = $("say");
       let ticket = 0;
       const peek = $("peek");
+      // its call (call-*.mp3, real recordings, see reports/tactile-theme.md): once, softly, when it answers a question you
+      // asked. Readied inside your tap or Enter so the browser lets it play when the answer arrives a moment later.
+      const calls = {}, CALL = () => (peek.style.getPropertyValue("--peek").match(/peek-(\w+)\.png/) || [])[1];
+      const ready = () => { const k = CALL(); if (!k) return null; const a = calls[k] ||= Object.assign(new Audio(`call-${k}.mp3`), { volume:.45, preload:"auto" });
+        a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }, () => { a.muted = false; }); return a; };
+      let voice = null;
       const mood = s => face.dataset.s = peek.dataset.s = s;
       // who peeks: the animal of the first city named, else of the place the board shows; its coat once it is known
       const who = (text, coat) => {
@@ -571,8 +577,8 @@
       q.addEventListener("input", () => { sync(); who(q.value); if (!q.value) reset(); else if (reply.hidden) mood("type"); });
       q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; sync(); reset(); } });
       $("ask").addEventListener("pointerdown", e => { if (!e.target.closest("button, input")) { e.preventDefault(); q.focus(); } });
-      $("ask").addEventListener("submit", e => { e.preventDefault(); if (q.value.trim()) { who(q.value); ask(q.value); } });
-      chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; q.value = b.textContent; sync(); who(b.textContent); ask(b.textContent); });
+      $("ask").addEventListener("submit", e => { e.preventDefault(); if (q.value.trim()) { who(q.value); voice = ready(); ask(q.value); } });
+      chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; q.value = b.textContent; sync(); who(b.textContent); voice = ready(); ask(b.textContent); });
 
       const STOP = new Set(("a an the is it its it's will be going to do does i we need should bring my in at for of on there what what's whats which how "
         + "weather forecast like right now today tonight tomorrow evening night morning later this rain rainy raining umbrella wet shower showers storm "
@@ -631,7 +637,9 @@
           }
           const pal = reads.find(x => Look.peek(x.name));   // a named city with an animal: dress it in that city's weather now
           if (pal) peek.style.setProperty("--coat", Look.coat(pal.now, pal.code, pal.day));
-          mood("done"); await type(answer, my);
+          mood("done");
+          if (voice) { const a = voice; voice = null; a.muted = false; a.currentTime = 0; a.play().catch(() => {}); }   // only for a question you asked
+          await type(answer, my);
           if (my !== ticket) return;
           $("strips").innerHTML = reads.map(x => `<div class="strip" aria-hidden="true">${b ? `<span>${x.name}</span>` : ""}${cellsI(k, x.vals)}</div>`).join("")
             + `<div class="ends" aria-hidden="true"><span>${a.from}</span><span>${a.to}</span></div>`;
