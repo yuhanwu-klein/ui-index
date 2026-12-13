@@ -33,7 +33,10 @@
        weather moves inside it (weather-look.js beast / mood). So the row drops the disc and the condition glyph, which only
        repeated it; a place with no animal keeps them. */
     .city .figure { position:absolute; left:.85rem; top:50%; width:5.6rem; height:5.6rem; margin-top:-2.8rem; pointer-events:none; font-size:5.6rem; }
-    /* My location carries the location arrow after its name. */
+    /* The animal says where, so a row with one drops the city's name (it stays in the row's label for screen readers):
+       its first line is the time there, or My Location, and the line under it the weather. A place with no animal keeps its name. */
+    .city .where { font-variant-numeric:tabular-nums; }
+    /* My location carries the location arrow after its first line. */
     .city.me .where::after { content:""; display:inline-block; width:.6rem; height:.6rem; margin-left:.35rem; vertical-align:.1rem; background:currentColor; clip-path:polygon(100% 0,0 42%,45% 55%,58% 100%); }
     .city:focus-visible { outline:2px solid var(--fg); outline-offset:-3px; }
     /* tap a city and the whole board follows it; the one the board shows wears a white rim, and the rest step back a little */
@@ -76,9 +79,9 @@
         return `<li class="city${city.me ? " me" : ""}" tabindex="0" role="button" aria-pressed="false" data-i="${i}" style="background:${Look.field(c, day)}" aria-label="${city.name}${city.me ? ", my location" : ""}, ${Math.round(t)} degrees, ${label}, high ${Math.round(hi)}, low ${Math.round(lo)}">
           ${beast ? `<span class="figure" style="filter:${Look.drop(s, sh, .1)}" aria-hidden="true"><span class="beast hero" style="--beast:url(${beast});--tone:${Look.coat(t, c, day)};--lit:${Look.lit(s)}" data-mood="${Look.mood(c, day, ws)}"></span></span>`
             : `<span class="disc" style="background-image:url(${Look.photo(c, day)});box-shadow:${Look.cast(s, sh, { box:true, max:.1 })}" aria-hidden="true"></span>`}
-          <p class="where">${city.name}</p>
+          <p class="where">${beast ? (city.me ? "My Location" : localTime(off)) : city.name}</p>
           <span class="temp" style="text-shadow:${Look.cast(s, sh)}">${Math.round(t)}°</span>
-          <span class="sub">${beast ? "" : Look.glyph(c, day)}${label} · ${city.me ? "My Location" : localTime(off)}</span>
+          <span class="sub">${beast ? label : `${Look.glyph(c, day)}${label} · ${city.me ? "My Location" : localTime(off)}`}</span>
           <span class="hl">H:${Math.round(hi)}° L:${Math.round(lo)}°</span>
           <span class="day" aria-hidden="true">${Look.cells("temp", hours, hourAt(off))}</span>
         </li>`;

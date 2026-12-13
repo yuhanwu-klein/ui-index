@@ -550,3 +550,9 @@ Every place the animal appears follows these, so the board reads as one system:
 3. **Two views, two jobs.** The side figure carries the weather: posture is the temperature (cold, mild, hot), sleep is night, coat is temperature in that weather, weather ink inside. The face-on head is for the things you talk to or touch: Ask the sky and the refresh cord. Footprints carry time: the 10-day trail and the rain card.
 4. **One motion vocabulary.** The figure moves only with its weather mood. The head rises and sinks, looks about while waiting, and gives one small shake or hop when an answer lands. No fast endless loops.
 5. **Sound only where you asked.** The call plays once, softly, in Ask the sky, after your question.
+6. **The animal is the place's name.** Wherever a city's animal is on screen, the city's name is not shown, because the animal already says where:
+   - in the city list, a row's first line is the time there (or My Location), and the line under it is the weather;
+   - the phone's head drops the name above the animal;
+   - Ask the sky's suggestions drop it too ("Windy?", "Warmer than Tokyo?"). At rest the animal shows the top of its head over the card's edge, so the suggestions have someone to be about. Tapping one still asks the full question ("Windy in London?").
+
+   The name stays in every label a screen reader reads. A place with no animal keeps its name, its disc and its glyph. Answers in Ask the sky still name cities, because they are sentences.

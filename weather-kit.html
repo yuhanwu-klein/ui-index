@@ -186,6 +186,7 @@
     .peek i { position:absolute; inset:0; background:var(--coat, rgba(255,255,255,.92)); translate:0 105%; transform-origin:50% 100%;
       -webkit-mask:var(--peek) center bottom / contain no-repeat; mask:var(--peek) center bottom / contain no-repeat;
       transition:translate .45s var(--spring), background-color .5s; }
+    .peek[data-s=idle] i { translate:0 80%; }   /* at rest, the top of its head over the edge: the suggestions ask about its city */
     .peek[data-s=type] i { translate:0 54%; }
     .peek[data-s=think] i { translate:0 48%; animation:lookabout 1.4s ease-in-out infinite alternate; }
     .peek[data-s=done] i { translate:0 46%; animation:peekhop .5s var(--spring); }
@@ -611,7 +612,7 @@
       q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; sync(); reset(); } });
       $("ask").addEventListener("pointerdown", e => { if (!e.target.closest("button, input")) { e.preventDefault(); q.focus(); } });
       $("ask").addEventListener("submit", e => { e.preventDefault(); if (q.value.trim()) { who(q.value); voice = ready(); ask(q.value); } });
-      chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; q.value = b.textContent; sync(); who(b.textContent); voice = ready(); ask(b.textContent); });
+      chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const t = b.dataset.q || b.textContent; q.value = t; sync(); who(t); voice = ready(); ask(t); });
 
       const STOP = new Set(("a an the is it its it's will be going to do does i we need should bring my in at for of on there what what's whats which how "
         + "weather forecast like right now today tonight tomorrow evening night morning later this rain rainy raining umbrella wet shower showers storm "
@@ -685,7 +686,10 @@
       subs.push(() => {
         const n = place && place.name; if (!n || n === city) return; const first = city === null; city = n;
         const other = n.startsWith("Tokyo") ? "London" : "Tokyo";
-        chips.innerHTML = [`Umbrella in ${n} tonight?`, `${n} or ${other}, warmer?`, `Windy in ${n}?`].map(t => `<button type="button">${t}</button>`).join("");
+        // where the city has an animal, it is the one peeking, so the suggestions leave its name out (the full question is still asked)
+        const pal = !!Look.peek(n);
+        chips.innerHTML = [[`Umbrella in ${n} tonight?`, "Umbrella tonight?"], [`${n} or ${other}, warmer?`, `Warmer than ${other}?`], [`Windy in ${n}?`, "Windy?"]]
+          .map(([t, short]) => pal ? `<button type="button" data-q="${t}" aria-label="${t}">${short}</button>` : `<button type="button">${t}</button>`).join("");
         if (first) return who("");
         if (!reply.hidden || q.value) { q.value = ""; sync(); reset(); }
         who(""); if (!peek.hasAttribute("style")) return;

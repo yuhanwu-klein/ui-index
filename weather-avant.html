@@ -35,6 +35,8 @@
     .head .figure[hidden], .head .disc[hidden] { display:none; }
     .head { position:relative; padding:84px 0 14px; text-align:center; }
     .head .place { margin:0; font-size:34px; font-weight:400; letter-spacing:.005em; line-height:1.15; }
+    /* with an animal the name is not shown (the animal says where) but still read out; an offline note under it stays visible */
+    .head .place.quiet { font-size:0; }
     /* where the place came from; tap to ask for the precise location */
     .head .mine { display:inline-flex; align-items:center; gap:4px; margin:0 0 4px; padding:2px 8px; border:0; border-radius:10px; background:none; font:inherit; font-size:10px; cursor:pointer; }
     .head .mine:disabled { cursor:default; }
@@ -290,6 +292,7 @@
       const bz = Look.beast(here.name, h.t, !h.day), B = $("beast");
       if (bz) { B.style.setProperty("--beast", `url(${bz})`); B.style.setProperty("--tone", Look.coat(h.t, h.c, h.day)); B.dataset.mood = Look.mood(h.c, h.day, h.ws); }
       $("figure").hidden = !bz; $("disc").hidden = !!bz;   // where there is no animal, the disc stays
+      $("place").classList.toggle("quiet", !!bz);            // and the animal says where, so the name goes quiet
       $("hl").innerHTML = w ? `<span>${w}</span><button class="back" type="button" id="back">Now</button>` : `H:${r(data.days[0].hi)}°&nbsp;&nbsp;L:${r(data.days[0].lo)}°`;
       $("lens").style.setProperty("--lens", Look.color("temp", t));
       document.querySelector(".screen").style.setProperty("--field", Look.field(h.c, h.day));
