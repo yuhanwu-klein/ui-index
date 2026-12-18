@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Final · UI Index</title>
+  <link rel="stylesheet" href="weather-look.css">
   <style>
     * { box-sizing:border-box; }
     :root { --page:#fff; --ink:#1a1a18; --muted:#7c7c77; --line:#e6e6e2; --font:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:"SF Mono","Courier New",monospace; }
     html,body { min-height:100%; margin:0; color:var(--ink); font-family:var(--font); }
     body { padding:28px; background:var(--page); }
-    main { width:min(100%,1440px); margin:0 auto; min-height:calc(100vh - 56px); display:grid; grid-template-rows:60px 1fr 40px; gap:20px; }
+    main { width:min(100%,1440px); margin:0 auto; min-height:calc(100vh - 56px); display:grid; grid-template-rows:60px auto auto 40px; gap:20px; }
     header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:4px 2px; }
     .header-main { display:flex; align-items:center; gap:14px; min-width:0; }
     .back { min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border:1px solid var(--line); border-radius:999px; color:var(--ink); background:#fff; font:650 12px/1 var(--font); text-decoration:none; white-space:nowrap; }
@@ -49,19 +50,61 @@
        transparent opening: 1206 × 2622 at (72, 69) in the 1350 × 2760 original. */
     .b { container-type:size; display:grid; place-items:center; }
     .device { position:relative; height:92cqh; aspect-ratio:1350/2760; filter:drop-shadow(0 18px 30px rgba(26,26,24,.16)); }
-    .device .glass { position:absolute; left:5.333%; top:2.5%; width:89.333%; height:95%; overflow:hidden; border-radius:15.7% / 7.2%; background:#2b68b0; }
+    .device .glass { position:absolute; left:5.333%; top:2.5%; width:89.333%; height:95%; overflow:hidden; border:0; border-radius:15.7% / 7.2%; background:#2b68b0; }
     .device iframe { position:absolute; top:0; left:0; width:390px; height:848px; border:0; transform-origin:0 0; }
     .device .frame { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .foot { display:flex; align-items:center; gap:6px; color:var(--muted); font:600 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; padding:4px 2px; }
     .foot .d { width:6px; height:6px; border-radius:2px; background:var(--ink); opacity:.65; }
+    /* The talk, under the board: one sentence, then the feature it is about, one pair to a screen. Live features sit in the
+       board's own box; the others are drawn with weather-look.js on the flat field of their weather. */
+    .step { min-height:100vh; display:grid; grid-template-rows:auto 1fr; gap:clamp(20px,3.4vh,36px); padding:clamp(40px,8vh,88px) 0 clamp(16px,3vh,32px); }
+    .step .line { margin:0; font-size:clamp(30px,4.4vw,64px); font-weight:700; line-height:1.06; letter-spacing:-.03em; white-space:normal; overflow:visible; text-wrap:balance; }
+    .show { container-type:size; position:relative; min-height:440px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:5cqw; border-radius:22px; color:#fff; }
+    .show.live { border:1px solid var(--line); background:#fafaf8; }
+    .show .figure { position:relative; display:block; width:min(60cqw,80cqh); aspect-ratio:4/3; font-size:min(45cqw,60cqh); }
+    .show .num { margin:0; font-size:min(34cqw,50cqh); font-weight:200; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .show .cap { margin:0; font-size:clamp(14px,1.5cqw,20px); color:var(--fg-2); text-align:center; }
+    .stack { display:grid; justify-items:center; gap:3cqh; }
+    /* a live page at its own size, scaled to the box */
+    .fit { position:relative; flex:none; overflow:hidden; border-radius:22px; }
+    .fit iframe { position:absolute; left:0; top:0; border:0; transform-origin:0 0; }
+    .fit.still iframe { pointer-events:none; }
+    /* five cities, and one animal in four weathers */
+    .row { width:100%; height:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:center; }
+    .row > div { height:100%; display:grid; align-content:center; justify-items:center; gap:4cqh; }
+    .row .figure { width:min(15cqw,44cqh); font-size:min(11cqw,33cqh); }
+    .row.four .figure { width:min(19cqw,56cqh); font-size:min(14cqw,42cqh); }
+    /* the temperature, under your hand */
+    .pose .figure { width:min(52cqw,66cqh); font-size:min(39cqw,50cqh); }
+    .pose .num { font-size:min(12cqw,15cqh); }
+    .scale { position:relative; width:min(84cqw,720px); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; }
+    .scale input { position:absolute; z-index:2; inset:-12px 0; width:100%; height:calc(100% + 24px); margin:0; opacity:0; cursor:grab; }
+    .scale:has(:focus-visible) { outline:2px solid #fff; outline-offset:6px; }
+    /* a row of the city list, as it was and as it is */
+    .pair { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:3cqw; padding:0 3cqw; }
+    .card { container-type:inline-size; color:#fff; }
+    .card > div { position:relative; display:grid; grid-template-columns:1fr auto; gap:2cqw; height:32.4cqw; padding:3.8cqw 4.5cqw 3.8cqw 33cqw; border-radius:2.2cqw; overflow:hidden; }
+    .card .figure, .card .disc { position:absolute; left:3.8cqw; top:50%; width:25cqw; height:25cqw; aspect-ratio:auto; margin-top:-12.5cqw; font-size:25cqw; }
+    .card b { font-size:6.1cqw; font-weight:600; line-height:1.2; }
+    .card .t { font-size:8.4cqw; font-weight:300; line-height:1; letter-spacing:-.03em; }
+    .card .sub { grid-column:1/-1; display:flex; align-items:center; gap:1.3cqw; font-size:3.4cqw; color:var(--fg-2); }
+    .card .sub svg { width:4.4cqw; height:4.4cqw; color:#fff; }
+    .card .hrs { grid-column:1/-1; align-self:end; display:grid; grid-template-columns:repeat(24,1fr); gap:1px; }
+    .card p { margin:0 0 14px; color:var(--muted); font-size:15px; }
+    .card.one { width:min(86cqw,820px); }
     @media (max-width:900px) {
+      .step { min-height:0; padding-top:56px; }
+      .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; }
+      .row { grid-auto-flow:row; grid-template-columns:repeat(2,1fr); } .row > div { height:auto; padding:14px 0; gap:8px; } .row .figure, .row.four .figure { width:34cqw; font-size:25cqw; }
+      .row.four > div { height:100%; padding:0; } .show.five { height:560px; } .row:not(.four) > div:last-child { grid-column:1/-1; }
+      .pair { grid-template-columns:1fr; gap:24px; } .show.cards { height:400px; }
       .golden { --g:14px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; }
       .golden > .slot { grid-area:auto; aspect-ratio:1/1; }
       .a1,.b,.c1,.c2 { grid-column:1/-1 !important; }
       .b { aspect-ratio:1/1.618 !important; }
       .c2 { aspect-ratio:1.618/1 !important; }
     }
-    @media (max-width:560px) { body { padding:16px; } main { min-height:calc(100vh - 32px); grid-template-rows:48px auto 32px; gap:12px; } .grid { grid-template-columns:1fr; gap:12px; } }
+    @media (max-width:560px) { body { padding:16px; } main { min-height:calc(100vh - 32px); grid-template-rows:48px auto auto 32px; gap:12px; } .grid { grid-template-columns:1fr; gap:12px; } }
   </style>
 </head>
 <body>
@@ -77,12 +120,82 @@
       <div class="slot d1 sm"><span class="number">07</span><iframe class="widget" src="weather-kit.html?c=refresh" title="Weather component: Refresh button"></iframe></div>
       <div class="slot d2 sm"><span class="number">08</span><iframe class="widget" src="weather-kit.html?c=layers" title="Weather component: Map layer menu"></iframe></div>
     </section></div>
+    <div class="talk">
+      <section class="step"><h2 class="line">Can you picture 48° and cloudy?</h2>
+        <div class="show" id="s-number"></div></section>
+      <section class="step"><h2 class="line">I gave every city an animal.</h2>
+        <div class="show five" id="s-five"></div></section>
+      <section class="step"><h2 class="line">Its pose is the temperature.</h2>
+        <div class="show pose" id="s-pose"></div></section>
+      <section class="step"><h2 class="line">Its coat is the weather.</h2>
+        <div class="show five" id="s-coat"></div></section>
+      <section class="step"><h2 class="line">Drag the hours, and it lives through the day.</h2>
+        <div class="show live"><div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen: drag the hour dial" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
+      <section class="step"><h2 class="line">One footprint is one hour.</h2>
+        <div class="show live prints"><div class="fit still" data-w="390" data-h="430"><iframe id="trail" src="weather-avant.html?frame=1" title="10-day forecast as footprints" style="width:390px;height:848px" tabindex="-1" loading="lazy"></iframe></div></div></section>
+      <section class="step"><h2 class="line">Pick a city, and everything follows.</h2>
+        <div class="show live cities"><div class="fit" data-w="390" data-h="636"><iframe src="weather-cities.html" title="City list" style="width:390px;height:636px" loading="lazy"></iframe></div>
+          <div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen, following the city" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
+      <section class="step"><h2 class="line">Ask it a question, and it calls back.</h2>
+        <div class="show live ask"><div class="fit" data-w="380" data-h="200"><iframe src="weather-kit.html?c=search" title="Ask the sky" style="width:380px;height:200px" loading="lazy"></iframe></div></div></section>
+      <section class="step"><h2 class="line">Then I took away what the animal already says.</h2>
+        <div class="show live cards" id="s-less"></div></section>
+      <section class="step"><h2 class="line">Paris is still waiting for its animal.</h2>
+        <div class="show live cards" id="s-paris"></div></section>
+      <section class="step"><h2 class="line">Now you can picture 48° and cloudy.</h2>
+        <div class="show" id="s-end"></div></section>
+    </div>
     <div class="foot"><span class="d"></span>Built with care</div>
   </main>
+  <script src="weather-look.js"></script>
   <script>
-    // Scale each 390px-wide screen to the width of its device glass.
-    const fit = () => document.querySelectorAll(".device .glass").forEach(g => { g.querySelector("iframe").style.transform = `scale(${g.clientWidth / 390})`; });
-    new ResizeObserver(fit).observe(document.querySelector(".golden"));
+    const $ = id => document.getElementById(id);
+    // Scale each 390px-wide screen to the width of its device glass, and each live page in the talk to its box.
+    const fit = () => {
+      document.querySelectorAll(".device .glass").forEach(g => { g.querySelector("iframe").style.transform = `scale(${g.clientWidth / 390})`; });
+      document.querySelectorAll(".fit").forEach(f => { const box = f.parentNode, side = box.classList.contains("cities"), tall = side && innerWidth <= 900, w = +f.dataset.w, h = +f.dataset.h;
+        const k = Math.min(box.clientWidth * (side && !tall ? .42 : .9) / w, box.clientHeight * (tall ? .45 : .88) / h);
+        f.style.width = w * k + "px"; f.style.height = h * k + "px"; f.style.borderRadius = side ? 0 : ""; f.querySelector("iframe").style.transform = `scale(${k}) translateY(${-(f.dataset.y || 0)}px)`; });
+    };
+    const seen = new ResizeObserver(fit); seen.observe(document.querySelector(".golden")); document.querySelectorAll(".show").forEach(x => seen.observe(x));
+
+    // ---- the talk's drawn features: example weather, the same rules as the app (weather-look.js)
+    const SUN = { az:140, el:30 };
+    const skin = (name, t, c) => `--beast:url(${Look.beast(name, t)});--tone:${Look.coat(t, c, 1)};--lit:${Look.lit(SUN)}`;
+    const animal = (name, t, c, ws = 0) => `<span class="figure" style="filter:${Look.drop(SUN, Look.shade(c, 1), .06)}"><span class="beast hero" style="${skin(name, t, c)}" data-mood="${Look.mood(c, 1, ws)}"></span></span>`;
+    const field = (id, c) => $(id).style.background = Look.field(c, 1);
+
+    field("s-number", 3); $("s-number").innerHTML = `<p class="num">48°</p>`;
+    field("s-end", 3); $("s-end").innerHTML = animal("London", 48, 3);
+
+    field("s-five", 0); $("s-five").innerHTML = `<div class="row">${["Los Angeles", "London", "Tokyo", "Dubai", "Reykjavík"].map(n => `<div>${animal(n, 66, 0)}<p class="cap">${n}</p></div>`).join("")}</div>`;
+    // one animal, one temperature, four weathers: only the weather changes
+    $("s-coat").innerHTML = `<div class="row four">${[[0, "Sunny"], [3, "Cloudy"], [63, "Rain"], [73, "Snow"]].map(([c, w]) => `<div style="background:${Look.field(c, 1)}">${animal("Reykjavík", 36, c)}<p class="cap">${w}</p></div>`).join("")}</div>`;
+
+    // drag the temperature and the bear changes its pose and colour
+    const T = Array.from({ length:25 }, (_, i) => 20 + i * 3.5), bear = t => {
+      const b = $("s-pose").querySelector(".beast"); b.style.cssText = skin("Los Angeles", t, 0);
+      $("s-pose").querySelector(".num").textContent = Math.round(t) + "°"; $("cells").innerHTML = Look.cells("temp", T, Math.round((t - 20) / 3.5)); };
+    field("s-pose", 0); $("s-pose").innerHTML = `<div class="stack">${animal("Los Angeles", 66, 0)}<p class="num"></p>
+      <div class="scale"><span id="cells" style="display:contents"></span><input id="temp" type="range" min="20" max="104" step="1" value="66" aria-label="Temperature in °F"></div></div>`;
+    $("temp").addEventListener("input", e => bear(+e.target.value)); bear(66);
+
+    // a city list row: with its disc, glyph and name, or with the animal that says all three
+    const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
+    const card = (cap, now, name, t, c, word, when, cls = "") => `<div class="card ${cls}">${cap ? `<p>${cap}</p>` : ""}<div style="background:${Look.field(c, 1)}">
+      ${now ? animal(name, t, c) : `<span class="disc" style="background-image:url(${Look.photo(c, 1)})"></span>`}<b>${now ? when : name}</b><span class="t">${t}°</span>
+      <span class="sub">${now ? word : `${Look.glyph(c, 1)}${word} · ${when}`}</span><span class="hrs">${Look.cells("temp", day(t - 14, t + 4), 11)}</span></div></div>`;
+    $("s-less").innerHTML = `<div class="pair">${card("Before", false, "Los Angeles", 71, 0, "Sunny", "My Location")}${card("Now", true, "Los Angeles", 71, 0, "Sunny", "My Location")}</div>`;
+    $("s-paris").innerHTML = card("", false, "Paris", 46, 3, "Cloudy", "11:20 AM", "one");
+
+    // over a live feature the wheel still scrolls the talk, so the page never gets stuck on one
+    document.querySelectorAll(".step iframe").forEach(f => f.addEventListener("load", () => f.contentWindow.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); e.stopPropagation(); scrollBy(0, e.deltaY); } }, { passive:false, capture:true })));
+
+    // the footprints are the phone's own 10-day card: scroll its page to the end and show only that card
+    $("trail").addEventListener("load", () => { const d = $("trail").contentDocument, box = $("trail").parentNode, days = d.getElementById("days");
+      const place = () => { d.querySelector(".scroll").scrollTop = 1e5; const q = days.closest(".card").getBoundingClientRect(); box.dataset.y = q.top; box.dataset.h = q.height; fit(); };
+      new ResizeObserver(place).observe(days); new ResizeObserver(place).observe(d.getElementById("summary")); });
   </script>
 </body>
 </html>

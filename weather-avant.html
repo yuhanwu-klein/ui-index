@@ -226,7 +226,7 @@
     function roll(to) {
       const from = shown == null ? to : parseInt($("tv").textContent), t0 = performance.now(); shown = to; cancelAnimationFrame(rolling);   // from what is on screen, so fast scrubbing never jumps
       if (STILL || from === to) { $("tv").textContent = to + "°"; return; }
-      const step = now => { const k = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3);
+      const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / 380)), e = 1 - Math.pow(1 - k, 3);
         $("tv").textContent = r(from + (to - from) * e) + "°"; if (k < 1) rolling = requestAnimationFrame(step); };
       rolling = requestAnimationFrame(step);
     }
