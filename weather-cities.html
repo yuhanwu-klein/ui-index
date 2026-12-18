@@ -45,6 +45,8 @@
     .list.picking .city[aria-pressed="false"] { opacity:.78; }
     .city { -webkit-tap-highlight-color:transparent; }
     .city:active { transform:scale(.985); }
+    /* in the board's square box exactly three rows fill it, edge to edge; the rest are a scroll away */
+    @media (min-aspect-ratio:9/10) and (max-aspect-ratio:11/10) { .list { padding:0; } .city { height:calc((100vh - 1rem) / 3); } }
     @media (prefers-reduced-motion: reduce) { .city, .city:active { transition:none; transform:none; } }
   </style>
 </head>
