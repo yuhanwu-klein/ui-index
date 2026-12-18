@@ -75,8 +75,11 @@
     .row > div { height:100%; display:grid; align-content:center; justify-items:center; gap:4cqh; }
     .row .figure { width:min(12.5cqw,36cqh); font-size:min(9.4cqw,27cqh); }
     .row.four .figure { width:min(15cqw,44cqh); font-size:min(11cqw,33cqh); }
-    /* the temperature, under your hand */
+    /* the temperature, playing through the copy or under your hand: the sentence that is true right now is underlined in its colour */
+    .beat { text-decoration:underline 3px transparent; text-underline-offset:5px; transition:color .3s; }
+    .beat.on { color:var(--ink); text-decoration-color:var(--at); }
     .pose .figure { width:min(44cqw,56cqh); font-size:min(33cqw,42cqh); }
+    #s-pose .beast { transition:none; }
     .pose .num { font-size:min(12cqw,15cqh); }
     .scale { position:relative; width:min(80cqw,560px); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; }
     .scale input { position:absolute; z-index:2; inset:-12px 0; width:100%; height:calc(100% + 24px); margin:0; opacity:0; cursor:grab; }
@@ -92,7 +95,6 @@
     .card .sub svg { width:4.4cqw; height:4.4cqw; color:#fff; }
     .card .hrs { grid-column:1/-1; align-self:end; display:grid; grid-template-columns:repeat(24,1fr); gap:1px; }
     .card p { margin:0 0 14px; color:var(--muted); font-size:15px; }
-    .card.one { width:min(84cqw,560px); }
     @media (max-width:900px) {
       .step { min-height:0; padding-top:56px; }
       .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; }
@@ -129,7 +131,7 @@
         <p class="say">Each one already belongs to its city. Los Angeles is the bear on the California flag. London is a lion from Trafalgar Square. Tokyo is an Akita, for Hachikō. Dubai is a falcon, and Reykjavík is a puffin. I chose animals because we already know how they react to weather. They curl up in the cold, stretch out in the heat, and sleep at night. Nobody has to learn that.</p>
         <div class="show five" id="s-five"></div></section>
       <section class="step"><h2 class="line">Its pose is the temperature.</h2>
-        <p class="say">Below 50° the bear curls up to keep warm. In mild weather it walks. Above 80° it lies on its back with its paws in the air. Its color follows the temperature too, from blue when it’s cold to orange when it’s hot. Drag the scale and watch it change.</p>
+        <p class="say"><span class="beat">Below 50° the bear curls up to keep warm.</span> <span class="beat">In mild weather it walks.</span> <span class="beat">Above 80° it lies on its back with its paws in the air.</span> Its color follows the temperature too, from blue when it’s cold to orange when it’s hot. Drag the scale and watch it change.</p>
         <div class="show pose" id="s-pose"></div></section>
       <section class="step"><h2 class="line">Its coat is the weather.</h2>
         <p class="say">All four puffins are at 36°, so they hold the same pose. Only the weather changes. Sun keeps the color bright, and clouds wash it out. Rain and snow fall inside the animal’s body, so they never cover the words or numbers around it.</p>
@@ -150,9 +152,6 @@
       <section class="step"><h2 class="line">Then I took away what the animal already says.</h2>
         <p class="say">The most important work came at the end, and it was removing things. The bear already means Los Angeles, so the name, the photo and the sun icon could go. I also tried a bear that turned with the wind, and two animals for comparing cities. Both looked messy, so I took them out. Now there are a few rules: one animal per card, always upright, with slow, small movement. Screen readers still read every city name.</p>
         <div class="show live cards" id="s-less"></div></section>
-      <section class="step"><h2 class="line">Paris is still waiting for its animal.</h2>
-        <p class="say">This is not finished. Only five cities have an animal so far, and everywhere else still shows a name and a photo. I also haven’t tested it with users yet. I know the lion is London because I made it, but I don’t know if someone new will see that. So my next step is to show it to people who have never seen it, and ask them what the weather is.</p>
-        <div class="show live cards" id="s-paris"></div></section>
       <section class="step"><h2 class="line">Now you can picture 48° and cloudy.</h2>
         <p class="say">So, back to the first question. You see a lion curled up tight under a gray sky, and you already know it’s cold in London. You didn’t have to think about coats. The number is still there, for when you need to be exact. But the animal gets there first. Thank you.</p>
         <div class="show pose" id="s-end"></div></section>
@@ -184,21 +183,38 @@
     // one animal, one temperature, four weathers: only the weather changes
     $("s-coat").innerHTML = `<div class="row four">${[[0, "Sunny"], [3, "Cloudy"], [63, "Rain"], [73, "Snow"]].map(([c, w]) => `<div style="background:${Look.field(c, 1)}">${animal("Reykjavík", 36, c)}<p class="cap">${w}</p></div>`).join("")}</div>`;
 
-    // drag the temperature and the bear changes its pose and colour
-    const T = Array.from({ length:25 }, (_, i) => 20 + i * 3.5), bear = t => {
-      const b = $("s-pose").querySelector(".beast"); b.style.cssText = skin("Los Angeles", t, 0);
-      $("s-pose").querySelector(".num").textContent = Math.round(t) + "°"; $("cells").innerHTML = Look.cells("temp", T, Math.round((t - 20) / 3.5)); };
+    // the temperature plays through the copy: cold, mild, hot and back, while the screen is in view. Touching the scale takes over.
+    const T = Array.from({ length:25 }, (_, i) => 20 + i * 3.5), BEATS = [23, 66, 97, 66], HOLD = 2600, GLIDE = 1800, beats = document.querySelectorAll(".beat");
     field("s-pose", 0); $("s-pose").innerHTML = `<div class="stack">${animal("Los Angeles", 66, 0)}<p class="num"></p>
       <div class="scale"><span id="cells" style="display:contents"></span><input id="temp" type="range" min="20" max="104" step="1" value="66" aria-label="Temperature in °F"></div></div>`;
-    $("temp").addEventListener("input", e => bear(+e.target.value)); bear(66);
+    BEATS.forEach(t => new Image().src = Look.beast("Los Angeles", t));
+    let at = 66, held = 66, turning = null;
+    const pose = t => Look.beast("Los Angeles", t), figure = $("s-pose").querySelector(".figure");
+    const bear = t => { at = t;
+      // a new pose: the bear sinks out of the old one and settles into the new one, never two at once
+      if (pose(t) !== pose(held) && !turning) { if (Look.STILL) held = t; else {
+        turning = figure.animate([{}, { opacity:0, scale:".94 .86" }], { duration:180, easing:"ease-in", fill:"forwards" });
+        turning.onfinish = () => { held = at; bear(at); turning.cancel(); turning = null;
+          figure.animate([{ opacity:0, scale:".94 .86" }, { opacity:1, scale:"1.02 1.03", offset:.6 }, { scale:"1 1" }], { duration:420, easing:"ease-out" }); bear(at); }; } }
+      figure.firstElementChild.style.cssText = skin("Los Angeles", t, 0).replace(pose(t), pose(held));
+      $("s-pose").querySelector(".num").textContent = Math.round(t) + "°"; $("cells").innerHTML = Look.cells("temp", T, Math.round((t - 20) / 3.5));
+      beats.forEach((b, i) => { b.classList.toggle("on", i === (t < 50 ? 0 : t < 80 ? 1 : 2)); b.style.setProperty("--at", Look.color("temp", t)); }); };
+    bear(66);
+    let frame = 0; const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    const play = () => { let i = 0, from = at, t0 = performance.now(); const tick = now => {
+      const k = Math.max(0, Math.min(1, (now - t0) / GLIDE)), t = from + (BEATS[i] - from) * (1 - Math.cos(k * Math.PI)) / 2;
+      if (t !== at) { bear(t); $("temp").value = Math.round(t); }
+      if (now - t0 > GLIDE + HOLD) { from = BEATS[i]; i = (i + 1) % BEATS.length; t0 = now; }
+      frame = requestAnimationFrame(tick); }; frame = requestAnimationFrame(tick); };
+    $("temp").addEventListener("pointerdown", stop); $("temp").addEventListener("input", e => { stop(); bear(+e.target.value); });
+    if (!Look.STILL) new IntersectionObserver(([e]) => { stop(); if (e.isIntersecting) play(); }, { threshold:.5 }).observe($("s-pose"));
 
     // a city list row: with its disc, glyph and name, or with the animal that says all three
     const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
-    const card = (cap, now, name, t, c, word, when, cls = "") => `<div class="card ${cls}">${cap ? `<p>${cap}</p>` : ""}<div style="background:${Look.field(c, 1)}">
+    const card = (cap, now, name, t, c, word, when) => `<div class="card"><p>${cap}</p><div style="background:${Look.field(c, 1)}">
       ${now ? animal(name, t, c) : `<span class="disc" style="background-image:url(${Look.photo(c, 1)})"></span>`}<b>${now ? when : name}</b><span class="t">${t}°</span>
       <span class="sub">${now ? word : `${Look.glyph(c, 1)}${word} · ${when}`}</span><span class="hrs">${Look.cells("temp", day(t - 14, t + 4), 11)}</span></div></div>`;
     $("s-less").innerHTML = `<div class="pair">${card("Before", false, "Los Angeles", 71, 0, "Sunny", "My Location")}${card("Now", true, "Los Angeles", 71, 0, "Sunny", "My Location")}</div>`;
-    $("s-paris").innerHTML = card("", false, "Paris", 46, 3, "Cloudy", "11:20 AM", "one");
 
     // over a live feature the wheel still scrolls the talk, so the page never gets stuck on one
     document.querySelectorAll(".step iframe").forEach(f => f.addEventListener("load", () => f.contentWindow.addEventListener("wheel", e => {
