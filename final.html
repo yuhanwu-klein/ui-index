@@ -7,17 +7,21 @@
   <link rel="stylesheet" href="weather-look.css">
   <style>
     * { box-sizing:border-box; }
-    :root { --page:#fff; --ink:#1a1a18; --muted:#7c7c77; --line:#e6e6e2; --font:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:"SF Mono","Courier New",monospace; }
-    html,body { min-height:100%; margin:0; color:var(--ink); font-family:var(--font); }
+    /* the same font files the portfolio loads; Google's own Inter lacks its single-storey a */
+    @font-face { font-family:"Geologica"; font-weight:500; font-display:swap; src:url("https://fonts.gstatic.com/s/geologica/v5/oY1o8evIr7j9P3TN9YwNAdyjzUyDKkKdAGOJh1UlCDUIhAIdhCZOn1fLsig7jfvCCPHZckU8H3G11_z-_OZqDy3rQ-YYAXWnqFs.woff2"); }
+    @font-face { font-family:"Inter"; font-weight:400; font-display:swap; src:url("https://framerusercontent.com/assets/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2"); }
+    @font-face { font-family:"Inter"; font-weight:500; font-display:swap; src:url("https://framerusercontent.com/assets/UjlFhCnUjxhNfep4oYBPqnEssyo.woff2"); }
+    /* the page's own words use the portfolio case studies' type: Geologica for titles, Inter for text. The app keeps the phone's font. */
+    :root { --page:#fff; --ink:#1c1d20; --body:#454750; --muted:#6b6d74; --line:#e6e6e2; --title:"Geologica",system-ui,sans-serif; --font:"Inter",system-ui,sans-serif; }
+    html,body { min-height:100%; margin:0; color:var(--ink); font-family:var(--font); font-feature-settings:"cv03","cv04","cv09","cv11"; }
     body { padding:28px; background:var(--page); }
     main { width:min(100%,1440px); margin:0 auto; min-height:calc(100vh - 56px); display:grid; grid-template-rows:60px auto auto 40px; gap:20px; }
     header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:4px 2px; }
     .header-main { display:flex; align-items:center; gap:14px; min-width:0; }
-    .back { min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border:1px solid var(--line); border-radius:999px; color:var(--ink); background:#fff; font:650 12px/1 var(--font); text-decoration:none; white-space:nowrap; }
+    .back { min-height:40px; display:inline-flex; align-items:center; padding:0 14px; border:1px solid var(--line); border-radius:999px; color:var(--ink); background:#fff; font:500 14px/1 var(--font); text-decoration:none; white-space:nowrap; }
     .back:hover { border-color:#a9a9a4; }
     .back:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
-    h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:-.02em; }
-    .count { color:var(--muted); font:600 11px/1 var(--mono); letter-spacing:.14em; }
+    h1 { margin:0; font:500 20px/1.3 var(--title); letter-spacing:-.02em; }
     .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-content:start; }
     .project { position:relative; min-width:0; aspect-ratio:1/1; overflow:hidden; display:grid; grid-template-rows:minmax(0,1fr) 54px; border:1px solid rgba(26,26,24,.045); border-radius:22px; background:#fff; color:inherit; text-decoration:none; box-shadow:0 10px 28px rgba(26,26,24,.07),0 1px 0 rgba(26,26,24,.03); transition:transform 220ms cubic-bezier(.22,1,.32,1),box-shadow 220ms ease; }
     .project:hover { transform:translateY(-4px); box-shadow:0 18px 36px rgba(26,26,24,.12),0 1px 0 rgba(26,26,24,.04); }
@@ -51,14 +55,14 @@
     .device .glass { position:absolute; left:5.333%; top:2.5%; width:89.333%; height:95%; overflow:hidden; border:0; border-radius:15.7% / 7.2%; background:#2b68b0; }
     .device iframe { position:absolute; top:0; left:0; width:390px; height:848px; border:0; transform-origin:0 0; }
     .device .frame { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    .foot { display:flex; align-items:center; gap:6px; color:var(--muted); font:600 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; padding:4px 2px; }
+    .foot { display:flex; align-items:center; gap:6px; color:var(--muted); font:500 12px/1 var(--title); letter-spacing:.12em; text-transform:uppercase; padding:4px 2px; }
     .foot .d { width:6px; height:6px; border-radius:2px; background:var(--ink); opacity:.65; }
     /* The talk, under the board: a title, a few sentences, then the feature they are about, one to a screen. Live features sit in the
        board's own box; the others are drawn with weather-look.js on the flat field of their weather. */
     .step { width:min(100%,1040px); min-height:100vh; margin:0 auto; display:grid; grid-template-rows:auto auto 1fr; padding:clamp(48px,10vh,112px) 0 clamp(40px,8vh,88px); }
-    .step .line { margin:0; font-size:clamp(24px,2.5vw,36px); font-weight:700; line-height:1.12; letter-spacing:-.025em; white-space:normal; overflow:visible; text-wrap:balance; }
-    .step .say { max-width:66ch; margin:12px 0 clamp(24px,4vh,40px); color:#55554f; font-size:17px; line-height:1.5; text-wrap:pretty; }
-    .show { container-type:size; position:relative; min-height:360px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:5cqw; border-radius:22px; color:#fff; }
+    .step .line { margin:0; font:500 32px/1.25 var(--title); letter-spacing:-.02em; white-space:normal; overflow:visible; text-wrap:balance; }
+    .step .say { max-width:66ch; margin:12px 0 clamp(24px,4vh,40px); color:var(--body); font-size:16px; line-height:1.6; letter-spacing:-.01em; text-wrap:pretty; }
+    .show { container-type:size; position:relative; min-height:360px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:5cqw; border-radius:22px; color:#fff; font-family:var(--sans); font-feature-settings:normal; }
     .show.live { border:1px solid var(--line); background:#fafaf8; }
     .show .figure { position:relative; display:block; width:min(46cqw,62cqh); aspect-ratio:4/3; font-size:min(34cqw,46cqh); }
     .show .num { margin:0; font-size:min(26cqw,38cqh); font-weight:200; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
@@ -103,7 +107,7 @@
     .card .hrs { grid-column:1/-1; align-self:end; display:grid; grid-template-columns:repeat(24,1fr); gap:1px; }
     .card p { margin:0 0 14px; color:var(--muted); font-size:15px; }
     @media (max-width:900px) {
-      .step { min-height:0; padding-top:56px; }
+      .step { min-height:0; padding-top:56px; } .step .line { font-size:28px; }
       .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; } .show.kit { grid-template-columns:1fr 1fr; grid-auto-rows:270px; gap:14px; padding:0 16px; }
       .row { grid-auto-flow:row; grid-template-columns:repeat(2,1fr); } .row > div { height:auto; padding:14px 0; gap:8px; } .row .figure, .row.four .figure { width:34cqw; font-size:25cqw; }
       .row.four > div { height:100%; padding:0; } .show.five { height:560px; } .row:not(.four) > div:last-child { grid-column:1/-1; }
@@ -119,7 +123,7 @@
 </head>
 <body>
   <main>
-    <header><div class="header-main"><a class="back" href="index.html">← Archive</a><h1>Final</h1></div><span class="count">00 / 00</span></header>
+    <header><div class="header-main"><a class="back" href="https://yuhanwu.work/">← Home</a><h1>Final</h1></div></header>
     <div class="golden-wrap"><section class="golden" aria-label="Final project layout">
       <div class="slot a1"><iframe class="widget" src="weather-cities.html" title="Weather city list component"></iframe></div>
       <div class="slot a2 sm"><iframe class="widget" src="weather-kit.html?c=units" title="Weather component: Units switch"></iframe></div>
