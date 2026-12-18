@@ -556,3 +556,13 @@ Every place the animal appears follows these, so the board reads as one system:
    - Ask the sky's suggestions drop it too ("Windy?", "Warmer than Tokyo?"). At rest the animal shows the top of its head over the card's edge, so the suggestions have someone to be about. Tapping one still asks the full question ("Windy in London?").
 
    The name stays in every label a screen reader reads. A place with no animal keeps its name, its disc and its glyph. Answers in Ask the sky still name cities, because they are sentences.
+
+### Touch the animal, and walk to another city (18 Dec 2026)
+
+Both are on the phone (04) only, and use no new images.
+
+- **Tap the animal** and it answers the way the weather feels: cold, it shivers and draws in; hot, it rocks lazily; asleep, it takes one deep breath and sleeps on; otherwise it hops once. One short answer per tap, no sound (rule 5).
+- The same tap shows the city's name for 1.8 s in place of the line above the animal. This covers the weak point of rule 6: someone new may not know that the lion is London.
+- **Change the city** and the animal fades out while its footprints lead off the left edge; the next animal's prints come in from the right, in its own coat and its own feet, and it appears where they stop (about 1.6 s). The prints do the walking because the lion's figure lies down, the Akita's sits, and at night all of them sleep: sliding those across the screen would look dragged. One animal at a time (rule 1).
+- No walk on the first load, or when only the source of the same place changes. To or from a place with no animal, only the half that has an animal plays. With reduced motion the name still shows, and nothing moves.
+- Checked: real clicks on the board (bear, then London, then the lion); four quick picks in a row, back to the same city mid-walk, Paris, and a failed forecast all end with the right animal visible; no sideways scroll; no console errors. Not checked: a real phone, Safari, and the reduced-motion setting.

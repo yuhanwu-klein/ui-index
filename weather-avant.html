@@ -31,7 +31,20 @@
     .scroll > .land.swap { opacity:0; }
     /* the city's animal (weather-look.js beast) is the head's figure, in the disc's place: posture and colour for the hour's
        temperature, its weather moving inside it. Where there is no animal the disc stays. */
-    .head .figure { display:block; position:relative; width:200px; height:150px; margin:14px auto 8px; font-size:150px; pointer-events:none; }
+    .head .figure { display:block; position:relative; width:200px; height:150px; margin:14px auto 8px; font-size:150px;
+      padding:0; border:0; background:none; transform-origin:50% 100%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .head .figure:focus-visible { outline:1.5px solid var(--fg); outline-offset:4px; border-radius:8px; }
+    /* tap the animal and its city's name shows for a moment, in the place of the line above it */
+    .head .name { position:absolute; left:0; right:0; top:74px; font-size:28px; line-height:1.2; opacity:0; translate:0 6px; pointer-events:none; transition:opacity .25s, translate .25s; }
+    .head.said .name { opacity:1; translate:0 0; }
+    .head .mine { transition:opacity .25s; }
+    .head.said .mine { opacity:0; }
+    /* when the city changes, one animal's prints lead off the left edge and the next one's lead in from the right */
+    .head .trail { position:absolute; left:-16px; right:-16px; height:24px; overflow:hidden; pointer-events:none; }
+    .head .trail i { position:absolute; top:0; width:14px; height:12px; background:var(--tone); scale:-1 1; opacity:0;
+      -webkit-mask:var(--track) center/contain no-repeat; mask:var(--track) center/contain no-repeat; animation:print 1.3s var(--w) ease-out; }
+    .head .trail i:nth-child(even) { top:11px; }
+    @keyframes print { 12%, 45% { opacity:1; } 100% { opacity:0; } }
     .head .figure[hidden], .head .disc[hidden] { display:none; }
     .head { position:relative; padding:84px 0 14px; text-align:center; }
     .head .place { margin:0; font-size:34px; font-weight:400; letter-spacing:.005em; line-height:1.15; }
@@ -140,7 +153,8 @@
       <header class="head">
         <button class="mine micro" id="mine" type="button">Locating…</button>
         <p class="place" id="place">Cupertino</p>
-        <span class="figure" id="figure" aria-hidden="true" hidden><span class="beast hero" id="beast"></span></span>
+        <span class="name" id="name" aria-hidden="true"></span>
+        <button class="figure" id="figure" type="button" aria-label="Show the place name" hidden><span class="beast hero" id="beast"></span></button>
         <span class="disc" id="disc" role="img" aria-label=""></span>
         <p class="temp"><em id="tv">72°</em></p>
         <p class="cond" id="cond">Mostly Sunny</p>
@@ -304,6 +318,41 @@
       dial.children[i + 1].setAttribute("aria-pressed", "true");
       wind(h); surface(h);
     }
+    // ---- The animal answers a tap, the way it feels: it shivers and draws in when cold, rolls lazily when hot, takes one deep
+    //      breath and sleeps on at night, and hops otherwise. Its city's name shows meanwhile.
+    const F = $("figure"), head = F.parentNode;
+    const ANSWER = {
+      cold:[[{}, { translate:"-2px 0", scale:".96" }, { translate:"2px 0", scale:".95" }, { translate:"-2px 0", scale:".95" }, { translate:"2px 0", scale:".95" }, { translate:"-1px 0", scale:".97" }, {}], 750],
+      hot:[[{}, { rotate:"-5deg" }, { rotate:"4deg" }, { rotate:"-1.5deg" }, {}], 1700],
+      sleep:[[{}, { scale:"1.05" }, {}], 2000],
+      mild:[[{}, { translate:"0 -12px" }, { translate:"0 0" }, { translate:"0 -4px" }, {}], 560] };
+    let stage = "", exit = null, answer = null, said = 0;   // stage: the city whose animal is on screen
+    F.addEventListener("click", () => {
+      if (exit) return;
+      $("name").textContent = stage || here.name; head.classList.add("said"); clearTimeout(said); said = setTimeout(() => head.classList.remove("said"), 1800);
+      if (STILL) return;
+      const [frames, duration] = ANSWER[($("beast").style.getPropertyValue("--beast").match(/-(cold|hot|sleep)\./) || [, "mild"])[1]];
+      answer?.cancel(); answer = F.animate(frames, { duration, easing:"ease-in-out" });
+    });
+    // ---- The city changes: the animal goes and its prints lead off to the left; the next one's prints come in from the right
+    //      and it is there where they stop. The prints do the walking, so no posture is ever dragged across the screen.
+    function trail(name, from, to) {
+      const el = document.createElement("span"); el.className = "trail"; el.dataset.track = Look.track(name);
+      el.style.cssText = `top:${F.offsetTop + F.offsetHeight - 18}px;--tone:${$("beast").style.getPropertyValue("--tone")}`;
+      el.innerHTML = Array.from({ length:8 }, (_, i) => `<i style="left:${from + (to - from) * i / 7}%;--w:${i * 70}ms"></i>`).join("");
+      head.append(el); setTimeout(() => el.remove(), 2000);
+    }
+    function leave() {
+      if (STILL || F.hidden || exit) return;
+      head.classList.remove("said"); trail(stage, 44, -4);
+      exit = F.animate([{}, { opacity:0, translate:"-24px 0" }], { duration:350, easing:"ease-in", fill:"forwards" });
+      return new Promise(ok => setTimeout(ok, 600));
+    }
+    function arrive() {
+      exit?.cancel(); exit = null; if (STILL || F.hidden) return;
+      trail(stage, 100, 52);
+      F.animate([{ opacity:0, translate:"24px 0" }, { opacity:1, translate:"0 0" }], { duration:450, delay:480, easing:"ease-out", fill:"backwards" });
+    }
     function surface(h) { $("surf").textContent = `RH ${r(h.rh ?? 60)}% · UV ${(h.uv ?? 0).toFixed(0)} · RAIN ${r(h.pp ?? 0)}%`; }
     const go = (i, smooth) => dial.scrollTo({ left:Math.max(0, Math.min(data.hours.length - 1, i)) * W, behavior:smooth && !STILL ? "smooth" : "auto" });
     // Hours sit on a hill: level under the lens, falling away fast two hours out, flat again at the edges.
@@ -403,7 +452,8 @@
     at = `${p.lat},${p.lon}`;
     const ticket = ++asked;
     $("place").textContent = p.name;
-    fetch(API(p)).then(res => res.ok ? res.json() : Promise.reject(res.status)).then(j => {
+    const walks = live && Look.peek(p.name) !== Look.peek(stage);     // another animal's city (none on the first load)
+    Promise.all([fetch(API(p)).then(res => res.ok ? res.json() : Promise.reject(res.status)), walks && leave()]).then(([j]) => {
       if (ticket !== asked) return;                                   // a newer place was asked for meanwhile
       live = true;
       const cur = j.current, H = j.hourly, D = j.daily;
@@ -421,7 +471,8 @@
           return { name:i ? new Date(t + "T12:00").toLocaleDateString("en-US", { weekday:"short" }) : "Today", c:D.weather_code[i], lo:D.temperature_2m_min[i], hi:D.temperature_2m_max[i], at:at >= 0 ? at : null,
             temps:H.temperature_2m.slice(i * 24, i * 24 + 24), pp:H.precipitation_probability.slice(i * 24, i * 24 + 24) }; })
       });
-    }).catch(() => { if (ticket === asked) $("place").innerHTML = `${p.name}<small class="offline">Offline · ${live ? "earlier forecast" : "sample forecast"}</small>`; });
+      stage = p.name; if (walks || exit) arrive();
+    }).catch(() => { if (ticket === asked) exit?.cancel(), exit = null, $("place").innerHTML = `${p.name}<small class="offline">Offline · ${live ? "earlier forecast" : "sample forecast"}</small>`; });
     }
     Here.watch(load);
   </script>
