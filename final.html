@@ -55,14 +55,15 @@
     .device .frame { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .foot { display:flex; align-items:center; gap:6px; color:var(--muted); font:600 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; padding:4px 2px; }
     .foot .d { width:6px; height:6px; border-radius:2px; background:var(--ink); opacity:.65; }
-    /* The talk, under the board: one sentence, then the feature it is about, one pair to a screen. Live features sit in the
+    /* The talk, under the board: a title, a few sentences, then the feature they are about, one to a screen. Live features sit in the
        board's own box; the others are drawn with weather-look.js on the flat field of their weather. */
-    .step { min-height:100vh; display:grid; grid-template-rows:auto 1fr; gap:clamp(20px,3.4vh,36px); padding:clamp(40px,8vh,88px) 0 clamp(16px,3vh,32px); }
-    .step .line { margin:0; font-size:clamp(30px,4.4vw,64px); font-weight:700; line-height:1.06; letter-spacing:-.03em; white-space:normal; overflow:visible; text-wrap:balance; }
-    .show { container-type:size; position:relative; min-height:440px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:5cqw; border-radius:22px; color:#fff; }
+    .step { width:min(100%,1040px); min-height:100vh; margin:0 auto; display:grid; grid-template-rows:auto auto 1fr; padding:clamp(48px,10vh,112px) 0 clamp(40px,8vh,88px); }
+    .step .line { margin:0; font-size:clamp(24px,2.5vw,36px); font-weight:700; line-height:1.12; letter-spacing:-.025em; white-space:normal; overflow:visible; text-wrap:balance; }
+    .step .say { max-width:66ch; margin:12px 0 clamp(24px,4vh,40px); color:#55554f; font-size:17px; line-height:1.5; text-wrap:pretty; }
+    .show { container-type:size; position:relative; min-height:360px; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:5cqw; border-radius:22px; color:#fff; }
     .show.live { border:1px solid var(--line); background:#fafaf8; }
-    .show .figure { position:relative; display:block; width:min(60cqw,80cqh); aspect-ratio:4/3; font-size:min(45cqw,60cqh); }
-    .show .num { margin:0; font-size:min(34cqw,50cqh); font-weight:200; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .show .figure { position:relative; display:block; width:min(46cqw,62cqh); aspect-ratio:4/3; font-size:min(34cqw,46cqh); }
+    .show .num { margin:0; font-size:min(26cqw,38cqh); font-weight:200; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
     .show .cap { margin:0; font-size:clamp(14px,1.5cqw,20px); color:var(--fg-2); text-align:center; }
     .stack { display:grid; justify-items:center; gap:3cqh; }
     /* a live page at its own size, scaled to the box */
@@ -72,16 +73,16 @@
     /* five cities, and one animal in four weathers */
     .row { width:100%; height:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:center; }
     .row > div { height:100%; display:grid; align-content:center; justify-items:center; gap:4cqh; }
-    .row .figure { width:min(15cqw,44cqh); font-size:min(11cqw,33cqh); }
-    .row.four .figure { width:min(19cqw,56cqh); font-size:min(14cqw,42cqh); }
+    .row .figure { width:min(12.5cqw,36cqh); font-size:min(9.4cqw,27cqh); }
+    .row.four .figure { width:min(15cqw,44cqh); font-size:min(11cqw,33cqh); }
     /* the temperature, under your hand */
-    .pose .figure { width:min(52cqw,66cqh); font-size:min(39cqw,50cqh); }
+    .pose .figure { width:min(44cqw,56cqh); font-size:min(33cqw,42cqh); }
     .pose .num { font-size:min(12cqw,15cqh); }
-    .scale { position:relative; width:min(84cqw,720px); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; }
+    .scale { position:relative; width:min(80cqw,560px); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; }
     .scale input { position:absolute; z-index:2; inset:-12px 0; width:100%; height:calc(100% + 24px); margin:0; opacity:0; cursor:grab; }
     .scale:has(:focus-visible) { outline:2px solid #fff; outline-offset:6px; }
     /* a row of the city list, as it was and as it is */
-    .pair { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:3cqw; padding:0 3cqw; }
+    .pair { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:3cqw; padding:0 5cqw; }
     .card { container-type:inline-size; color:#fff; }
     .card > div { position:relative; display:grid; grid-template-columns:1fr auto; gap:2cqw; height:32.4cqw; padding:3.8cqw 4.5cqw 3.8cqw 33cqw; border-radius:2.2cqw; overflow:hidden; }
     .card .figure, .card .disc { position:absolute; left:3.8cqw; top:50%; width:25cqw; height:25cqw; aspect-ratio:auto; margin-top:-12.5cqw; font-size:25cqw; }
@@ -91,7 +92,7 @@
     .card .sub svg { width:4.4cqw; height:4.4cqw; color:#fff; }
     .card .hrs { grid-column:1/-1; align-self:end; display:grid; grid-template-columns:repeat(24,1fr); gap:1px; }
     .card p { margin:0 0 14px; color:var(--muted); font-size:15px; }
-    .card.one { width:min(86cqw,820px); }
+    .card.one { width:min(84cqw,560px); }
     @media (max-width:900px) {
       .step { min-height:0; padding-top:56px; }
       .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; }
@@ -122,28 +123,39 @@
     </section></div>
     <div class="talk">
       <section class="step"><h2 class="line">Can you picture 48° and cloudy?</h2>
+        <p class="say">On a phone, weather is a row of numbers and icons. When I read 48° and cloudy, I don’t see anything. I have to stop and think: is that coat weather? Only then do I feel it. So I wanted to try one thing: let people feel the weather first, and read the number second.</p>
         <div class="show" id="s-number"></div></section>
       <section class="step"><h2 class="line">I gave every city an animal.</h2>
+        <p class="say">Each one already belongs to its city. Los Angeles is the bear on the California flag. London is a lion from Trafalgar Square. Tokyo is an Akita, for Hachikō. Dubai is a falcon, and Reykjavík is a puffin. I chose animals because we already know how they react to weather. They curl up in the cold, stretch out in the heat, and sleep at night. Nobody has to learn that.</p>
         <div class="show five" id="s-five"></div></section>
       <section class="step"><h2 class="line">Its pose is the temperature.</h2>
+        <p class="say">Below 50° the bear curls up to keep warm. In mild weather it walks. Above 80° it lies on its back with its paws in the air. Its color follows the temperature too, from blue when it’s cold to orange when it’s hot. Drag the scale and watch it change.</p>
         <div class="show pose" id="s-pose"></div></section>
       <section class="step"><h2 class="line">Its coat is the weather.</h2>
+        <p class="say">All four puffins are at 36°, so they hold the same pose. Only the weather changes. Sun keeps the color bright, and clouds wash it out. Rain and snow fall inside the animal’s body, so they never cover the words or numbers around it.</p>
         <div class="show five" id="s-coat"></div></section>
       <section class="step"><h2 class="line">Drag the hours, and it lives through the day.</h2>
+        <p class="say">This screen runs on live weather data. Drag the hours, and the animal changes with them. Move into the evening: the sky gets dark, and it falls asleep. Go on to the next morning, and it wakes up. Even the shadow is real. It follows where the sun is in that city at that hour.</p>
         <div class="show live"><div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen: drag the hour dial" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
       <section class="step"><h2 class="line">One footprint is one hour.</h2>
+        <p class="say">In the ten-day forecast, every day is a walk. This used to be a row of plain squares. Now there are 24 footprints, one for each hour, and each print has the color of that hour’s temperature. You can see the day warm up and cool down as the animal crosses it.</p>
         <div class="show live prints"><div class="fit still" data-w="390" data-h="430"><iframe id="trail" src="weather-avant.html?frame=1" title="10-day forecast as footprints" style="width:390px;height:848px" tabindex="-1" loading="lazy"></iframe></div></div></section>
       <section class="step"><h2 class="line">Pick a city, and everything follows.</h2>
+        <p class="say">All the cards change together. Choose London, and the bear leaves. Its footprints go out on one side, and the lion’s come in from the other. The sky and the temperature change with it. If you forget which city an animal is, tap it on the phone, and the name appears for a moment.</p>
         <div class="show live cities"><div class="fit" data-w="390" data-h="636"><iframe src="weather-cities.html" title="City list" style="width:390px;height:636px" loading="lazy"></iframe></div>
           <div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen, following the city" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
       <section class="step"><h2 class="line">Ask it a question, and it calls back.</h2>
+        <p class="say">Sometimes you just want an answer. Tap a question, or type your own, like “Umbrella in Tokyo tonight?” The animal looks up over the edge, thinks for a moment, and calls once as it answers. The calls are real recordings, and you only hear one when you ask.</p>
         <div class="show live ask"><div class="fit" data-w="380" data-h="200"><iframe src="weather-kit.html?c=search" title="Ask the sky" style="width:380px;height:200px" loading="lazy"></iframe></div></div></section>
       <section class="step"><h2 class="line">Then I took away what the animal already says.</h2>
+        <p class="say">The most important work came at the end, and it was removing things. The bear already means Los Angeles, so the name, the photo and the sun icon could go. I also tried a bear that turned with the wind, and two animals for comparing cities. Both looked messy, so I took them out. Now there are a few rules: one animal per card, always upright, with slow, small movement. Screen readers still read every city name.</p>
         <div class="show live cards" id="s-less"></div></section>
       <section class="step"><h2 class="line">Paris is still waiting for its animal.</h2>
+        <p class="say">This is not finished. Only five cities have an animal so far, and everywhere else still shows a name and a photo. I also haven’t tested it with users yet. I know the lion is London because I made it, but I don’t know if someone new will see that. So my next step is to show it to people who have never seen it, and ask them what the weather is.</p>
         <div class="show live cards" id="s-paris"></div></section>
       <section class="step"><h2 class="line">Now you can picture 48° and cloudy.</h2>
-        <div class="show" id="s-end"></div></section>
+        <p class="say">So, back to the first question. You see a lion curled up tight under a gray sky, and you already know it’s cold in London. You didn’t have to think about coats. The number is still there, for when you need to be exact. But the animal gets there first. Thank you.</p>
+        <div class="show pose" id="s-end"></div></section>
     </div>
     <div class="foot"><span class="d"></span>Built with care</div>
   </main>
@@ -154,7 +166,7 @@
     const fit = () => {
       document.querySelectorAll(".device .glass").forEach(g => { g.querySelector("iframe").style.transform = `scale(${g.clientWidth / 390})`; });
       document.querySelectorAll(".fit").forEach(f => { const box = f.parentNode, side = box.classList.contains("cities"), tall = side && innerWidth <= 900, w = +f.dataset.w, h = +f.dataset.h;
-        const k = Math.min(box.clientWidth * (side && !tall ? .42 : .9) / w, box.clientHeight * (tall ? .45 : .88) / h);
+        const k = Math.min(box.clientWidth * (side && !tall ? .42 : .8) / w, box.clientHeight * (tall ? .45 : .8) / h);
         f.style.width = w * k + "px"; f.style.height = h * k + "px"; f.style.borderRadius = side ? 0 : ""; f.querySelector("iframe").style.transform = `scale(${k}) translateY(${-(f.dataset.y || 0)}px)`; });
     };
     const seen = new ResizeObserver(fit); seen.observe(document.querySelector(".golden")); document.querySelectorAll(".show").forEach(x => seen.observe(x));
@@ -166,7 +178,7 @@
     const field = (id, c) => $(id).style.background = Look.field(c, 1);
 
     field("s-number", 3); $("s-number").innerHTML = `<p class="num">48°</p>`;
-    field("s-end", 3); $("s-end").innerHTML = animal("London", 48, 3);
+    field("s-end", 3); $("s-end").innerHTML = `<div class="stack">${animal("London", 48, 3)}<p class="num">48°</p></div>`;
 
     field("s-five", 0); $("s-five").innerHTML = `<div class="row">${["Los Angeles", "London", "Tokyo", "Dubai", "Reykjavík"].map(n => `<div>${animal(n, 66, 0)}<p class="cap">${n}</p></div>`).join("")}</div>`;
     // one animal, one temperature, four weathers: only the weather changes
