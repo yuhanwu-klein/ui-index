@@ -70,6 +70,9 @@
     .fit { position:relative; flex:none; overflow:hidden; border-radius:22px; }
     .fit iframe { position:absolute; left:0; top:0; border:0; transform-origin:0 0; }
     .fit.still iframe { pointer-events:none; }
+    /* the four small controls, live at their own size */
+    .show.kit { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; grid-auto-rows:min(62cqh,300px); align-content:center; gap:18px; padding:0 8cqw; }
+    .kit iframe { width:100%; height:100%; border:0; border-radius:18px; }
     /* five cities, and one animal in four weathers */
     .row { width:100%; height:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:center; }
     .row > div { height:100%; display:grid; align-content:center; justify-items:center; gap:4cqh; }
@@ -97,7 +100,7 @@
     .card p { margin:0 0 14px; color:var(--muted); font-size:15px; }
     @media (max-width:900px) {
       .step { min-height:0; padding-top:56px; }
-      .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; }
+      .show { height:440px; } .show.live { height:640px; } .show.cities { height:1180px; flex-direction:column; gap:20px; } .show.ask { height:300px; min-height:0; } .show.prints { height:420px; min-height:0; } .show.kit { grid-template-columns:1fr 1fr; grid-auto-rows:270px; gap:14px; padding:0 16px; }
       .row { grid-auto-flow:row; grid-template-columns:repeat(2,1fr); } .row > div { height:auto; padding:14px 0; gap:8px; } .row .figure, .row.four .figure { width:34cqw; font-size:25cqw; }
       .row.four > div { height:100%; padding:0; } .show.five { height:560px; } .row:not(.four) > div:last-child { grid-column:1/-1; }
       .pair { grid-template-columns:1fr; gap:24px; } .show.cards { height:400px; }
@@ -142,10 +145,16 @@
       <section class="step"><h2 class="line">One footprint is one hour.</h2>
         <p class="say">In the ten-day forecast, every day is a walk. This used to be a row of plain squares. Now there are 24 footprints, one for each hour, and each print has the color of that hour’s temperature. You can see the day warm up and cool down as the animal crosses it.</p>
         <div class="show live prints"><div class="fit still" data-w="390" data-h="430"><iframe id="trail" src="weather-avant.html?frame=1" title="10-day forecast as footprints" style="width:390px;height:848px" tabindex="-1" loading="lazy"></iframe></div></div></section>
+      <section class="step"><h2 class="line">The next twelve hours are a clock.</h2>
+        <p class="say">Each block on this ring is one hour, at its own place on the clock. Tap an icon to turn the ring to rain, wind, temperature, humidity or UV. The whole card takes the color of that reading, so you see it before you read it.</p>
+        <div class="show live prints"><div class="fit" data-w="420" data-h="370"><iframe src="weather-kit.html?c=list" title="Today's conditions" style="width:420px;height:370px" loading="lazy"></iframe></div></div></section>
       <section class="step"><h2 class="line">Pick a city, and everything follows.</h2>
         <p class="say">All the cards change together. Choose London, and the bear leaves. Its footprints go out on one side, and the lion’s come in from the other. The sky and the temperature change with it. If you forget which city an animal is, tap it on the phone, and the name appears for a moment.</p>
         <div class="show live cities"><div class="fit" data-w="390" data-h="636"><iframe src="weather-cities.html" title="City list" style="width:390px;height:636px" loading="lazy"></iframe></div>
           <div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen, following the city" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
+      <section class="step"><h2 class="line">Even the small controls have weather in them.</h2>
+        <p class="say">Switch the units, and the other controls follow. Drag to set the rain alert. When rain is likely, the footprints below it walk through a puddle. Pull the animal down to update. Pick a map layer, and its weather moves on the card, as strong as it is outside.</p>
+        <div class="show live kit"><iframe src="weather-kit.html?c=units" title="Units switch" loading="lazy"></iframe><iframe src="weather-kit.html?c=rain" title="Rain alert" loading="lazy"></iframe><iframe src="weather-kit.html?c=refresh" title="Update" loading="lazy"></iframe><iframe src="weather-kit.html?c=layers" title="Map layer" loading="lazy"></iframe></div></section>
       <section class="step"><h2 class="line">Ask it a question, and it calls back.</h2>
         <p class="say">Sometimes you just want an answer. Tap a question, or type your own, like “Umbrella in Tokyo tonight?” The animal looks up over the edge, thinks for a moment, and calls once as it answers. The calls are real recordings, and you only hear one when you ask.</p>
         <div class="show live ask"><div class="fit" data-w="380" data-h="200"><iframe src="weather-kit.html?c=search" title="Ask the sky" style="width:380px;height:200px" loading="lazy"></iframe></div></div></section>
