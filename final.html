@@ -85,6 +85,12 @@
     .scale { position:relative; width:min(80cqw,560px); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; }
     .scale input { position:absolute; z-index:2; inset:-12px 0; width:100%; height:calc(100% + 24px); margin:0; opacity:0; cursor:grab; }
     .scale:has(:focus-visible) { outline:2px solid #fff; outline-offset:6px; }
+    /* the sun, on the side it really shines from: east on the right, so the day runs right to left and the shadow falls opposite */
+    .path { position:relative; width:min(80cqw,560px); height:32px; margin-top:2cqh; }
+    .path::before { content:""; position:absolute; inset:15px 0; border-radius:1px; background:rgba(255,255,255,.35); }
+    .path .sun { position:absolute; right:var(--x); top:0; width:32px; height:32px; margin-right:-16px; border-radius:50%; display:grid; place-items:center; background:#fff; color:#e9a93a; pointer-events:none; }
+    .path input { position:absolute; inset:-6px -16px; width:calc(100% + 32px); height:44px; margin:0; opacity:0; direction:rtl; cursor:grab; }
+    .path:has(:focus-visible) .sun { outline:2px solid #fff; outline-offset:4px; }
     /* a row of the city list, as it was and as it is */
     .pair { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:3cqw; padding:0 5cqw; }
     .card { container-type:inline-size; color:#fff; }
@@ -137,8 +143,11 @@
       <section class="step"><h2 class="line">Its coat is the weather.</h2>
         <p class="say">All four puffins are at 36°, so they hold the same pose. Only the weather changes. Sun keeps the color bright, and clouds wash it out. Rain and snow fall inside the animal’s body, so they never cover the words or numbers around it.</p>
         <div class="show five" id="s-coat"></div></section>
+      <section class="step"><h2 class="line">Its shadow is the sun.</h2>
+        <p class="say">The shadow is not decoration. It follows the real sun in that city, at that hour. <span class="beat">In the morning it is long and falls to the left.</span> <span class="beat">At noon it is short.</span> <span class="beat">Before sunset it stretches to the right.</span> The numbers cast the same shadow, and at night there is none. Drag the sun to see it move.</p>
+        <div class="show pose" id="s-sun"></div></section>
       <section class="step"><h2 class="line">Drag the hours, and it lives through the day.</h2>
-        <p class="say">The weather on this screen is real. I connected it to a live weather API called Open-Meteo, which sends the temperature, rain, wind and UV for every hour. Drag the hours, and the animal changes with them. Move into the evening: the sky gets dark, and it falls asleep. Go on to the next morning, and it wakes up. Even the shadow is real. It follows where the sun is in that city at that hour.</p>
+        <p class="say">The weather on this screen is real. I connected it to a live weather API called Open-Meteo, which sends the temperature, rain, wind and UV for every hour. Drag the hours, and the animal changes with them. Move into the evening: the sky gets dark, and it falls asleep. Go on to the next morning, and it wakes up.</p>
         <div class="show live"><div class="device"><div class="glass"><iframe src="weather-avant.html?frame=1" title="Weather home screen: drag the hour dial" scrolling="no" loading="lazy"></iframe></div><img class="frame" src="iphone-18-pro-silver.png" alt=""></div></div></section>
       <section class="step"><h2 class="line">One footprint is one hour.</h2>
         <p class="say">In the ten-day forecast, every day is a walk. This used to be a row of plain squares. Now there are 24 footprints, one for each hour, and each print has the color of that hour’s temperature. You can see the day warm up and cool down as the animal crosses it.</p>
@@ -190,8 +199,19 @@
     // one animal, one temperature, four weathers: only the weather changes
     $("s-coat").innerHTML = `<div class="row four">${[[0, "Sunny"], [3, "Cloudy"], [63, "Rain"], [73, "Snow"]].map(([c, w]) => `<div style="background:${Look.field(c, 1)}">${animal("Reykjavík", 36, c)}<p class="cap">${w}</p></div>`).join("")}</div>`;
 
-    // the temperature plays through the copy: cold, mild, hot and back, while the screen is in view. Touching the scale takes over.
-    const T = Array.from({ length:25 }, (_, i) => 20 + i * 3.5), BEATS = [23, 66, 97, 66], HOLD = 2600, GLIDE = 1800, beats = document.querySelectorAll(".beat");
+    // a slider that plays through its stops while its screen is in view; touching it takes over until the screen is left
+    const HOLD = 2600, GLIDE = 1800, tour = (box, input, stops, show) => {
+      let frame = 0; const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+      const play = () => { let i = 0, at = +input.value, from = at, t0 = performance.now(); const tick = now => {
+        const k = Math.max(0, Math.min(1, (now - t0) / GLIDE)), t = from + (stops[i] - from) * (1 - Math.cos(k * Math.PI)) / 2;
+        if (t !== at) { show(at = t); input.value = Math.round(t); }
+        if (now - t0 > GLIDE + HOLD) { from = stops[i]; i = (i + 1) % stops.length; t0 = now; }
+        frame = requestAnimationFrame(tick); }; frame = requestAnimationFrame(tick); };
+      input.addEventListener("pointerdown", stop); input.addEventListener("input", () => { stop(); show(+input.value); });
+      if (!Look.STILL) new IntersectionObserver(([e]) => { stop(); if (e.isIntersecting) play(); }, { threshold:.5 }).observe(box); };
+
+    // the temperature plays through the copy: cold, mild, hot and back
+    const T = Array.from({ length:25 }, (_, i) => 20 + i * 3.5), BEATS = [23, 66, 97, 66], beats = $("s-pose").parentNode.querySelectorAll(".beat");
     field("s-pose", 0); $("s-pose").innerHTML = `<div class="stack">${animal("Los Angeles", 66, 0)}<p class="num"></p>
       <div class="scale"><span id="cells" style="display:contents"></span><input id="temp" type="range" min="20" max="104" step="1" value="66" aria-label="Temperature in °F"></div></div>`;
     BEATS.forEach(t => new Image().src = Look.beast("Los Angeles", t));
@@ -207,14 +227,18 @@
       $("s-pose").querySelector(".num").textContent = Math.round(t) + "°"; $("cells").innerHTML = Look.cells("temp", T, Math.round((t - 20) / 3.5));
       beats.forEach((b, i) => { b.classList.toggle("on", i === (t < 50 ? 0 : t < 80 ? 1 : 2)); b.style.setProperty("--at", Look.color("temp", t)); }); };
     bear(66);
-    let frame = 0; const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-    const play = () => { let i = 0, from = at, t0 = performance.now(); const tick = now => {
-      const k = Math.max(0, Math.min(1, (now - t0) / GLIDE)), t = from + (BEATS[i] - from) * (1 - Math.cos(k * Math.PI)) / 2;
-      if (t !== at) { bear(t); $("temp").value = Math.round(t); }
-      if (now - t0 > GLIDE + HOLD) { from = BEATS[i]; i = (i + 1) % BEATS.length; t0 = now; }
-      frame = requestAnimationFrame(tick); }; frame = requestAnimationFrame(tick); };
-    $("temp").addEventListener("pointerdown", stop); $("temp").addEventListener("input", e => { stop(); bear(+e.target.value); });
-    if (!Look.STILL) new IntersectionObserver(([e]) => { stop(); if (e.isIntersecting) play(); }, { threshold:.5 }).observe($("s-pose"));
+    tour($("s-pose"), $("temp"), BEATS, bear);
+
+    // the sun plays through a December day in Los Angeles (18 Dec, UTC-8): the app's own sun position moves the shadow and the light
+    field("s-sun", 0); $("s-sun").innerHTML = `<div class="stack">${animal("Los Angeles", 66, 0)}<p class="num"></p>
+      <div class="path"><span class="sun">${Look.glyph(0, 1, 22)}</span><input id="hour" type="range" min="435" max="990" step="1" value="710" aria-label="Time of day"></div></div>`;
+    const daylight = m => { const box = $("s-sun"), s = Look.sun(34.05, -118.24, Date.UTC(2026, 11, 18, 8, Math.round(m))), sh = Look.shade(0, 1), h = Math.floor(m / 60);
+      const time = `${h % 12 || 12}:${String(Math.floor(m % 60)).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+      box.querySelector(".figure").style.filter = Look.drop(s, sh, .1); box.querySelector(".beast").style.setProperty("--lit", Look.lit(s));
+      box.querySelector(".num").textContent = time; box.querySelector(".num").style.textShadow = Look.cast(s, sh);
+      box.querySelector(".path").style.setProperty("--x", (m - 435) / 5.55 + "%"); $("hour").setAttribute("aria-valuetext", time);
+      box.parentNode.querySelectorAll(".beat").forEach((b, i) => { b.classList.toggle("on", i === (m < 600 ? 0 : m < 840 ? 1 : 2)); b.style.setProperty("--at", Look.color("temp", 75)); }); };
+    daylight(710); tour($("s-sun"), $("hour"), [450, 710, 975, 710], daylight);
 
     // a city list row: with its disc, glyph and name, or with the animal that says all three
     const day = (lo, hi) => Array.from({ length:24 }, (_, h) => lo + (hi - lo) * (1 - Math.cos(((h - 5 + 24) % 24) / 24 * 2 * Math.PI)) / 2);
